@@ -1,20 +1,11 @@
-import { randomBytes, scryptSync, timingSafeEqual } from 'crypto';
+import { timingSafeEqual } from 'crypto';
+import { checkPw, hashPw } from './accounts/password';
 import { redis } from './redis';
 import { Role, User } from './types';
 
 type Stored = User & { hash: string };
 const KEY = 'dailycards:users';
 const memory = new Map<string, Stored>();
-
-const hashPw = (pw: string, salt = randomBytes(16).toString('hex')) =>
-  `${salt}:${scryptSync(pw, salt, 64).toString('hex')}`;
-
-const checkPw = (pw: string, stored: string) => {
-  const [salt, hash] = stored.split(':');
-  const a = Buffer.from(scryptSync(pw, salt, 64).toString('hex'));
-  const b = Buffer.from(hash);
-  return a.length === b.length && timingSafeEqual(a, b);
-};
 
 const clean = (s: Stored): User => ({ username: s.username, role: s.role, createdAt: s.createdAt });
 

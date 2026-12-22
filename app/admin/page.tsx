@@ -69,7 +69,7 @@ function Login({ onDone }: { onDone: (m: Me) => void }) {
       <form className="form" onSubmit={go} style={{ maxWidth: 380 }}>
         <label>Username<input value={username} onChange={(e) => setU(e.target.value)} autoComplete="username" required /></label>
         <label>Password<input type="password" value={password} onChange={(e) => setP(e.target.value)} autoComplete="current-password" required /></label>
-        <div className="row"><button className="btn">Sign in</button></div>
+        <div className="row"><button className="btn btn-primary">Sign in</button></div>
         <span className="msg" role="alert">{err}</span>
         <span className="msg">The first account is <b>owner</b>, with the ADMIN_PASSWORD you set in Vercel.</span>
       </form>
@@ -163,9 +163,9 @@ function Panel({ me, msg, setMsg, onLogout }: { me: Me; msg: string; setMsg: (s:
               I wrote this in my own words and checked the facts.
             </label>
             <div className="row">
-              <button className="btn">{editingId ? 'Save changes' : 'Save draft'}</button>
-              <button type="button" className="btn alt" onClick={() => setShowPreview(!showPreview)}>{showPreview ? 'Hide preview' : 'Preview'}</button>
-              {editingId && <button type="button" className="btn alt" onClick={() => { reset(); setMsg(''); }}>Cancel</button>}
+              <button className="btn btn-primary">{editingId ? 'Save changes' : 'Save draft'}</button>
+              <button type="button" className="btn" onClick={() => setShowPreview(!showPreview)}>{showPreview ? 'Hide preview' : 'Preview'}</button>
+              {editingId && <button type="button" className="btn" onClick={() => { reset(); setMsg(''); }}>Cancel</button>}
             </div>
           </form>
           {showPreview && <div className="sheet" style={{ marginBottom: 24, maxWidth: 640 }}><CardBody card={preview} /></div>}
@@ -183,13 +183,13 @@ function Panel({ me, msg, setMsg, onLogout }: { me: Me; msg: string; setMsg: (s:
                     <small style={{ display: 'block', color: 'var(--g550)' }}>by {c.createdBy ?? 'unknown'}{c.reviewNote ? ` · note: ${c.reviewNote}` : ''}</small>
                   </span>
                   <span className="row">
-                    {(admin || (mine && st === 'draft')) && <button className="btn alt" onClick={() => edit(c)}>Edit</button>}
-                    {(admin || mine) && st === 'draft' && <button className="btn alt" onClick={() => act(c, 'submit')}>Submit</button>}
-                    {admin && st === 'review' && <button className="btn" onClick={() => act(c, 'approve')}>Approve</button>}
-                    {admin && st === 'review' && <button className="btn alt" onClick={() => { const n = window.prompt('What needs to change?') ; if (n !== null) act(c, 'reject', n); }}>Send back</button>}
-                    {admin && st === 'draft' && <button className="btn" onClick={() => act(c, 'approve')}>Publish</button>}
-                    {admin && st === 'published' && <button className="btn alt" onClick={() => act(c, 'unpublish')}>Unpublish</button>}
-                    {(admin || (mine && st === 'draft')) && <button className="btn alt" onClick={() => { if (window.confirm(`Move "${c.title}" to trash?`)) act(c, 'trash'); }}>Trash</button>}
+                    {(admin || (mine && st === 'draft')) && <button className="btn" onClick={() => edit(c)}>Edit</button>}
+                    {(admin || mine) && st === 'draft' && <button className="btn" onClick={() => act(c, 'submit')}>Submit</button>}
+                    {admin && st === 'review' && <button className="btn btn-primary" onClick={() => act(c, 'approve')}>Approve</button>}
+                    {admin && st === 'review' && <button className="btn" onClick={() => { const n = window.prompt('What needs to change?') ; if (n !== null) act(c, 'reject', n); }}>Send back</button>}
+                    {admin && st === 'draft' && <button className="btn btn-primary" onClick={() => act(c, 'approve')}>Publish</button>}
+                    {admin && st === 'published' && <button className="btn" onClick={() => act(c, 'unpublish')}>Unpublish</button>}
+                    {(admin || (mine && st === 'draft')) && <button className="btn" onClick={() => { if (window.confirm(`Move "${c.title}" to trash?`)) act(c, 'trash'); }}>Trash</button>}
                   </span>
                 </div>
               );
@@ -206,8 +206,8 @@ function Panel({ me, msg, setMsg, onLogout }: { me: Me; msg: string; setMsg: (s:
             <div key={c.id}>
               <span>{c.publishOn} &middot; <b>{c.title}</b></span>
               <span className="row">
-                <button className="btn alt" onClick={() => act(c, 'restore')}>Restore</button>
-                <button className="btn alt" onClick={() => { if (window.confirm(`Delete "${c.title}" forever? This cannot be undone.`)) act(c, 'purge'); }}>Delete forever</button>
+                <button className="btn" onClick={() => act(c, 'restore')}>Restore</button>
+                <button className="btn" onClick={() => { if (window.confirm(`Delete "${c.title}" forever? This cannot be undone.`)) act(c, 'purge'); }}>Delete forever</button>
               </span>
             </div>
           ))}
@@ -252,14 +252,14 @@ function Team({ setMsg }: { setMsg: (s: string) => void }) {
             <option value="admin">Publisher: can approve, publish and manage the team</option>
           </select>
         </label>
-        <div className="row"><button className="btn">Add member</button></div>
+        <div className="row"><button className="btn btn-primary">Add member</button></div>
       </form>
       <div className="list">
         <h2>Team</h2>
         {users.map((x) => (
           <div key={x.username}>
             <span><b>{x.username}</b> &middot; {x.role === 'admin' ? 'Publisher' : 'Writer'}</span>
-            {x.username !== 'owner' && <button className="btn alt" onClick={() => remove(x.username)}>Remove</button>}
+            {x.username !== 'owner' && <button className="btn" onClick={() => remove(x.username)}>Remove</button>}
           </div>
         ))}
       </div>
@@ -283,7 +283,7 @@ function Backup({ setMsg, reload }: { setMsg: (s: string) => void; reload: () =>
     <div className="form">
       <h2>Backup</h2>
       <p className="msg">Download every card, including drafts and trash. Do this before big changes.</p>
-      <div className="row"><a className="btn" href="/api/manage/export" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Download backup</a></div>
+      <div className="row"><a className="btn btn-primary" href="/api/manage/export" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>Download backup</a></div>
       <label>Restore from a backup file (cards with the same ID are overwritten)<input type="file" accept="application/json" onChange={restore} /></label>
     </div>
   );

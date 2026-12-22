@@ -27,3 +27,19 @@ export async function clearFailures(key: string) {
   if (redis) await redis.del(key);
   else mem.delete(key);
 }
+
+/** Fixed-window counter. Returns true while the caller is under the limit; every call counts. */
+export async function hit(key: string, max: number, windowSec: number): Promise<boolean> {
+  if (redis) {
+    const n = await redis.incr(key);
+    if (n === 1) await redis.expire(key, windowSec);
+    return n <= max;
+  }
+  const m = mem.get(key);
+  const live = m && m.until > Date.now();
+  const n = (live ? m.n : 0) + 1;
+  mem.set(key, { n, until: live ? m.until : Date.now() + windowSec * 1000 });
+  return n <= max;
+}
+
+export const clientIp = (req: Request) => (req.headers.get('x-forwarded-for') ?? 'local').split(',')[0].trim();

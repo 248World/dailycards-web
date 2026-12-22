@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Source_Serif_4 } from 'next/font/google';
 import './globals.css';
 import SwRegister from '@/components/SwRegister';
+import Preloader from '@/components/Preloader';
 
 const serif = Source_Serif_4({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-serif', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' });
@@ -20,7 +21,16 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${serif.variable} ${mono.variable}`}>
-      <body>{children}<SwRegister /></body>
+      <body>
+        <div id="dc-splash" className="splash" role="status" aria-label="Loading DailyCards">
+          <div className="splash-logo"><span className="dot" aria-hidden="true" />Daily Cards</div>
+          <p>Learn and apply each day.</p>
+        </div>
+        <noscript><style>{'#dc-splash{display:none}'}</style></noscript>
+        {children}
+        <Preloader />
+        <SwRegister />
+      </body>
     </html>
   );
 }

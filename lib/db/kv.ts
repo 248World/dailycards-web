@@ -24,6 +24,18 @@ export class Collection<T extends { id: string }> {
     if (!redis) { this.mem.set(item.id, item); return; }
     await redis.hset(this.key, { [item.id]: item });
   }
+  /** Atomic create: returns false if the id already exists. Used for unique claims such as email addresses. */
+  async putIfAbsent(item: T): Promise<boolean> {
+    if (!redis) { if (this.mem.has(item.id)) return false; this.mem.set(item.id, item); return true; }
+    return (await redis.hsetnx(this.key, item.id, item)) === 1;
+  }
+  /** Atomic read-and-delete: only one caller ever receives the item. Used for single-use tokens. */
+  async take(id: string): Promise<T | null> {
+    if (!redis) { const v = this.mem.get(id) ?? null; this.mem.delete(id); return v; }
+    const v = await redis.hget<T>(this.key, id);
+    if (!v) return null;
+    return (await redis.hdel(this.key, id)) === 1 ? v : null;
+  }
   async del(id: string): Promise<void> {
     if (!redis) { this.mem.delete(id); return; }
     await redis.hdel(this.key, id);

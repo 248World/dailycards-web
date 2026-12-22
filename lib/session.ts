@@ -2,17 +2,12 @@ import { createHmac, timingSafeEqual } from 'crypto';
 import { NextResponse } from 'next/server';
 import { getUser } from './users';
 import { Role } from './types';
+import { sessionSecret } from './secret';
 
 const COOKIE = 'dc_session';
 const DAYS = 7;
 
-// Session secret: SESSION_SECRET if set, otherwise derived from ADMIN_PASSWORD.
-const secret = () => {
-  const s = process.env.SESSION_SECRET;
-  if (s) return s;
-  const p = process.env.ADMIN_PASSWORD;
-  return p ? createHmac('sha256', 'dailycards-session').update(p).digest('hex') : null;
-};
+const secret = sessionSecret;
 
 export const configured = () => secret() !== null;
 
