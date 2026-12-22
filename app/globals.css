@@ -95,3 +95,16 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .st-review{background:#F7E7B8;color:#6B5200}
 .st-draft{background:var(--g150);color:var(--g600)}
 .note-review{background:rgba(217,119,87,.14);border-radius:10px;padding:10px 14px;max-width:640px;margin:0 0 14px}
+
+/* Daily-use: progress, read/saved states, card actions */
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px;padding:0 0 14px;color:var(--g600);font-size:15px}
+.stat b{font-family:var(--serif);font-size:22px;font-weight:500;color:var(--slate);margin-right:4px}
+.badge.ok{background:var(--oat);color:var(--slate)}
+.badge.sv{background:var(--clay);color:#fff}
+.tile.isread{background:var(--g100)}
+.tile.isread h2{color:var(--g600)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center;padding-top:6px}
+.act{background:transparent;border:1px solid var(--line2);border-radius:10px;padding:8px 18px;min-height:44px;font-size:15px;transition:background .15s,color .15s}
+.act:hover{background:var(--g150)}
+.act.on{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.actions .close{align-self:auto}
