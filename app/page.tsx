@@ -7,10 +7,10 @@ export default async function Home() {
   const cards = await publishedCards();
   return (
     <>
-      <div className="wrap top">
-        <div className="logo">DAILYCARDS</div>
-        <div className="pill">BY VARNEX SOLUTIONS</div>
-      </div>
+      <header className="top">
+        <div className="logo"><span className="dot" aria-hidden="true" />DailyCards</div>
+        <span className="by">by Varnex Solutions</span>
+      </header>
       <Board cards={cards} />
     </>
   );

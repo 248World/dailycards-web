@@ -1,47 +1,55 @@
-import { Redis } from '@upstash/redis';
+import { redis } from './redis';
 import { SEED } from './seed';
 import { Card } from './types';
 
-const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const redis = url && token ? new Redis({ url, token }) : null;
-
-// Without Redis (local dev) cards live in memory and reset on restart.
-const memory = new Map<string, Card>(SEED.map((c) => [c.id, c]));
-
 const KEY = 'dailycards:cards';
+const SEEDED = 'dailycards:seeded';
+
+const seedCards = (): Card[] => SEED.map((c) => ({ ...c, status: 'published', createdBy: 'legacy' }));
+const memory = new Map<string, Card>(seedCards().map((c) => [c.id, c]));
 
 export const today = () => new Date().toISOString().slice(0, 10);
+
+// Older cards have no status and count as published.
+export const statusOf = (c: Card) => c.status ?? 'published';
+export const isLive = (c: Card) => statusOf(c) === 'published' && c.publishOn <= today();
+
+async function ensureSeed() {
+  if (!redis) return;
+  if (await redis.get(SEEDED)) return;
+  // Only seed an empty database. An existing deployment keeps what it already has.
+  if (!(await redis.hlen(KEY))) await redis.hset(KEY, Object.fromEntries(seedCards().map((c) => [c.id, c])));
+  await redis.set(SEEDED, '1');
+}
 
 export async function allCards(): Promise<Card[]> {
   let list: Card[];
   if (redis) {
+    await ensureSeed();
     const h = await redis.hgetall<Record<string, Card>>(KEY);
-    list = h && Object.keys(h).length ? Object.values(h) : SEED;
-  } else {
-    list = [...memory.values()];
-  }
-  return list.sort((a, b) => b.publishOn.localeCompare(a.publishOn));
+    list = h ? Object.values(h) : [];
+  } else list = [...memory.values()];
+  return list.sort((a, b) => b.publishOn.localeCompare(a.publishOn) || a.title.localeCompare(b.title));
 }
 
-export async function publishedCards(): Promise<Card[]> {
-  const t = today();
-  return (await allCards()).filter((c) => c.publishOn <= t);
-}
+export const publishedCards = async () => (await allCards()).filter(isLive);
 
-export async function saveCard(c: Card) {
+export async function getCard(id: string): Promise<Card | null> {
   if (redis) {
-    // First write: copy the seed so it is not lost once the hash exists.
-    const existing = await redis.hlen(KEY);
-    if (!existing) await redis.hset(KEY, Object.fromEntries(SEED.map((s) => [s.id, s])));
+    await ensureSeed();
+    return (await redis.hget<Card>(KEY, id)) ?? null;
+  }
+  return memory.get(id) ?? null;
+}
+
+export async function putCard(c: Card) {
+  if (redis) {
+    await ensureSeed();
     await redis.hset(KEY, { [c.id]: c });
   } else memory.set(c.id, c);
 }
 
-export async function removeCard(id: string) {
-  if (redis) {
-    const existing = await redis.hlen(KEY);
-    if (!existing) await redis.hset(KEY, Object.fromEntries(SEED.map((s) => [s.id, s])));
-    await redis.hdel(KEY, id);
-  } else memory.delete(id);
+export async function purgeCard(id: string) {
+  if (redis) await redis.hdel(KEY, id);
+  else memory.delete(id);
 }

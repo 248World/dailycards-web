@@ -1,0 +1,18 @@
+import { NextResponse } from 'next/server';
+import { currentUser } from '@/lib/session';
+import { allCards } from '@/lib/store';
+
+export const dynamic = 'force-dynamic';
+
+// Backup: every card, including drafts and trash, as a JSON download.
+export async function GET(req: Request) {
+  const me = await currentUser(req);
+  if (me?.role !== 'admin') return NextResponse.json({ error: 'Not allowed.' }, { status: 403 });
+  const body = JSON.stringify({ exportedAt: new Date().toISOString(), cards: await allCards() }, null, 2);
+  return new NextResponse(body, {
+    headers: {
+      'content-type': 'application/json',
+      'content-disposition': `attachment; filename="dailycards-backup-${new Date().toISOString().slice(0, 10)}.json"`,
+    },
+  });
+}

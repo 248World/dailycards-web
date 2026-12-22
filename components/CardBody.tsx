@@ -14,6 +14,7 @@ export default function CardBody({ card }: { card: Card }) {
         </div>
       ))}
       {card.note && <p>{card.note}</p>}
+      {card.sources && <p style={{ fontSize: 13 }}>Sources: {card.sources}</p>}
     </>
   );
 }
