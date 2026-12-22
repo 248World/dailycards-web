@@ -1,12 +1,15 @@
 import { redis } from './redis';
+import { Collection } from './db/kv';
 import { SEED } from './seed';
 import { Card } from './types';
 
-const KEY = 'dailycards:cards';
 const SEEDED = 'dailycards:seeded';
 
+// Same Redis hash as before (dailycards:cards), so existing cards are untouched.
+const cards = new Collection<Card>('dailycards:cards');
+
 const seedCards = (): Card[] => SEED.map((c) => ({ ...c, status: 'published', createdBy: 'legacy' }));
-const memory = new Map<string, Card>(seedCards().map((c) => [c.id, c]));
+let memorySeeded = false;
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
@@ -15,41 +18,33 @@ export const statusOf = (c: Card) => c.status ?? 'published';
 export const isLive = (c: Card) => statusOf(c) === 'published' && c.publishOn <= today();
 
 async function ensureSeed() {
-  if (!redis) return;
+  if (!redis) {
+    if (!memorySeeded) { memorySeeded = true; for (const c of seedCards()) await cards.put(c); }
+    return;
+  }
   if (await redis.get(SEEDED)) return;
   // Only seed an empty database. An existing deployment keeps what it already has.
-  if (!(await redis.hlen(KEY))) await redis.hset(KEY, Object.fromEntries(seedCards().map((c) => [c.id, c])));
+  if (!(await cards.count())) for (const c of seedCards()) await cards.put(c);
   await redis.set(SEEDED, '1');
 }
 
 export async function allCards(): Promise<Card[]> {
-  let list: Card[];
-  if (redis) {
-    await ensureSeed();
-    const h = await redis.hgetall<Record<string, Card>>(KEY);
-    list = h ? Object.values(h) : [];
-  } else list = [...memory.values()];
-  return list.sort((a, b) => b.publishOn.localeCompare(a.publishOn) || a.title.localeCompare(b.title));
+  await ensureSeed();
+  return (await cards.all()).sort((a, b) => b.publishOn.localeCompare(a.publishOn) || a.title.localeCompare(b.title));
 }
 
 export const publishedCards = async () => (await allCards()).filter(isLive);
 
 export async function getCard(id: string): Promise<Card | null> {
-  if (redis) {
-    await ensureSeed();
-    return (await redis.hget<Card>(KEY, id)) ?? null;
-  }
-  return memory.get(id) ?? null;
+  await ensureSeed();
+  return cards.get(id);
 }
 
 export async function putCard(c: Card) {
-  if (redis) {
-    await ensureSeed();
-    await redis.hset(KEY, { [c.id]: c });
-  } else memory.set(c.id, c);
+  await ensureSeed();
+  await cards.put(c);
 }
 
 export async function purgeCard(id: string) {
-  if (redis) await redis.hdel(KEY, id);
-  else memory.delete(id);
+  await cards.del(id);
 }

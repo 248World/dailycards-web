@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { isoDay, streakOf } from './streak';
 
 const KEY = 'dailycards:progress:v1';
 
@@ -11,28 +12,10 @@ export type Progress = {
 
 const empty: Progress = { read: {}, saved: [] };
 
-export const today = (d = new Date()) => {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
+export const today = isoDay;
 
-const shift = (iso: string, days: number) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  return today(new Date(y, m - 1, d + days));
-};
-
-/** Consecutive days with at least one card read. A streak stays alive until the end of the day after the last read. */
-export function streakOf(read: Record<string, string>) {
-  const days = new Set(Object.values(read));
-  let cur = days.has(today()) ? today() : shift(today(), -1);
-  let n = 0;
-  while (days.has(cur)) { n++; cur = shift(cur, -1); }
-  // best streak
-  const sorted = Array.from(days).sort();
-  let best = 0, run = 0, prev = '';
-  for (const d of sorted) { run = prev && shift(prev, 1) === d ? run + 1 : 1; best = Math.max(best, run); prev = d; }
-  return { current: n, best, doneToday: days.has(today()) };
-}
+/** Streak from a card-id -> day map. */
+export const streakFromRead = (read: Record<string, string>) => streakOf(Object.values(read));
 
 export function useProgress() {
   const [p, setP] = useState<Progress>(empty);

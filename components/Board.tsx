@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Card } from '@/lib/types';
 import CardBody from './CardBody';
-import { streakOf, useProgress } from '@/lib/progress';
+import { streakFromRead, useProgress } from '@/lib/progress';
 
 const fmt = (d: string) =>
   new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -14,7 +14,7 @@ export default function Board({ cards }: { cards: Card[] }) {
   const [deck, setDeck] = useState('All');
   const [view, setView] = useState<'all' | 'unread' | 'saved'>('all');
   const pr = useProgress();
-  const streak = streakOf(pr.read);
+  const streak = streakFromRead(pr.read);
   const readCount = cards.filter((c) => pr.read[c.id]).length;
   const opener = useRef<HTMLElement | null>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -129,13 +129,13 @@ export default function Board({ cards }: { cards: Card[] }) {
             >
               <CardBody card={open} />
               <div className="actions">
-                <button className={`act${pr.read[open.id] ? ' on' : ''}`} onClick={() => pr.toggleRead(open.id)} aria-pressed={!!pr.read[open.id]}>
+                <button className={`btn${pr.read[open.id] ? ' btn-primary' : ''}`} onClick={() => pr.toggleRead(open.id)} aria-pressed={!!pr.read[open.id]}>
                   {pr.read[open.id] ? 'Read \u2713' : 'Mark as read'}
                 </button>
-                <button className={`act${pr.saved.includes(open.id) ? ' on' : ''}`} onClick={() => pr.toggleSaved(open.id)} aria-pressed={pr.saved.includes(open.id)}>
+                <button className={`btn${pr.saved.includes(open.id) ? ' btn-primary' : ''}`} onClick={() => pr.toggleSaved(open.id)} aria-pressed={pr.saved.includes(open.id)}>
                   {pr.saved.includes(open.id) ? 'Saved' : 'Save'}
                 </button>
-                <button ref={closeBtn} className="close" onClick={hide}>Close</button>
+                <button ref={closeBtn} className="btn" onClick={hide}>Close</button>
               </div>
             </motion.div>
           </motion.div>

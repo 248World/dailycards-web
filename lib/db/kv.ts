@@ -1,0 +1,36 @@
+import { redis } from '../redis.ts';
+
+/**
+ * A typed collection of records keyed by id, stored as one Redis hash.
+ * Falls back to process memory when Redis is not connected (local development and tests).
+ * Every module reads and writes through this class, so the storage engine can be swapped later
+ * (for example to Postgres) without touching business logic.
+ */
+export class Collection<T extends { id: string }> {
+  private mem = new Map<string, T>();
+  readonly key: string;
+  constructor(key: string) { this.key = key; }
+
+  async all(): Promise<T[]> {
+    if (!redis) return [...this.mem.values()];
+    const h = await redis.hgetall<Record<string, T>>(this.key);
+    return h ? Object.values(h) : [];
+  }
+  async get(id: string): Promise<T | null> {
+    if (!redis) return this.mem.get(id) ?? null;
+    return (await redis.hget<T>(this.key, id)) ?? null;
+  }
+  async put(item: T): Promise<void> {
+    if (!redis) { this.mem.set(item.id, item); return; }
+    await redis.hset(this.key, { [item.id]: item });
+  }
+  async del(id: string): Promise<void> {
+    if (!redis) { this.mem.delete(id); return; }
+    await redis.hdel(this.key, id);
+  }
+  async count(): Promise<number> {
+    return redis ? await redis.hlen(this.key) : this.mem.size;
+  }
+  /** Test helper: memory mode only. */
+  clearMemory() { this.mem.clear(); }
+}

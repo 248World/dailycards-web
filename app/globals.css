@@ -1,6 +1,11 @@
 :root{
   --ivory:#FAF9F5;--slate:#141413;--clay:#D97757;--clay-ink:#8A3F22;--oat:#E3DACC;--blue:#2A78D6;
   --g100:#F5F4ED;--g150:#F0EEE6;--g550:#73726C;--g600:#5E5D59;
+  --success:#2F7D4F;--warning:#B7791F;--error:#B3261E;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--space-7:48px;
+  --radius-sm:8px;--radius-md:12px;--radius-lg:16px;
+  --shadow-1:0 1px 2px rgba(20,20,19,.06);--shadow-2:0 8px 24px rgba(20,20,19,.07);--shadow-3:0 18px 48px rgba(20,20,19,.12);
+  --btn-h:44px;
   --line:rgba(31,30,29,.15);--line2:rgba(31,30,29,.3);
   --serif:'Anthropic Serif',var(--font-serif),Georgia,'Times New Roman',serif;
   --sans:'Anthropic Sans',system-ui,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
@@ -67,8 +72,6 @@ a.by:hover{color:var(--slate);text-decoration:underline}
 .box.white{background:#fff;border:1px solid var(--line)}
 .box.yellow span,.box.orange span,.box.blue span{color:#3D3D3A}
 pre{margin:0;background:var(--slate);color:var(--ivory);padding:16px 18px;border-radius:12px;font-family:var(--mono);font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
-.close{align-self:flex-end;background:transparent;border:1px solid var(--line2);border-radius:10px;padding:8px 18px;min-height:44px;font-size:15px}
-.close:hover{background:var(--g150)}
 
 footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(--g600)}
 
@@ -104,7 +107,18 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .tile.isread{background:var(--g100)}
 .tile.isread h2{color:var(--g600)}
 .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center;padding-top:6px}
-.act{background:transparent;border:1px solid var(--line2);border-radius:10px;padding:8px 18px;min-height:44px;font-size:15px;transition:background .15s,color .15s}
-.act:hover{background:var(--g150)}
-.act.on{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
-.actions .close{align-self:auto}
+
+/* Shared button system: one height, radius and focus treatment everywhere. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--btn-h);padding:0 var(--space-5);border-radius:var(--radius-sm);border:1px solid var(--line2);background:transparent;font-size:15px;font-weight:500;line-height:1.2;text-decoration:none;transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:var(--g150)}
+.btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--slate);color:var(--ivory);border-color:var(--slate)}
+.btn-primary:hover{background:#2b2a28}
+.btn-accent{background:var(--clay-ink);color:#fff;border-color:var(--clay-ink)}
+.btn-accent:hover{background:#74341c}
+
+/* Progress indicator; the tick marks the 80% pass threshold when .pass is present */
+.progress{position:relative;height:8px;border-radius:999px;background:var(--g150);overflow:hidden}
+.progress>span{display:block;height:100%;background:var(--clay);border-radius:inherit;transition:width .3s ease}
+.progress.ok>span{background:var(--success)}
+@media (prefers-reduced-motion:reduce){.progress>span,.btn{transition:none}}
