@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { timingSafeEqual } from 'crypto';
 import { loginWithGoogle } from '@/lib/accounts/store';
+import { siteOrigin } from '@/lib/site';
 import { setLearnerSession } from '@/lib/learner-session';
 
 const bad = (origin: string, why: string) => {
@@ -11,7 +12,7 @@ const bad = (origin: string, why: string) => {
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const origin = url.origin;
+  const origin = siteOrigin(req);
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state') ?? '';
   const cookie = (req.headers.get('cookie') ?? '').split(';').map((s) => s.trim()).find((s) => s.startsWith('dc_oauth='))?.slice(9) ?? '';
