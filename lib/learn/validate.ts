@@ -1,0 +1,59 @@
+import type { Category, Chapter, Course, Difficulty, Lesson, Status, Technology } from './types.ts';
+
+export const CATEGORIES: Category[] = ['web', 'mobile', 'fundamentals', 'backend', 'databases', 'apis', 'networking', 'security', 'engineering', 'ai', 'data'];
+export const CATEGORY_LABEL: Record<Category, string> = {
+  web: 'Web Development', mobile: 'Mobile Development', fundamentals: 'Programming Fundamentals', backend: 'Backend Development',
+  databases: 'Databases', apis: 'APIs', networking: 'Networking', security: 'Cybersecurity',
+  engineering: 'Software Engineering', ai: 'Artificial Intelligence', data: 'Data Analytics',
+};
+const DIFFICULTIES: Difficulty[] = ['beginner', 'intermediate', 'advanced'];
+
+type R<T> = T | string; // a parsed value, or an error message
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\u0000/g, '').trim().slice(0, max) : '');
+const slug = (v: unknown) => { const s = str(v, 60); return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(s) && s.length >= 2 ? s : null; };
+const int = (v: unknown, min: number, max: number, dflt: number) => { const n = Number(v); return Number.isInteger(n) && n >= min && n <= max ? n : dflt; };
+const status = (v: unknown): Status => (v === 'published' ? 'published' : 'draft');
+const list = (v: unknown, n: number, len: number) => (Array.isArray(v) ? v.map((x) => str(x, len)).filter(Boolean).slice(0, n) : []);
+const isObj = (r: unknown): r is Record<string, unknown> => !!r && typeof r === 'object' && !Array.isArray(r);
+
+export function parseTechnology(r: unknown): R<Technology> {
+  if (!isObj(r)) return 'Invalid data.';
+  const id = slug(r.id); if (!id) return 'Id must be lowercase letters, numbers and dashes (2–60 characters).';
+  const name = str(r.name, 60); if (!name) return 'Name is required.';
+  if (!CATEGORIES.includes(r.category as Category)) return 'Choose a category.';
+  return { id, name, category: r.category as Category, order: int(r.order, 0, 9999, 100), status: status(r.status) };
+}
+
+export function parseCourse(r: unknown): R<Course> {
+  if (!isObj(r)) return 'Invalid data.';
+  const id = slug(r.id); if (!id) return 'Id must be lowercase letters, numbers and dashes (2–60 characters).';
+  const techId = slug(r.techId); if (!techId) return 'Choose a technology.';
+  const title = str(r.title, 120); if (!title) return 'Title is required.';
+  if (!CATEGORIES.includes(r.category as Category)) return 'Choose a category.';
+  if (!DIFFICULTIES.includes(r.difficulty as Difficulty)) return 'Choose a difficulty.';
+  return {
+    id, techId, title, description: str(r.description, 600), category: r.category as Category, difficulty: r.difficulty as Difficulty,
+    objectives: list(r.objectives, 12, 200), minutes: int(r.minutes, 0, 6000, 60), order: int(r.order, 0, 9999, 100), status: status(r.status),
+  };
+}
+
+export function parseChapter(r: unknown): R<Chapter> {
+  if (!isObj(r)) return 'Invalid data.';
+  const id = slug(r.id); if (!id) return 'Id must be lowercase letters, numbers and dashes (2–60 characters).';
+  const courseId = slug(r.courseId); if (!courseId) return 'Choose a course.';
+  const title = str(r.title, 120); if (!title) return 'Title is required.';
+  return {
+    id, courseId, title, description: str(r.description, 600), objectives: list(r.objectives, 12, 200),
+    order: int(r.order, 0, 9999, 100), status: status(r.status), requiredExercises: [],
+    ...(r.passMark === undefined ? {} : { passMark: int(r.passMark, 50, 100, 80) }),
+  };
+}
+
+export function parseLesson(r: unknown): R<Lesson> {
+  if (!isObj(r)) return 'Invalid data.';
+  const id = slug(r.id); if (!id) return 'Id must be lowercase letters, numbers and dashes (2–60 characters).';
+  const chapterId = slug(r.chapterId); if (!chapterId) return 'Choose a chapter.';
+  const title = str(r.title, 120); if (!title) return 'Title is required.';
+  const body = typeof r.body === 'string' ? r.body.replace(/\u0000/g, '').slice(0, 20000) : '';
+  return { id, chapterId, title, order: int(r.order, 0, 9999, 100), status: status(r.status), summary: str(r.summary, 300), body };
+}

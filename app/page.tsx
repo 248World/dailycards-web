@@ -1,18 +1,19 @@
-import AccountMenu from '@/components/AccountMenu';
-import Board from '@/components/Board';
+import type { Metadata } from 'next';
+import Dashboard from '@/components/Dashboard';
+import SiteHeader from '@/components/SiteHeader';
+import { catalog } from '@/lib/learn/public';
+import { CATEGORY_LABEL } from '@/lib/learn/validate';
 import { publishedCards } from '@/lib/store';
 
 export const revalidate = 60;
+export const metadata: Metadata = { title: 'DailyCards by Varnex Solutions | Learn and apply each day' };
 
 export default async function Home() {
-  const cards = await publishedCards();
+  const [{ technologies, courses }, cards] = await Promise.all([catalog(), publishedCards()]);
   return (
     <>
-      <header className="top">
-        <div className="logo"><span className="dot" aria-hidden="true" />DailyCards</div>
-        <div className="top-right"><span className="by">by Varnex Solutions</span><AccountMenu /></div>
-      </header>
-      <Board cards={cards} />
+      <SiteHeader />
+      <Dashboard technologies={technologies} courses={courses} categories={CATEGORY_LABEL} latest={cards[0] ? { id: cards[0].id, title: cards[0].title } : null} />
     </>
   );
 }

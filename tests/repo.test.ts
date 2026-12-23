@@ -6,7 +6,7 @@ import type { Chapter, Course, Lesson, Technology } from '../lib/learn/types.ts'
 const tech: Technology = { id: 'js', name: 'JavaScript', category: 'web', order: 1, status: 'published' };
 const course: Course = { id: 'js-1', techId: 'js', title: 'JS Fundamentals', description: '', category: 'web', difficulty: 'beginner', objectives: [], minutes: 60, order: 1, status: 'published' };
 const ch = (id: string, order: number, status: Chapter['status'] = 'published'): Chapter => ({ id, courseId: 'js-1', title: id, description: '', objectives: [], order, status, requiredExercises: [] });
-const lesson = (id: string, chapterId: string, order: number): Lesson => ({ id, chapterId, title: id, order, status: 'published', blocks: [] });
+const lesson = (id: string, chapterId: string, order: number): Lesson => ({ id, chapterId, title: id, order, status: 'published', body: '' });
 
 beforeEach(() => { for (const c of [technologies, courses, chapters, lessons]) c.clearMemory(); });
 

@@ -130,6 +130,7 @@ function Panel({ me, msg, setMsg, onLogout }: { me: Me; msg: string; setMsg: (s:
         <div className="logo"><span className="dot" aria-hidden="true" />DailyCards admin</div>
         <div className="row">
           <span className="msg">{me.username} ({admin ? 'publisher' : 'writer'})</span>
+          <a className="pill" href="/admin/learn">Course content</a>
           <a className="pill" href="/">View site</a>
           <button className="pill" onClick={onLogout}>Sign out</button>
         </div>

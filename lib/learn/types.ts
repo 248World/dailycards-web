@@ -28,9 +28,12 @@ export type Block =
   | { type: 'text'; text: string }
   | { type: 'code'; language: string; code: string }
   | { type: 'note'; kind: 'important' | 'mistake' | 'tip'; text: string }
+  | { type: 'list'; items: string[] }
   | { type: 'image'; src: string; alt: string };
 
 export type Lesson = {
   id: string; chapterId: string; title: string; order: number; status: Status;
-  summary?: string; blocks: Block[];
+  summary?: string;
+  /** Lesson source in the restricted Markdown described in lib/learn/markdown.ts. Rendered safely, never as raw HTML. */
+  body: string;
 };

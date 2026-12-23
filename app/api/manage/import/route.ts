@@ -3,6 +3,9 @@ import { currentUser, isJson } from '@/lib/session';
 import { putCard } from '@/lib/store';
 import { parseCard } from '@/lib/validate';
 import { Card, Status } from '@/lib/types';
+import { chapters, courses, lessons, technologies } from '@/lib/learn/repo';
+import { parseChapter, parseCourse, parseLesson, parseTechnology } from '@/lib/learn/validate';
+import { audit } from '@/lib/audit';
 
 const statuses: Status[] = ['draft', 'review', 'published', 'trashed'];
 
@@ -28,5 +31,19 @@ export async function POST(req: Request) {
     await putCard(card);
     ok++;
   }
-  return NextResponse.json({ restored: ok, skipped });
+  // Learning content: validated the same way as edits. Parents are restored before children.
+  let learn = 0;
+  const L = b?.learn ?? {};
+  const sets: [unknown, (r: unknown) => any, { put: (x: any) => Promise<void> }][] = [
+    [L.technologies, parseTechnology, technologies], [L.courses, parseCourse, courses], [L.chapters, parseChapter, chapters], [L.lessons, parseLesson, lessons],
+  ];
+  for (const [rows, parse, col] of sets) {
+    for (const raw of (Array.isArray(rows) ? rows.slice(0, 2000) : [])) {
+      const p = parse(raw);
+      if (typeof p === 'string') { skipped.push(`${(raw as any)?.title ?? (raw as any)?.id ?? '?'}: ${p}`); continue; }
+      await col.put(p); learn++;
+    }
+  }
+  await audit(me.username, 'import', `${ok} cards, ${learn} learning items`);
+  return NextResponse.json({ restored: ok, learnRestored: learn, skipped });
 }

@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { currentUser } from '@/lib/session';
 import { allCards } from '@/lib/store';
+import { ensureLearnSeed } from '@/lib/learn/seed';
+import { chapters, courses, lessons, technologies } from '@/lib/learn/repo';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,7 +10,9 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const me = await currentUser(req);
   if (me?.role !== 'admin') return NextResponse.json({ error: 'Not allowed.' }, { status: 403 });
-  const body = JSON.stringify({ exportedAt: new Date().toISOString(), cards: await allCards() }, null, 2);
+  await ensureLearnSeed();
+  const body = JSON.stringify({ exportedAt: new Date().toISOString(), cards: await allCards(),
+    learn: { technologies: await technologies.all(), courses: await courses.all(), chapters: await chapters.all(), lessons: await lessons.all() } }, null, 2);
   return new NextResponse(body, {
     headers: {
       'content-type': 'application/json',

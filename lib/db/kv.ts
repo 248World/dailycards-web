@@ -7,9 +7,16 @@ import { redis } from '../redis.ts';
  * (for example to Postgres) without touching business logic.
  */
 export class Collection<T extends { id: string }> {
-  private mem = new Map<string, T>();
+  // Memory fallback lives on globalThis so every route bundle in one server process shares it (Next can load a module more than once).
+  private mem: Map<string, T>;
   readonly key: string;
-  constructor(key: string) { this.key = key; }
+  constructor(key: string) {
+    this.key = key;
+    const g = globalThis as unknown as { __dcmem?: Map<string, Map<string, unknown>> };
+    const all = (g.__dcmem ??= new Map());
+    if (!all.has(key)) all.set(key, new Map());
+    this.mem = all.get(key) as Map<string, T>;
+  }
 
   async all(): Promise<T[]> {
     if (!redis) return [...this.mem.values()];

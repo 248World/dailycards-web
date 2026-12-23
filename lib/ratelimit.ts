@@ -2,7 +2,8 @@ import { redis } from './redis';
 
 const MAX = 5;
 const WINDOW = 15 * 60; // seconds
-const mem = new Map<string, { n: number; until: number }>();
+const g = globalThis as unknown as { __dcrl?: Map<string, { n: number; until: number }> };
+const mem = (g.__dcrl ??= new Map());
 
 export const clientKey = (req: Request, username: string) =>
   `dailycards:fail:${(req.headers.get('x-forwarded-for') ?? 'local').split(',')[0].trim()}:${username}`;
