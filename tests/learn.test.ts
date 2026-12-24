@@ -61,9 +61,9 @@ test('seed content parses cleanly and every lesson has headings or text', () => 
 
 test('public catalog hides drafts and anything under an unpublished parent', async () => {
   const c0 = await catalog();
-  assert.equal(c0.technologies.length, 9); assert.equal(c0.courses.length, 1);
+  assert.equal(c0.technologies.length, 10); assert.equal(c0.courses.length, 2); // JavaScript and Flutter sample courses
   await courses.put({ ...(await courses.get('javascript-fundamentals'))!, status: 'draft' });
-  assert.equal((await catalog()).courses.length, 0);
+  assert.deepEqual((await catalog()).courses.map((c) => c.id), ['flutter-mobile-basics']);
   assert.equal(await courseOutline('javascript-fundamentals'), null);
   assert.equal(await lessonPage('variables'), null); // lesson itself is published, but its course is not
 });

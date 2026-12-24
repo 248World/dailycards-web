@@ -1,5 +1,6 @@
 import { Collection } from '../db/kv.ts';
 import { exercises } from './exercises.ts';
+import { matchCommand } from './terminal.ts';
 import { catalog, courseOutline, lessonPage } from './public.ts';
 import { chapters as chapterStore } from './repo.ts';
 import { chapterStates, isChapterComplete, type ChapterProgress, type ChapterState } from './rules.ts';
@@ -7,12 +8,13 @@ import type { Chapter, Course, Lesson } from './types.ts';
 
 // One Redis hash per learner, so reading someone's progress never touches anyone else's data.
 // Writes are single-field and idempotent (hsetnx), so repeated or simultaneous requests cannot corrupt or double-count anything.
-type Rec = { id: string; at: string; courseId?: string; chapterId?: string; lessonId?: string; engaged?: boolean; pct?: number };
+type Rec = { id: string; at: string; courseId?: string; chapterId?: string; lessonId?: string; engaged?: boolean; pct?: number; n?: number };
 const book = (accountId: string) => new Collection<Rec>(`dc:progress:${accountId}`);
 const L = (lessonId: string) => `l:${lessonId}`;
 const C = (chapterId: string) => `c:${chapterId}`;
 const A = (chapterId: string) => `a:${chapterId}`;
 const E = (exerciseId: string) => `e:${exerciseId}`;
+const T = (exerciseId: string) => `t:${exerciseId}`;
 const LAST = 'last';
 
 export type ChapterView = {
@@ -117,9 +119,11 @@ export type ExerciseResult =
  * Records that the learner finished an exercise. The code runs in the learner's own browser, so this is a record of
  * the learner's report, not proof: nothing important (assessment scores, certificates) depends on it alone.
  */
-export async function completeExercise(accountId: string, exerciseId: string): Promise<ExerciseResult> {
+export async function completeExercise(accountId: string, exerciseId: string, viaTerminal = false): Promise<ExerciseResult> {
   const ex = await exercises.get(exerciseId);
   if (!ex || ex.status !== 'published') return { ok: false, error: 'not_found' };
+  // Terminal exercises are completed only by the server's own step checks, never by a request that just says "done".
+  if (ex.kind === 'terminal' && !viaTerminal) return { ok: false, error: 'not_found' };
   const loc = await locateChapter(ex.chapterId);
   if (!loc) return { ok: false, error: 'not_found' };
   const before = await courseProgress(accountId, loc.courseId);
@@ -137,6 +141,51 @@ export async function completeExercise(accountId: string, exerciseId: string): P
     chapterCompleted: ch.state === 'completed', courseCompleted: after.completed,
     unlockedChapter: ch.state === 'completed' && before.chapters[idx + 1]?.state === 'locked' && after.chapters[idx + 1]?.state !== 'locked' ? after.chapters[idx + 1].chapter.title : null,
   };
+}
+
+export type TerminalResult =
+  | { ok: true; matched: true; output: string; step: number; total: number; done: boolean; unlockedChapter: string | null }
+  | { ok: true; matched: false; message: string; step: number; total: number }
+  | { ok: false; error: 'not_found' | 'locked' };
+
+/** How many steps of a terminal exercise this learner has completed (kept on the server, so it survives a refresh or a new device). */
+export async function terminalStep(accountId: string, exerciseId: string): Promise<number> {
+  return (await book(accountId).get(T(exerciseId)))?.n ?? 0;
+}
+
+/**
+ * One command in a guided terminal. The server checks it against the CURRENT step only, so steps cannot be skipped
+ * and the accepted answers never reach the browser. Nothing is executed: the command is only compared with patterns.
+ * Finishing the last step records the exercise as complete, and that record rests on the server's own check.
+ */
+export async function terminalAdvance(accountId: string, exerciseId: string, command: string, reset = false): Promise<TerminalResult> {
+  const ex = await exercises.get(exerciseId);
+  if (!ex || ex.status !== 'published' || ex.kind !== 'terminal' || !ex.steps?.length) return { ok: false, error: 'not_found' };
+  const loc = await locateChapter(ex.chapterId);
+  if (!loc) return { ok: false, error: 'not_found' };
+  const cp = await courseProgress(accountId, loc.courseId);
+  const view = cp?.chapters.find((c) => c.chapter.id === ex.chapterId);
+  if (!view) return { ok: false, error: 'not_found' };
+  if (view.state === 'locked') return { ok: false, error: 'locked' };
+
+  const b = book(accountId);
+  const total = ex.steps.length;
+  const now = new Date().toISOString();
+  const n = await terminalStep(accountId, exerciseId);
+  if (reset) { await b.put({ id: T(exerciseId), at: now, n: 0 }); return { ok: true, matched: false, message: 'Restarted from step 1.', step: 0, total }; }
+  if (n >= total) return { ok: true, matched: false, message: 'You have finished this exercise. Choose "Practise again" to restart it.', step: n, total };
+
+  const step = ex.steps[n];
+  if (!matchCommand(command, step.accept)) {
+    return { ok: true, matched: false, step: n, total, message: step.wrong || 'That is not the command this step needs. Re-read the task, or type hint.' };
+  }
+  await b.put({ id: T(exerciseId), at: now, n: n + 1 });
+  let unlocked: string | null = null;
+  if (n + 1 >= total) {
+    const r = await completeExercise(accountId, exerciseId, true);
+    if (r.ok) unlocked = r.unlockedChapter;
+  }
+  return { ok: true, matched: true, output: step.output, step: n + 1, total, done: n + 1 >= total, unlockedChapter: unlocked };
 }
 
 export async function exerciseDone(accountId: string, exerciseId: string): Promise<boolean> {

@@ -290,3 +290,18 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .badge { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 10px; border: 1px dashed rgba(20,20,19,.25); opacity: .6; font-size: 14px; }
 .badge.earned { opacity: 1; border: 1px solid var(--clay); background: rgba(217,119,87,.08); }
 .badge small { opacity: .7; }
+
+/* Guided terminal */
+.term { margin: 24px 0; display: grid; gap: 16px; }
+.term-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.term-steps li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(20,20,19,.12); background: #fff; opacity: .6; }
+.term-steps li.now { opacity: 1; border-color: var(--clay); background: rgba(217,119,87,.08); }
+.term-steps li.done { opacity: 1; color: var(--success, #2f7d4f); }
+.term-n { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; background: rgba(20,20,19,.08); }
+.term-box { background: var(--slate); color: #FAF9F5; border-radius: var(--radius, 12px); overflow: hidden; font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 14px; }
+.term-log { max-height: 340px; min-height: 160px; overflow: auto; padding: 14px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+.term-log:focus-visible { outline: 3px solid var(--clay); outline-offset: -3px; }
+.term-info { opacity: .7; } .term-err { color: #ffb4a8; } .term-out { color: #d6e9d0; } .term-ps { color: var(--clay); }
+.term-in { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-top: 1px solid rgba(250,249,245,.15); }
+.term-in input { flex: 1; min-width: 0; background: transparent; border: 0; color: inherit; font: inherit; outline: none; }
+.term-in:focus-within { box-shadow: inset 0 0 0 2px var(--clay); }

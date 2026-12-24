@@ -14,5 +14,6 @@ export async function GET(req: Request) {
   const ex = await exercises.get(id);
   if (!ex || ex.status !== 'published') return err('Exercise not found.', 404);
   if (!(await exerciseDone(me.id, id))) return err('Complete the exercise first to see the solution.', 403);
-  return NextResponse.json({ solution: ex.solution });
+  const solution = ex.kind === 'terminal' ? (ex.steps ?? []).map((t, i) => `${i + 1}. ${t.accept[0]}`).join('\n') : ex.solution;
+  return NextResponse.json({ solution });
 }

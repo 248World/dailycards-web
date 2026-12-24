@@ -70,6 +70,18 @@ export type Attempt = {
   correct?: number; total?: number; pct?: number; passed?: boolean; submittedAt?: string; seconds?: number;
 };
 
+export type TerminalStep = {
+  /** What the learner is asked to do, for example a problem to diagnose. */
+  task: string;
+  /** Commands accepted for this step. `*` matches one word, `**` matches anything. */
+  accept: string[];
+  /** What the simulated terminal prints after a correct command. */
+  output: string;
+  hint?: string;
+  /** Printed when the learner types something else. */
+  wrong?: string;
+};
+
 /** A browser-run coding exercise. The tests run in a sandboxed iframe; the server never executes learner code. */
 export type Exercise = {
   id: string; chapterId: string; title: string;
@@ -84,5 +96,9 @@ export type Exercise = {
   tests: { name: string; check: string }[];
   /** Required exercises must be completed before the chapter's assessment. */
   required: boolean;
+  /** 'code' runs JavaScript in the browser sandbox (default). 'terminal' is a guided command-line scenario checked on the server. */
+  kind?: 'code' | 'terminal';
+  /** Terminal exercises only. The accepted commands and outputs stay on the server; learners only ever see `task` and `hint`. */
+  steps?: TerminalStep[];
   order: number; status: Status;
 };

@@ -74,7 +74,7 @@ export default function AdminLearn() {
     if (tab === 'chapters') setEditing({ id: '', courseId, title: '', description: '', objectives: [], order, status: 'draft' });
     if (tab === 'lessons') setEditing({ id: '', chapterId: chapterSel, title: '', summary: '', body: '## Heading\n\nWrite the lesson here.', order, status: 'draft' });
     if (tab === 'questions') setEditing({ id: '', chapterId: chapterSel, kind: 'multiple_choice', prompt: '', code: '', options: ['', '', '', ''], correct: 'a', explanation: '', difficulty: 'beginner', status: 'draft' });
-    if (tab === 'exercises') setEditing({ id: '', chapterId: chapterSel, title: '', instructions: '## The task\n\nDescribe what the learner should write.', language: 'javascript', starter: '// Write your code here\n', solution: '', hints: [], tests: [{ name: '', check: '' }], required: true, order, status: 'draft' });
+    if (tab === 'exercises') setEditing({ id: '', chapterId: chapterSel, title: '', instructions: '## The task\n\nDescribe what the learner should write.', language: 'javascript', kind: 'code', steps: [], starter: '// Write your code here\n', solution: '', hints: [], tests: [{ name: '', check: '' }], required: true, order, status: 'draft' });
     if (tab === 'technologies') setEditing({ id: '', name: '', category: 'web', order, status: 'draft' });
   }
 
@@ -261,6 +261,41 @@ export default function AdminLearn() {
                   </fieldset>
                 )}
                 {tab === 'exercises' && (
+                  <label>Exercise type
+                    <select value={editing.kind ?? 'code'} disabled={!isNew} onChange={(e) => set('kind', e.target.value)}>
+                      <option value="code">JavaScript code (runs in the browser)</option>
+                      <option value="terminal">Guided terminal (commands checked on the server)</option>
+                    </select>
+                  </label>
+                )}
+                {tab === 'exercises' && editing.kind === 'terminal' && (
+                  <>
+                    <label>Introduction (same format as lessons)<textarea rows={5} value={editing.instructions} onChange={(e) => set('instructions', e.target.value)} /></label>
+                    <fieldset style={{ border: '1px solid var(--border, #ddd)', borderRadius: 8, padding: 12 }}>
+                      <legend>Steps, in order</legend>
+                      <p className="muted" style={{ fontSize: 13 }}>Each step is a task. Make some of them real problems (an error to diagnose, a missing setting). Accepted commands: one per line; <code>*</code> matches one word and <code>**</code> matches anything. Learners never see the accepted commands or outputs before finishing.</p>
+                      {((editing.steps ?? []) as { task: string; accept: string[]; output: string; hint?: string; wrong?: string }[]).map((st, i) => {
+                        const upd = (patch: object) => set('steps', editing.steps.map((x: Item, j: number) => (j === i ? { ...x, ...patch } : x)));
+                        return (
+                          <div key={i} style={{ display: 'grid', gap: 6, margin: '12px 0', paddingTop: 12, borderTop: i ? '1px solid rgba(20,20,19,.1)' : 'none' }}>
+                            <strong>Step {i + 1}</strong>
+                            <textarea rows={2} placeholder="Task shown to the learner" value={st.task} onChange={(e) => upd({ task: e.target.value })} />
+                            <textarea rows={2} placeholder={'Accepted commands, one per line, e.g. flutter create *'} value={(st.accept ?? []).join('\n')} onChange={(e) => upd({ accept: e.target.value.split('\n') })} style={{ fontFamily: 'var(--mono)', fontSize: 13 }} />
+                            <textarea rows={3} placeholder="What the terminal prints after a correct command" value={st.output} onChange={(e) => upd({ output: e.target.value })} style={{ fontFamily: 'var(--mono)', fontSize: 13 }} />
+                            <input placeholder="Hint (optional)" value={st.hint ?? ''} onChange={(e) => upd({ hint: e.target.value })} />
+                            <input placeholder="Message for a wrong command (optional)" value={st.wrong ?? ''} onChange={(e) => upd({ wrong: e.target.value })} />
+                          </div>
+                        );
+                      })}
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        {(editing.steps ?? []).length < 20 && <button type="button" className="btn" onClick={() => set('steps', [...(editing.steps ?? []), { task: '', accept: [], output: '' }])}>Add step</button>}
+                        {(editing.steps ?? []).length > 0 && <button type="button" className="btn" onClick={() => set('steps', editing.steps.slice(0, -1))}>Remove last</button>}
+                      </div>
+                    </fieldset>
+                    <label style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><input type="checkbox" checked={editing.required !== false} onChange={(e) => set('required', e.target.checked)} /> Required before the chapter assessment</label>
+                  </>
+                )}
+                {tab === 'exercises' && editing.kind !== 'terminal' && (
                   <>
                     <label>Instructions (same format as lessons)<textarea rows={8} value={editing.instructions} onChange={(e) => set('instructions', e.target.value)} /></label>
                     <label>Starter code<textarea rows={5} value={editing.starter} onChange={(e) => set('starter', e.target.value)} style={{ fontFamily: 'var(--mono)', fontSize: 14 }} /></label>

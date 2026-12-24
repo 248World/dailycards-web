@@ -3,11 +3,13 @@ import { SEED_QUESTIONS } from './assess-seed.ts';
 import { exercises } from './exercises.ts';
 import { questions } from './questions.ts';
 import { chapters, courses, lessons, technologies } from './repo.ts';
+import { FLUTTER_CHAPTERS, FLUTTER_COURSE, FLUTTER_EXERCISES, FLUTTER_LESSONS, FLUTTER_TECH } from './flutter-seed.ts';
 import type { Chapter, Course, Exercise, Lesson, Technology } from './types.ts';
 
 const SEEDED = 'dc:learn:seeded';
 const SEEDED_ASSESS = 'dc:learn:seeded-assessments';
 const SEEDED_EX = 'dc:learn:seeded-exercises';
+const SEEDED_FLUTTER = 'dc:learn:seeded-flutter';
 
 const T = (id: string, name: string, category: Technology['category'], order: number): Technology => ({ id, name, category, order, status: 'published' });
 export const SEED_TECHS: Technology[] = [
@@ -411,8 +413,20 @@ async function exerciseSeed() {
   if (redis) await redis.set(SEEDED_EX, '1');
 }
 
+/** One-time: adds the Flutter mobile course (published). Nothing existing is touched, and an admin can unpublish or edit it. */
+async function flutterSeed() {
+  if (redis ? await redis.get(SEEDED_FLUTTER) : await courses.get(FLUTTER_COURSE.id)) return;
+  if (!(await technologies.get(FLUTTER_TECH.id))) await technologies.put(FLUTTER_TECH);
+  await courses.put(FLUTTER_COURSE);
+  for (const c of FLUTTER_CHAPTERS) if (!(await chapters.get(c.id))) await chapters.put(c);
+  for (const l of FLUTTER_LESSONS) if (!(await lessons.get(l.id))) await lessons.put(l);
+  for (const e of FLUTTER_EXERCISES) if (!(await exercises.get(e.id))) await exercises.put(e);
+  if (redis) await redis.set(SEEDED_FLUTTER, '1');
+}
+
 export async function ensureLearnSeed() {
   await baseSeed();
   await assessmentSeed();
   await exerciseSeed();
+  await flutterSeed();
 }

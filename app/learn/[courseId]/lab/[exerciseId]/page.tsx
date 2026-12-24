@@ -3,10 +3,11 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ExerciseLab from '@/components/ExerciseLab';
+import TerminalLab from '@/components/TerminalLab';
 import LessonBody from '@/components/LessonBody';
 import SiteHeader from '@/components/SiteHeader';
 import { exercises, forLearner } from '@/lib/learn/exercises';
-import { courseProgress, exerciseDone } from '@/lib/learn/progress';
+import { courseProgress, exerciseDone, terminalStep } from '@/lib/learn/progress';
 import { courseOutline } from '@/lib/learn/public';
 import { currentLearner } from '@/lib/learner-session';
 
@@ -34,18 +35,24 @@ export default async function LabPage({ params }: P) {
   }
   const ex = forLearner(raw); // the solution never reaches the page
   const done = me ? await exerciseDone(me.id, ex.id) : false;
+  const isTerminal = ex.kind === 'terminal';
+  const startStep = isTerminal && me ? await terminalStep(me.id, ex.id) : 0;
   return (
     <>
       <SiteHeader />
       <main className="wrap lesson-page lab-page">
         <p className="crumbs"><Link href="/">Learn</Link> / <Link href={`/learn/${courseId}`}>{o.course.title}</Link> / {ch.chapter.title}</p>
         <h1>{ex.title}</h1>
-        <p className="meta">{ex.required ? 'Required practice' : 'Optional practice'} &middot; JavaScript, runs in your browser</p>
+        <p className="meta">{ex.required ? 'Required practice' : 'Optional practice'} &middot; {isTerminal ? 'Guided terminal' : 'JavaScript, runs in your browser'}</p>
         <LessonBody body={ex.instructions} />
-        <ExerciseLab
-          exerciseId={ex.id} courseId={courseId} starter={ex.starter} checks={ex.tests} hints={ex.hints}
-          done={done} backHref={`/learn/${courseId}`}
-        />
+        {isTerminal ? (
+          <TerminalLab exerciseId={ex.id} tasks={ex.steps ?? []} startStep={startStep} backHref={`/learn/${courseId}`} solutionUrl={`/api/learn/exercise/solution?id=${encodeURIComponent(ex.id)}`} />
+        ) : (
+          <ExerciseLab
+            exerciseId={ex.id} courseId={courseId} starter={ex.starter} checks={ex.tests} hints={ex.hints}
+            done={done} backHref={`/learn/${courseId}`}
+          />
+        )}
       </main>
     </>
   );

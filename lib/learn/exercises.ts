@@ -18,4 +18,8 @@ export async function exercisesOf(chapterId: string, publishedOnly = true) {
 }
 
 /** What a learner's browser may receive. The solution is deliberately left out. */
-export const forLearner = ({ solution: _s, ...rest }: Exercise) => rest;
+export function forLearner({ solution: _s, ...rest }: Exercise) {
+  // A terminal exercise is checked on the server, so the accepted commands and outputs never reach the browser.
+  if (rest.kind === 'terminal') return { ...rest, tests: [], steps: (rest.steps ?? []).map((t) => ({ task: t.task, ...(t.hint ? { hint: t.hint } : {}) })) };
+  return rest;
+}

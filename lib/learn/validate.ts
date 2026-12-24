@@ -100,13 +100,21 @@ export function parseExercise(r: unknown): R<Exercise> {
   const id = slug(r.id); if (!id) return 'Id must be lowercase letters, numbers and dashes (2–60 characters).';
   const chapterId = slug(r.chapterId); if (!chapterId) return 'Choose a chapter.';
   const title = str(r.title, 120); if (!title) return 'Title is required.';
-  const rawTests = Array.isArray(r.tests) ? r.tests.slice(0, 12) : [];
+  const kind = r.kind === 'terminal' ? 'terminal' : 'code';
+  const rawSteps = kind === 'terminal' && Array.isArray(r.steps) ? r.steps.slice(0, 20) : [];
+  const steps = rawSteps.map((t) => ({
+    task: str(isObj(t) ? t.task : '', 300), accept: list(isObj(t) ? t.accept : [], 5, 120), output: code(isObj(t) ? t.output : '', 1500),
+    ...(isObj(t) && str(t.hint, 300) ? { hint: str(t.hint, 300) } : {}), ...(isObj(t) && str(t.wrong, 300) ? { wrong: str(t.wrong, 300) } : {}),
+  })).filter((t) => t.task || t.accept.length);
+  if (steps.some((t) => !t.task || t.accept.length === 0)) return 'Every step needs a task and at least one accepted command.';
+  const rawTests = kind === 'code' && Array.isArray(r.tests) ? r.tests.slice(0, 12) : [];
   const tests = rawTests.map((t) => ({ name: str(isObj(t) ? t.name : '', 100), check: code(isObj(t) ? t.check : '', 1000).trim() })).filter((t) => t.name || t.check);
   if (tests.some((t) => !t.name || !t.check)) return 'Every test needs a name and a check.';
   const st = status(r.status);
-  if (st === 'published' && tests.length === 0) return 'Add at least one test before publishing.';
+  if (st === 'published' && kind === 'code' && tests.length === 0) return 'Add at least one test before publishing.';
+  if (st === 'published' && kind === 'terminal' && steps.length === 0) return 'Add at least one step before publishing.';
   return {
     id, chapterId, title, instructions: code(r.instructions, 4000), language: 'javascript', starter: code(r.starter, 4000), solution: code(r.solution, 4000),
-    hints: list(r.hints, 5, 300), tests, required: r.required !== false, order: int(r.order, 0, 9999, 100), status: st,
+    hints: list(r.hints, 5, 300), tests, ...(kind === 'terminal' ? { kind: 'terminal' as const, steps } : {}), required: r.required !== false, order: int(r.order, 0, 9999, 100), status: st,
   };
 }
