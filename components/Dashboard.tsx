@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { Course, Technology } from '@/lib/learn/types';
 import { api, useAccount } from '@/lib/client-account';
+import ProgressBar from './ui/ProgressBar';
 import { streakFromRead, useProgress } from '@/lib/progress';
 
 const KEY = 'dailycards:techs:v1';
@@ -15,6 +16,13 @@ export default function Dashboard({ technologies, courses, categories, latest }:
   const streak = streakFromRead(pr.read);
   const [picked, setPicked] = useState<string[]>([]);
   const [cat, setCat] = useState('all');
+  const [going, setGoing] = useState<{ courseId: string; title: string; done: number; total: number; completed: boolean; nextLessonId: string | null }[]>([]);
+
+  // Progress is read from the server, for the signed-in learner only.
+  useEffect(() => {
+    if (!loaded || !account) return;
+    fetch('/api/learn/progress', { cache: 'no-store' }).then((r) => r.json()).then((d) => setGoing(d.courses ?? [])).catch(() => {});
+  }, [loaded, account]);
 
   // Start from the saved account selection, falling back to this device.
   useEffect(() => {
@@ -44,6 +52,21 @@ export default function Dashboard({ technologies, courses, categories, latest }:
         <h1>Learn and apply <em>each day.</em></h1>
         <p>{account && !account.guest ? `Welcome back, ${account.name}. ` : ''}Pick what you want to learn, then work through short lessons at your own pace.</p>
       </section>
+
+      {going.length > 0 && (
+        <section aria-labelledby="cont-h">
+          <h2 id="cont-h" className="section-h">Continue learning</h2>
+          <div className="course-grid">
+            {going.map((g) => (
+              <Link key={g.courseId} href={g.nextLessonId ? `/learn/${g.courseId}/${g.nextLessonId}` : `/learn/${g.courseId}`} className="course-card">
+                <h3>{g.title}</h3>
+                <ProgressBar value={g.done} max={g.total} label={`${g.title} progress`} />
+                <span className="meta">{g.done} of {g.total} lessons{g.completed ? ' · Complete' : ''}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="pick-h">
         <h2 id="pick-h" className="section-h">What do you want to learn?</h2>

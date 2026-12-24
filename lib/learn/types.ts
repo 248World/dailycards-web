@@ -21,6 +21,8 @@ export type Chapter = {
   requiredExercises: string[];
   /** Percentage needed to pass. Defaults to PASS_MARK; server-side only. */
   passMark?: number;
+  /** True once the chapter has an approved question bank (Phase 6). Until then no assessment gates the chapter. */
+  hasAssessment?: boolean;
 };
 
 export type Block =

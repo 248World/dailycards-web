@@ -217,3 +217,17 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .audit time{color:var(--g600);margin-right:6px}
 @media (max-width:900px){.learn-admin,.lesson-edit{grid-template-columns:1fr}}
 .lesson .meta{margin-bottom:var(--space-5)}.course-page .meta{margin-bottom:var(--space-4)}
+
+/* Progress and chapter states */
+.state{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;font-family:var(--sans);font-size:12px;font-weight:500;vertical-align:middle;background:var(--g150);color:var(--g600)}
+.state-available{background:#E8F0FB;color:#1B5AAA}
+.state-in_progress{background:#FBF0E4;color:#8A5A12}
+.state-completed{background:#EAF5EE;color:var(--success)}
+.chapter-locked{opacity:.65}
+.chapter-completed .chapter-n{background:var(--success);color:#fff}
+.lesson-list li.done a{color:var(--g600);text-decoration:line-through;text-decoration-thickness:1px}
+.course-progress{margin:var(--space-4) 0}
+.course-progress .meta{margin-top:6px}
+.complete{margin-top:var(--space-6)}
+.complete .btn{width:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

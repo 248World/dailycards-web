@@ -17,7 +17,7 @@ export function setLearnerSession(res: NextResponse, a: Account) {
 export const clearLearnerSession = (res: NextResponse) => res.cookies.set(COOKIE, '', { httpOnly: true, path: '/', maxAge: 0 });
 
 /** The signed-in learner (guest or registered), or null. The identity comes only from the signed cookie. */
-export async function currentLearner(req: Request): Promise<Account | null> {
+export async function currentLearner(req: { headers: Headers }): Promise<Account | null> {
   const secret = sessionSecret();
   if (!secret) return null;
   const raw = (req.headers.get('cookie') ?? '').split(';').map((s) => s.trim()).find((s) => s.startsWith(COOKIE + '='));

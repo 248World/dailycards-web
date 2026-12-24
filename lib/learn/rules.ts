@@ -20,7 +20,8 @@ export type ChapterState = 'locked' | 'available' | 'in_progress' | 'completed';
 export const isChapterComplete = (p: ChapterProgress) =>
   p.lessonsDone >= p.lessonsTotal && p.exercisesDone >= p.exercisesTotal && p.assessmentPassed;
 
-export const hasActivity = (p: ChapterProgress) => p.lessonsDone > 0 || p.exercisesDone > 0 || p.assessmentPassed;
+// Passing (or not needing) an assessment alone is not learning activity, so it does not move a chapter out of "available".
+export const hasActivity = (p: ChapterProgress) => p.lessonsDone > 0 || p.exercisesDone > 0;
 
 /**
  * States for an ordered list of chapters. A chapter unlocks only when every chapter before it is complete,

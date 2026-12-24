@@ -47,6 +47,11 @@ export class Collection<T extends { id: string }> {
     if (!redis) { this.mem.delete(id); return; }
     await redis.hdel(this.key, id);
   }
+  /** Removes every record in the collection (used when an account is deleted). */
+  async clear(): Promise<void> {
+    if (!redis) { this.mem.clear(); return; }
+    await redis.del(this.key);
+  }
   async count(): Promise<number> {
     return redis ? await redis.hlen(this.key) : this.mem.size;
   }

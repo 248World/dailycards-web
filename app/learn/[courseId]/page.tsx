@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import SiteHeader from '@/components/SiteHeader';
+import ProgressBar from '@/components/ui/ProgressBar';
+import { courseProgress } from '@/lib/learn/progress';
 import { courseOutline } from '@/lib/learn/public';
+import { currentLearner } from '@/lib/learner-session';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ courseId: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -13,12 +17,16 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return { title: `${o.course.title} | DailyCards`, description: o.course.description, openGraph: { title: o.course.title, description: o.course.description } };
 }
 
+const STATE_LABEL = { locked: 'Locked', available: 'Available', in_progress: 'In progress', completed: 'Completed' } as const;
+
 export default async function CoursePage({ params }: P) {
-  const o = await courseOutline((await params).courseId);
-  if (!o) notFound();
-  const { course, tech, outline } = o;
-  const first = outline.flatMap((x) => x.lessons)[0];
-  const count = outline.reduce((n, x) => n + x.lessons.length, 0);
+  const id = (await params).courseId;
+  const me = await currentLearner({ headers: await headers() });
+  const [o, cp] = await Promise.all([courseOutline(id), courseProgress(me?.id ?? null, id)]);
+  if (!o || !cp) notFound();
+  const { course, tech } = o;
+  const started = cp.lessonsDone > 0;
+  const target = cp.next ?? cp.chapters[0]?.lessons[0] ?? null;
   return (
     <>
       <SiteHeader />
@@ -26,8 +34,14 @@ export default async function CoursePage({ params }: P) {
         <p className="crumbs"><Link href="/">Learn</Link> / {tech.name}</p>
         <h1>{course.title}</h1>
         <p className="lead">{course.description}</p>
-        <p className="meta">{course.difficulty[0].toUpperCase() + course.difficulty.slice(1)} &middot; about {course.minutes} min &middot; {outline.length} chapters &middot; {count} lessons</p>
-        {first && <Link className="btn btn-primary" href={`/learn/${course.id}/${first.id}`}>Start course</Link>}
+        <p className="meta">{course.difficulty[0].toUpperCase() + course.difficulty.slice(1)} &middot; about {course.minutes} min &middot; {cp.chapters.length} chapters &middot; {cp.lessonsTotal} lessons</p>
+        {started && (
+          <div className="course-progress">
+            <ProgressBar value={cp.lessonsDone} max={cp.lessonsTotal} label="Course progress" />
+            <p className="meta">{cp.lessonsDone} of {cp.lessonsTotal} lessons completed{cp.completed ? ' · Course complete' : ''}</p>
+          </div>
+        )}
+        {target && !cp.completed && <Link className="btn btn-primary" href={`/learn/${course.id}/${target.id}`}>{started ? 'Continue learning' : 'Start course'}</Link>}
 
         {course.objectives.length > 0 && (
           <section>
@@ -39,15 +53,23 @@ export default async function CoursePage({ params }: P) {
         <section>
           <h2 className="section-h">Chapters</h2>
           <ol className="chapters">
-            {outline.map(({ chapter, lessons }, i) => (
-              <li key={chapter.id} className="chapter">
-                <div className="chapter-n" aria-hidden="true">{i + 1}</div>
+            {cp.chapters.map(({ chapter, lessons, state }, i) => (
+              <li key={chapter.id} className={`chapter chapter-${state}`}>
+                <div className="chapter-n" aria-hidden="true">{state === 'completed' ? '✓' : i + 1}</div>
                 <div>
-                  <h3>{chapter.title}</h3>
+                  <h3>{chapter.title} <span className={`state state-${state}`}>{STATE_LABEL[state]}</span></h3>
                   <p>{chapter.description}</p>
-                  <ol className="lesson-list">
-                    {lessons.map((l) => <li key={l.id}><Link href={`/learn/${course.id}/${l.id}`}>{l.title}</Link></li>)}
-                  </ol>
+                  {state === 'locked'
+                    ? <p className="muted">Complete the previous chapter to unlock this one.</p>
+                    : (
+                      <ol className="lesson-list">
+                        {lessons.map((l) => (
+                          <li key={l.id} className={l.done ? 'done' : ''}>
+                            <Link href={`/learn/${course.id}/${l.id}`}>{l.title}</Link>{l.done && <span className="sr-only"> (completed)</span>}
+                          </li>
+                        ))}
+                      </ol>
+                    )}
                 </div>
               </li>
             ))}
