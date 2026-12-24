@@ -1,4 +1,5 @@
 import test, { beforeEach } from 'node:test';
+import { exercises } from '../lib/learn/exercises.ts';
 import assert from 'node:assert/strict';
 import { parseBody, parseInline, safeUrl, readingMinutes } from '../lib/learn/markdown.ts';
 import { parseChapter, parseCourse, parseLesson, parseTechnology } from '../lib/learn/validate.ts';
@@ -7,7 +8,7 @@ import { catalog, courseOutline, lessonPage } from '../lib/learn/public.ts';
 import { questions } from '../lib/learn/questions.ts';
 import { SEED_LESSONS } from '../lib/learn/seed.ts';
 
-beforeEach(() => { for (const c of [technologies, courses, chapters, lessons, lessonVersions, questions]) c.clearMemory(); });
+beforeEach(() => { for (const c of [technologies, courses, chapters, lessons, lessonVersions, questions, exercises]) c.clearMemory(); });
 
 test('markdown: headings, paragraphs, lists, code, callouts, images', () => {
   const b = parseBody('## Title\n\nHello\nworld\n\n- a\n- b\n\n```javascript\nlet x = 1;\n\nlet y = 2;\n```\n\n> Mistake: oops\n> more\n\n![alt](/a.png)');

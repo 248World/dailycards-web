@@ -1,4 +1,5 @@
 import test, { beforeEach } from 'node:test';
+import { exercises } from '../lib/learn/exercises.ts';
 import assert from 'node:assert/strict';
 import { chapters, courses, lessons, technologies } from '../lib/learn/repo.ts';
 import { catalog } from '../lib/learn/public.ts';
@@ -14,10 +15,12 @@ let seed = 1;
 const rng = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; // deterministic
 
 beforeEach(async () => {
-  for (const c of [technologies, courses, chapters, lessons, questions, alerts]) c.clearMemory();
+  for (const c of [technologies, courses, chapters, lessons, questions, alerts, exercises]) c.clearMemory();
   for (const a of ['ann', 'bob']) { await deleteProgress(a); await deleteAttempts(a); }
   clearAssessmentMemory();
   await catalog(); seed = 1;
+  // These tests are not about practice exercises, so the sample ones are set to drafts (never required). tests/exercises.test.ts covers them.
+  for (const e of await exercises.all()) await exercises.put({ ...e, status: 'draft' });
 });
 
 const finishLessons = async (who: string) => { for (const id of CH1) await completeLesson(who, id); };

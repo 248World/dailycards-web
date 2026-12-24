@@ -1,4 +1,5 @@
 import test, { beforeEach } from 'node:test';
+import { exercises } from '../lib/learn/exercises.ts';
 import assert from 'node:assert/strict';
 import { chapters, courses, lessons, technologies } from '../lib/learn/repo.ts';
 import { questions } from '../lib/learn/questions.ts';
@@ -9,7 +10,9 @@ const C = 'javascript-fundamentals';
 const CH1 = ['what-is-javascript', 'how-javascript-works', 'setting-up', 'first-program'];
 const CH2 = ['variables', 'let-const-var', 'data-types', 'type-conversion'];
 
-beforeEach(async () => { for (const c of [technologies, courses, chapters, lessons, questions]) c.clearMemory(); for (const a of ['ann', 'bob']) await deleteProgress(a); await catalog();
+beforeEach(async () => { for (const c of [technologies, courses, chapters, lessons, questions, exercises]) c.clearMemory(); for (const a of ['ann', 'bob']) await deleteProgress(a); await catalog();
+  // These tests are not about practice exercises, so the sample ones are set to drafts (never required). tests/exercises.test.ts covers them.
+  for (const e of await exercises.all()) await exercises.put({ ...e, status: 'draft' });
   // These tests are about lessons and unlocking, so the sample assessments are switched off here. tests/assessment.test.ts covers them.
   for (const id of ['js-intro', 'js-variables']) await chapters.put({ ...(await chapters.get(id))!, hasAssessment: false });
 });
@@ -97,7 +100,7 @@ test('hiding a chapter or unpublishing a lesson is handled without locking learn
 });
 
 test('a chapter with a required exercise cannot complete from lessons alone', async () => {
-  await chapters.put({ ...(await chapters.get('js-intro'))!, requiredExercises: ['ex1'] });
+  await exercises.put({ ...(await exercises.get('hello-world'))!, status: 'published' });
   for (const id of CH1) await completeLesson('ann', id);
   assert.deepEqual(await states('ann'), ['in_progress', 'locked']);
 });

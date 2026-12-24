@@ -53,7 +53,7 @@ export default async function CoursePage({ params }: P) {
         <section>
           <h2 className="section-h">Chapters</h2>
           <ol className="chapters">
-            {cp.chapters.map(({ chapter, lessons, state, progress, assessmentPct }, i) => (
+            {cp.chapters.map(({ chapter, lessons, exercises, state, progress, assessmentPct }, i) => (
               <li key={chapter.id} className={`chapter chapter-${state}`}>
                 <div className="chapter-n" aria-hidden="true">{state === 'completed' ? '✓' : i + 1}</div>
                 <div>
@@ -70,12 +70,27 @@ export default async function CoursePage({ params }: P) {
                         ))}
                       </ol>
                     )}
+                  {state !== 'locked' && exercises.length > 0 && (
+                    <div className="practice">
+                      <h4>Practice</h4>
+                      <ul className="lesson-list">
+                        {exercises.map((x) => (
+                          <li key={x.id} className={x.done ? 'done' : ''}>
+                            <Link href={`/learn/${course.id}/lab/${x.id}`}>{x.title}</Link>
+                            <span className="muted"> {x.required ? '(required)' : '(optional)'}</span>{x.done && <span className="sr-only"> (completed)</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {state !== 'locked' && chapter.hasAssessment && (
                     <div className="assess-row">
                       {assessmentPct !== null && <span className="state state-completed">Assessment passed · {assessmentPct}%</span>}
-                      {progress.lessonsDone >= progress.lessonsTotal
-                        ? <Link className={assessmentPct !== null ? 'btn' : 'btn btn-accent'} href={`/learn/${course.id}/assessment/${chapter.id}`}>{assessmentPct !== null ? 'Practise again' : 'Start Assessment'}</Link>
-                        : <span className="muted">Finish every lesson to unlock the chapter assessment.</span>}
+                      {progress.lessonsDone < progress.lessonsTotal
+                        ? <span className="muted">Finish every lesson to unlock the chapter assessment.</span>
+                        : progress.exercisesDone < progress.exercisesTotal
+                          ? <span className="muted">Complete the required practice exercises to unlock the chapter assessment.</span>
+                          : <Link className={assessmentPct !== null ? 'btn' : 'btn btn-accent'} href={`/learn/${course.id}/assessment/${chapter.id}`}>{assessmentPct !== null ? 'Practise again' : 'Start Assessment'}</Link>}
                     </div>
                   )}
                 </div>

@@ -66,3 +66,20 @@ export type Attempt = {
   answers?: Record<string, string | null>;
   correct?: number; total?: number; pct?: number; passed?: boolean; submittedAt?: string; seconds?: number;
 };
+
+/** A browser-run coding exercise. The tests run in a sandboxed iframe; the server never executes learner code. */
+export type Exercise = {
+  id: string; chapterId: string; title: string;
+  /** Instructions in the same restricted Markdown as lessons. */
+  instructions: string;
+  language: 'javascript';
+  starter: string;
+  /** Reference solution. Never sent to a learner until they have completed the exercise. */
+  solution: string;
+  hints: string[];
+  /** Each check is JavaScript run after the learner's code. It uses assert(condition, message) and the console output in `logs`. */
+  tests: { name: string; check: string }[];
+  /** Required exercises must be completed before the chapter's assessment. */
+  required: boolean;
+  order: number; status: Status;
+};

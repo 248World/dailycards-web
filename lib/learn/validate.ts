@@ -1,4 +1,4 @@
-import type { Category, Chapter, Course, Difficulty, Lesson, Question, QuestionKind, QuestionStatus, Status, Technology } from './types.ts';
+import type { Category, Chapter, Course, Difficulty, Exercise, Lesson, Question, QuestionKind, QuestionStatus, Status, Technology } from './types.ts';
 
 export const CATEGORIES: Category[] = ['web', 'mobile', 'fundamentals', 'backend', 'databases', 'apis', 'networking', 'security', 'engineering', 'ai', 'data'];
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -90,5 +90,23 @@ export function parseQuestion(r: unknown, by = 'unknown'): R<Question> {
   return {
     id, chapterId, kind, prompt, ...(code ? { code } : {}), options, correct, explanation, difficulty, status,
     source: r.source === 'ai' ? 'ai' : 'human', createdBy: str(r.createdBy, 40) || by, updatedAt: new Date().toISOString(),
+  };
+}
+
+const code = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\u0000/g, '').replace(/\r\n/g, '\n').slice(0, max) : '');
+
+export function parseExercise(r: unknown): R<Exercise> {
+  if (!isObj(r)) return 'Invalid data.';
+  const id = slug(r.id); if (!id) return 'Id must be lowercase letters, numbers and dashes (2–60 characters).';
+  const chapterId = slug(r.chapterId); if (!chapterId) return 'Choose a chapter.';
+  const title = str(r.title, 120); if (!title) return 'Title is required.';
+  const rawTests = Array.isArray(r.tests) ? r.tests.slice(0, 12) : [];
+  const tests = rawTests.map((t) => ({ name: str(isObj(t) ? t.name : '', 100), check: code(isObj(t) ? t.check : '', 1000).trim() })).filter((t) => t.name || t.check);
+  if (tests.some((t) => !t.name || !t.check)) return 'Every test needs a name and a check.';
+  const st = status(r.status);
+  if (st === 'published' && tests.length === 0) return 'Add at least one test before publishing.';
+  return {
+    id, chapterId, title, instructions: code(r.instructions, 4000), language: 'javascript', starter: code(r.starter, 4000), solution: code(r.solution, 4000),
+    hints: list(r.hints, 5, 300), tests, required: r.required !== false, order: int(r.order, 0, 9999, 100), status: st,
   };
 }

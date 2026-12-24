@@ -2,11 +2,12 @@
 
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import CodeRunner from '@/components/CodeRunner';
 import LessonBody from '@/components/LessonBody';
 import type { Chapter, Course, Lesson, Technology } from '@/lib/learn/types';
 import { CATEGORIES, CATEGORY_LABEL } from '@/lib/learn/validate';
 
-type Kind = 'courses' | 'chapters' | 'lessons' | 'technologies' | 'questions';
+type Kind = 'courses' | 'chapters' | 'lessons' | 'technologies' | 'questions' | 'exercises';
 type Tab = Kind | 'assessments' | 'activity';
 type Stat = { chapterId: string; title: string; approved: number; needed: number; ready: boolean; attempts: number; passRate: number | null; avgPct: number | null };
 type Item = Record<string, any>;
@@ -24,7 +25,7 @@ const byOrder = (a: Item, b: Item) => a.order - b.order || a.id.localeCompare(b.
 export default function AdminLearn() {
   const [me, setMe] = useState<{ username: string; role: 'admin' | 'writer' } | null | undefined>(undefined);
   const [tab, setTab] = useState<Tab>('courses');
-  const [data, setData] = useState<Record<Kind, Item[]>>({ courses: [], chapters: [], lessons: [], technologies: [], questions: [] });
+  const [data, setData] = useState<Record<Kind, Item[]>>({ courses: [], chapters: [], lessons: [], technologies: [], questions: [], exercises: [] });
   const [parent, setParent] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<Item | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -33,7 +34,7 @@ export default function AdminLearn() {
   const [stats, setStats] = useState<{ chapters: Stat[]; alerts: { id: string; message: string; at: string }[] }>({ chapters: [], alerts: [] });
 
   const load = useCallback(async () => {
-    const kinds: Kind[] = ['technologies', 'courses', 'chapters', 'lessons', 'questions'];
+    const kinds: Kind[] = ['technologies', 'courses', 'chapters', 'lessons', 'questions', 'exercises'];
     const res = await Promise.all(kinds.map((k) => call(`/api/manage/learn/${k}`)));
     const next = { ...data } as Record<Kind, Item[]>;
     kinds.forEach((k, i) => { next[k] = (res[i].items ?? []).sort(byOrder); });
@@ -54,6 +55,7 @@ export default function AdminLearn() {
     if (tab === 'chapters') return data.chapters.filter((c) => c.courseId === courseId);
     if (tab === 'lessons') return data.lessons.filter((l) => l.chapterId === chapterSel);
     if (tab === 'questions') return data.questions.filter((q) => q.chapterId === chapterSel);
+    if (tab === 'exercises') return data.exercises.filter((x) => x.chapterId === chapterSel);
     return tab === 'activity' || tab === 'assessments' ? [] : data[tab];
   }, [tab, data, courseId, chapterSel]);
 
@@ -64,6 +66,7 @@ export default function AdminLearn() {
     if (tab === 'chapters') setEditing({ id: '', courseId, title: '', description: '', objectives: [], order, status: 'draft' });
     if (tab === 'lessons') setEditing({ id: '', chapterId: chapterSel, title: '', summary: '', body: '## Heading\n\nWrite the lesson here.', order, status: 'draft' });
     if (tab === 'questions') setEditing({ id: '', chapterId: chapterSel, kind: 'multiple_choice', prompt: '', code: '', options: ['', '', '', ''], correct: 'a', explanation: '', difficulty: 'beginner', status: 'draft' });
+    if (tab === 'exercises') setEditing({ id: '', chapterId: chapterSel, title: '', instructions: '## The task\n\nDescribe what the learner should write.', language: 'javascript', starter: '// Write your code here\n', solution: '', hints: [], tests: [{ name: '', check: '' }], required: true, order, status: 'draft' });
     if (tab === 'technologies') setEditing({ id: '', name: '', category: 'web', order, status: 'draft' });
   }
 
@@ -102,7 +105,7 @@ export default function AdminLearn() {
 
   const set = (k: string, v: unknown) => setEditing((e) => (e ? { ...e, [k]: v } : e));
   const canEdit = (it: Item) => admin || (it.status !== 'published' && it.status !== 'approved' && it.status !== 'retired');
-  const tabs: [Tab, string][] = [['courses', 'Courses'], ['chapters', 'Chapters'], ['lessons', 'Lessons'], ['questions', 'Questions'], ['technologies', 'Technologies'], ['assessments', 'Assessments'], ...(admin ? [['activity', 'Activity'] as [Tab, string]] : [])];
+  const tabs: [Tab, string][] = [['courses', 'Courses'], ['chapters', 'Chapters'], ['lessons', 'Lessons'], ['questions', 'Questions'], ['exercises', 'Exercises'], ['technologies', 'Technologies'], ['assessments', 'Assessments'], ...(admin ? [['activity', 'Activity'] as [Tab, string]] : [])];
 
   return (
     <div className="wrap">
@@ -147,7 +150,7 @@ export default function AdminLearn() {
                 </select>
               </label>
             )}
-            {(tab === 'lessons' || tab === 'questions') && (
+            {(tab === 'lessons' || tab === 'questions' || tab === 'exercises') && (
               <>
                 <label className="select-label">Course
                   <select value={courseId} onChange={(e) => { setParent({ ...parent, course: e.target.value, chapter: '' }); setEditing(null); }}>
@@ -217,6 +220,34 @@ export default function AdminLearn() {
                     <label>Pass mark % (default 80)<input type="number" min={50} max={100} value={editing.passMark ?? 80} onChange={(e) => set('passMark', Number(e.target.value))} /></label>
                     <p className="muted" style={{ fontSize: 13 }}>Needs at least as many approved questions as questions per attempt; more gives learners fresh questions each retry (see the Assessments tab).</p>
                   </fieldset>
+                )}
+                {tab === 'exercises' && (
+                  <>
+                    <label>Instructions (same format as lessons)<textarea rows={8} value={editing.instructions} onChange={(e) => set('instructions', e.target.value)} /></label>
+                    <label>Starter code<textarea rows={5} value={editing.starter} onChange={(e) => set('starter', e.target.value)} style={{ fontFamily: 'var(--mono)', fontSize: 14 }} /></label>
+                    <label>Reference solution (shown to learners only after they finish)<textarea rows={5} value={editing.solution} onChange={(e) => set('solution', e.target.value)} style={{ fontFamily: 'var(--mono)', fontSize: 14 }} /></label>
+                    <label>Hints (one per line)<textarea rows={3} value={(editing.hints ?? []).join('\n')} onChange={(e) => set('hints', e.target.value.split('\n'))} /></label>
+                    <fieldset style={{ border: '1px solid var(--border, #ddd)', borderRadius: 8, padding: 12 }}>
+                      <legend>Tests</legend>
+                      <p className="muted" style={{ fontSize: 13 }}>Each check is JavaScript that runs after the learner&apos;s code. Use <code>assert(condition, &apos;message&apos;)</code>; <code>logs</code> holds what the code printed.</p>
+                      {(editing.tests as { name: string; check: string }[]).map((t, i) => (
+                        <div key={i} style={{ display: 'grid', gap: 6, margin: '8px 0' }}>
+                          <input value={t.name} placeholder="Test name" onChange={(e) => set('tests', editing.tests.map((x: Item, j: number) => (j === i ? { ...x, name: e.target.value } : x)))} />
+                          <textarea rows={2} value={t.check} placeholder="assert(logs.includes('Hello'), 'Print Hello')" onChange={(e) => set('tests', editing.tests.map((x: Item, j: number) => (j === i ? { ...x, check: e.target.value } : x)))} style={{ fontFamily: 'var(--mono)', fontSize: 13 }} />
+                        </div>
+                      ))}
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        {editing.tests.length < 12 && <button type="button" className="btn" onClick={() => set('tests', [...editing.tests, { name: '', check: '' }])}>Add test</button>}
+                        {editing.tests.length > 1 && <button type="button" className="btn" onClick={() => set('tests', editing.tests.slice(0, -1))}>Remove last</button>}
+                      </div>
+                    </fieldset>
+                    <label style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><input type="checkbox" checked={editing.required !== false} onChange={(e) => set('required', e.target.checked)} /> Required before the chapter assessment</label>
+                    <fieldset style={{ border: '1px solid var(--border, #ddd)', borderRadius: 8, padding: 12 }}>
+                      <legend>Check your tests against the solution</legend>
+                      <p className="muted" style={{ fontSize: 13 }}>Run the reference solution against the tests before publishing. A broken test would block learners.</p>
+                      <CodeRunner key={editing.id || "new"} starter={editing.solution} checks={editing.tests.filter((t: Item) => t.name && t.check)} />
+                    </fieldset>
+                  </>
                 )}
                 {tab === 'questions' && (
                   <>

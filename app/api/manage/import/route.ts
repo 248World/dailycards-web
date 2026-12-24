@@ -4,7 +4,9 @@ import { putCard } from '@/lib/store';
 import { parseCard } from '@/lib/validate';
 import { Card, Status } from '@/lib/types';
 import { chapters, courses, lessons, technologies } from '@/lib/learn/repo';
-import { parseChapter, parseCourse, parseLesson, parseTechnology } from '@/lib/learn/validate';
+import { parseChapter, parseCourse, parseExercise, parseLesson, parseQuestion, parseTechnology } from '@/lib/learn/validate';
+import { exercises } from '@/lib/learn/exercises';
+import { questions } from '@/lib/learn/questions';
 import { audit } from '@/lib/audit';
 
 const statuses: Status[] = ['draft', 'review', 'published', 'trashed'];
@@ -36,6 +38,7 @@ export async function POST(req: Request) {
   const L = b?.learn ?? {};
   const sets: [unknown, (r: unknown) => any, { put: (x: any) => Promise<void> }][] = [
     [L.technologies, parseTechnology, technologies], [L.courses, parseCourse, courses], [L.chapters, parseChapter, chapters], [L.lessons, parseLesson, lessons],
+    [L.questions, (r) => parseQuestion(r), questions], [L.exercises, parseExercise, exercises],
   ];
   for (const [rows, parse, col] of sets) {
     for (const raw of (Array.isArray(rows) ? rows.slice(0, 2000) : [])) {

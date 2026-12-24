@@ -1,0 +1,137 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { SANDBOX_HTML } from '@/lib/learn/sandbox';
+
+export type Check = { name: string; check: string };
+export type RunResult = { timeout?: boolean; error?: string; logs: string[]; results: { ok: boolean; msg?: string }[] };
+
+type Props = {
+  starter: string; checks: Check[]; hints?: string[];
+  /** Called when every test passes. */
+  onPass?: () => void;
+  /** True once the learner has completed the exercise. */
+  passed?: boolean;
+  /** Where to fetch the reference solution (the server only allows it after completion). */
+  solutionUrl?: string;
+  storageKey?: string;
+};
+
+/** Editor + sandboxed runner. Learner code runs only inside a sandboxed iframe's worker; see lib/learn/sandbox.ts. */
+export default function CodeRunner({ starter, checks, hints = [], onPass, passed = false, solutionUrl, storageKey }: Props) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const nonce = useRef('');
+  const pending = useRef<((r: RunResult) => void) | null>(null);
+  const [ready, setReady] = useState(false);
+  const [code, setCode] = useState(starter);
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<RunResult | null>(null);
+  const [shownHints, setShownHints] = useState(0);
+  const [solution, setSolution] = useState<string | null>(null);
+  const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    if (!storageKey) return;
+    try { const v = localStorage.getItem(storageKey); if (v !== null) setCode(v); } catch { /* storage can be unavailable */ }
+  }, [storageKey]);
+
+  useEffect(() => {
+    function onMsg(e: MessageEvent) {
+      if (e.source !== frame.current?.contentWindow) return; // only our own sandbox may talk to us
+      const d = e.data as { type?: string; nonce?: string } & Partial<RunResult>;
+      if (d?.type === 'ready') return setReady(true);
+      if (d?.type === 'result' && d.nonce === nonce.current && pending.current) {
+        const cb = pending.current; pending.current = null;
+        cb({ timeout: d.timeout, error: d.error, logs: Array.isArray(d.logs) ? d.logs.map(String) : [], results: Array.isArray(d.results) ? d.results : [] });
+      }
+    }
+    window.addEventListener('message', onMsg);
+    // The sandbox can finish loading before this listener exists, so ask it until it answers.
+    const ping = setInterval(() => frame.current?.contentWindow?.postMessage({ type: 'ping' }, '*'), 250);
+    return () => { window.removeEventListener('message', onMsg); clearInterval(ping); };
+  }, []);
+
+
+  function edit(v: string) {
+    setCode(v);
+    if (storageKey) { try { localStorage.setItem(storageKey, v); } catch { /* ignore */ } }
+  }
+
+  function run() {
+    const win = frame.current?.contentWindow;
+    if (!win || busy) return;
+    setBusy(true); setMsg('');
+    nonce.current = Math.random().toString(36).slice(2);
+    pending.current = (r) => {
+      setBusy(false); setRes(r);
+      if (!r.timeout && !r.error && checks.length > 0 && checks.every((_, i) => r.results[i]?.ok)) onPass?.();
+    };
+    win.postMessage({ type: 'run', nonce: nonce.current, code, checks }, '*');
+  }
+
+  async function showSolution() {
+    if (!solutionUrl) return;
+    const r = await fetch(solutionUrl);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return setMsg(j.error || 'Could not load the solution.');
+    setSolution(j.solution);
+  }
+
+  const allOk = !!res && !res.timeout && !res.error && checks.length > 0 && checks.every((_, i) => res.results[i]?.ok);
+
+  return (
+    <div className="lab">
+      <iframe ref={frame} title="Code sandbox" sandbox="allow-scripts" srcDoc={SANDBOX_HTML} className="lab-frame" aria-hidden="true" tabIndex={-1} />
+      <label className="lab-label" htmlFor="lab-code">Your code</label>
+      <textarea
+        id="lab-code" className="lab-code" value={code} rows={14} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+        onChange={(e) => edit(e.target.value)}
+        onKeyDown={(e) => {
+          // Tab inserts spaces so the editor is usable. Press Escape first to let Tab leave the field (keyboard users).
+          const t = e.currentTarget;
+          if (e.key === 'Escape') { t.dataset.free = '1'; return; }
+          if (e.key === 'Tab' && !e.shiftKey && t.dataset.free !== '1') {
+            e.preventDefault();
+            const s = t.selectionStart;
+            edit(code.slice(0, s) + '  ' + code.slice(t.selectionEnd));
+            requestAnimationFrame(() => { t.selectionStart = t.selectionEnd = s + 2; });
+          } else if (e.key !== 'Tab') delete t.dataset.free;
+        }}
+      />
+      <div className="lab-actions">
+        <button className="btn btn-accent" onClick={run} disabled={!ready || busy}>{busy ? 'Running…' : 'Run tests'}</button>
+        <button className="btn" onClick={() => { edit(starter); setRes(null); }}>Reset code</button>
+        {shownHints < hints.length && <button className="btn" onClick={() => setShownHints((n) => n + 1)}>Show a hint</button>}
+        {solutionUrl && passed && <button className="btn" onClick={showSolution}>Show the solution</button>}
+      </div>
+      {msg && <p className="msg-error" role="alert">{msg}</p>}
+      {hints.slice(0, shownHints).map((h, i) => <p key={i} className="lab-hint"><strong>Hint {i + 1}:</strong> {h}</p>)}
+
+      {res && (
+        <div className="lab-out" role="status" aria-live="polite">
+          {res.timeout && <p className="msg-error">Your code took longer than 3 seconds and was stopped. Check for a loop that never ends.</p>}
+          {res.error && <p className="msg-error">{res.error}</p>}
+          {res.logs.length > 0 && (<><h3>Console output</h3><pre className="lab-console">{res.logs.join('\n')}</pre></>)}
+          {!res.timeout && (
+            <>
+              <h3>Tests</h3>
+              <ul className="lab-tests">
+                {checks.map((c, i) => {
+                  const r = res.results[i];
+                  return (
+                    <li key={i} className={r?.ok ? 'ok' : 'bad'}>
+                      <span aria-hidden="true">{r?.ok ? '✓' : '✗'}</span> {c.name}
+                      {r && !r.ok && r.msg ? <span className="lab-why"> — {r.msg}</span> : null}
+                      {!r ? <span className="lab-why"> — did not run</span> : null}
+                    </li>
+                  );
+                })}
+              </ul>
+              {allOk && <p className="msg-ok">All tests passed.</p>}
+            </>
+          )}
+        </div>
+      )}
+      {solution !== null && (<><h3>Reference solution</h3><pre className="lab-console">{solution}</pre></>)}
+    </div>
+  );
+}

@@ -4,9 +4,10 @@ import {
   chapters, courses, deleteChapter, deleteCourse, deleteTechnology, IntegrityError, lessons, saveChapter, saveCourse, saveLessonVersioned,
   technologies,
 } from '@/lib/learn/repo';
+import { exercises, ExerciseError, saveExercise } from '@/lib/learn/exercises';
 import { questions, QuestionError, saveQuestion } from '@/lib/learn/questions';
 import { ensureLearnSeed } from '@/lib/learn/seed';
-import { parseChapter, parseCourse, parseLesson, parseQuestion, parseTechnology } from '@/lib/learn/validate';
+import { parseChapter, parseCourse, parseExercise, parseLesson, parseQuestion, parseTechnology } from '@/lib/learn/validate';
 import { currentUser, isJson } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
@@ -18,6 +19,7 @@ const KINDS = {
   chapters: { col: chapters, parse: parseChapter },
   lessons: { col: lessons, parse: parseLesson },
   questions: { col: questions, parse: (r: unknown) => parseQuestion(r) },
+  exercises: { col: exercises, parse: parseExercise },
 } as const;
 type Kind = keyof typeof KINDS;
 const kindOf = (k: string): Kind | null => (k in KINDS ? (k as Kind) : null);
@@ -72,9 +74,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ kind: string }
     else if (kind === 'courses') await saveCourse(parsed as any);
     else if (kind === 'chapters') await saveChapter({ ...(parsed as any), requiredExercises: existing?.requiredExercises ?? [] });
     else if (kind === 'questions') await saveQuestion(parsed as any);
+    else if (kind === 'exercises') await saveExercise(parsed as any);
     else await saveLessonVersioned(parsed as any, me.username);
   } catch (e) {
-    if (e instanceof IntegrityError || e instanceof QuestionError) return no(e.message + '.', 400);
+    if (e instanceof IntegrityError || e instanceof QuestionError || e instanceof ExerciseError) return no(e.message + '.', 400);
     throw e;
   }
   const published = parsed.status === 'published' || parsed.status === 'approved';
@@ -93,6 +96,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ kind: string
     else if (kind === 'courses') await deleteCourse(id);
     else if (kind === 'chapters') await deleteChapter(id);
     else if (kind === 'questions') await questions.del(id);
+    else if (kind === 'exercises') await exercises.del(id);
     else await lessons.del(id);
   } catch (e) {
     if (e instanceof IntegrityError) return no(e.message + '. Delete or move its contents first.', 409);

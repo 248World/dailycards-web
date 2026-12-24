@@ -1,11 +1,13 @@
 import { redis } from '../redis.ts';
 import { SEED_QUESTIONS } from './assess-seed.ts';
+import { exercises } from './exercises.ts';
 import { questions } from './questions.ts';
 import { chapters, courses, lessons, technologies } from './repo.ts';
-import type { Chapter, Course, Lesson, Technology } from './types.ts';
+import type { Chapter, Course, Exercise, Lesson, Technology } from './types.ts';
 
 const SEEDED = 'dc:learn:seeded';
 const SEEDED_ASSESS = 'dc:learn:seeded-assessments';
+const SEEDED_EX = 'dc:learn:seeded-exercises';
 
 const T = (id: string, name: string, category: Technology['category'], order: number): Technology => ({ id, name, category, order, status: 'published' });
 export const SEED_TECHS: Technology[] = [
@@ -365,7 +367,52 @@ async function assessmentSeed() {
   if (redis) await redis.set(SEEDED_ASSESS, '1');
 }
 
+export const SEED_EXERCISES: Exercise[] = [
+  {
+    id: 'hello-world', chapterId: 'js-intro', title: 'Your first program', language: 'javascript', required: true, order: 1, status: 'published',
+    instructions: '## The task\n\nWrite a program that prints the message `Hello, DailyCards!` to the console.\n\n- Use `console.log(...)`.\n- The message is text, so put it inside quotes.\n\n> Tip: Press **Run tests** whenever you want to check your work.',
+    starter: '// Write your first program below\n',
+    solution: "console.log('Hello, DailyCards!');\n",
+    hints: ['console.log prints whatever you put between its brackets.', 'Text values need quotes around them, for example console.log("Hi").'],
+    tests: [{ name: 'Prints the message', check: "assert(logs.includes('Hello, DailyCards!'), 'The console should show exactly: Hello, DailyCards!')" }],
+  },
+  {
+    id: 'declare-variables', chapterId: 'js-variables', title: 'Declare two variables', language: 'javascript', required: true, order: 1, status: 'published',
+    instructions: '## The task\n\nCreate two variables:\n\n1. `name` - a **constant** that holds your name as text.\n2. `score` - a variable that holds the number `0` and **can change later**.\n\nThen print a line that uses both, such as `Ada has 0 points`.\n\n> Important: Use `const` for values that never change and `let` for values that will.',
+    starter: '// Declare name and score here\n',
+    solution: "const name = 'Ada';\nlet score = 0;\nconsole.log(name + ' has ' + score + ' points');\n",
+    hints: ['const name = "..." creates a value that cannot be reassigned.', 'Use let for score, because the test will add to it.'],
+    tests: [
+      { name: 'name is text', check: "assert(typeof name === 'string' && name.length > 0, 'name should be a non-empty string')" },
+      { name: 'score starts at 0', check: "assert(score === 0, 'score should start at 0')" },
+      { name: 'score can change', check: "score = score + 1; assert(score === 1, 'score should be declared with let')" },
+      { name: 'something was printed', check: "assert(logs.length > 0, 'Print a line with console.log')" },
+    ],
+  },
+  {
+    id: 'convert-to-number', chapterId: 'js-variables', title: 'Convert text to a number', language: 'javascript', required: false, order: 2, status: 'published',
+    instructions: '## The task (optional practice)\n\nWrite a function `toNumber(text)` that turns text such as `"42"` into the number `42`.\n\nIf the text is not a number, return `NaN`.',
+    starter: 'function toNumber(text) {\n  // your code here\n}\n',
+    solution: 'function toNumber(text) {\n  return Number(text);\n}\n',
+    hints: ['The built-in Number() function converts text to a number.'],
+    tests: [
+      { name: 'converts whole numbers', check: "assert(toNumber('42') === 42, \"toNumber('42') should be 42\")" },
+      { name: 'converts decimals', check: "assert(toNumber('3.5') === 3.5, \"toNumber('3.5') should be 3.5\")" },
+      { name: 'returns NaN for words', check: "assert(Number.isNaN(toNumber('abc')), \"toNumber('abc') should be NaN\")" },
+    ],
+  },
+];
+
+/** One-time: adds the sample exercises. Learners who already completed a chapter keep it (completion is permanent). */
+async function exerciseSeed() {
+  if (redis && (await redis.get(SEEDED_EX))) return;
+  if (!redis && (await exercises.count()) > 0) return;
+  for (const e of SEED_EXERCISES) if (!(await exercises.get(e.id))) await exercises.put(e);
+  if (redis) await redis.set(SEEDED_EX, '1');
+}
+
 export async function ensureLearnSeed() {
   await baseSeed();
   await assessmentSeed();
+  await exerciseSeed();
 }

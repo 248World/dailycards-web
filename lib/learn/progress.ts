@@ -1,5 +1,7 @@
 import { Collection } from '../db/kv.ts';
+import { exercises } from './exercises.ts';
 import { catalog, courseOutline, lessonPage } from './public.ts';
+import { chapters as chapterStore } from './repo.ts';
 import { chapterStates, isChapterComplete, type ChapterProgress, type ChapterState } from './rules.ts';
 import type { Chapter, Course, Lesson } from './types.ts';
 
@@ -10,10 +12,13 @@ const book = (accountId: string) => new Collection<Rec>(`dc:progress:${accountId
 const L = (lessonId: string) => `l:${lessonId}`;
 const C = (chapterId: string) => `c:${chapterId}`;
 const A = (chapterId: string) => `a:${chapterId}`;
+const E = (exerciseId: string) => `e:${exerciseId}`;
 const LAST = 'last';
 
 export type ChapterView = {
   chapter: Chapter; lessons: (Lesson & { done: boolean })[]; state: ChapterState; progress: ChapterProgress;
+  /** Published practice exercises. Required ones must be done before the assessment. */
+  exercises: { id: string; title: string; required: boolean; done: boolean }[];
   /** Percentage of the passing attempt, or null if not passed yet. Only meaningful when the chapter has an assessment. */
   assessmentPct: number | null;
 };
@@ -32,6 +37,9 @@ export async function courseProgress(accountId: string | null, courseId: string)
   const doneLessons = new Set(recs.filter((r) => r.id.startsWith('l:')).map((r) => r.id.slice(2)));
   const sticky = new Set(recs.filter((r) => r.id.startsWith('c:')).map((r) => r.id.slice(2)));
   const passedAssess = new Set(recs.filter((r) => r.id.startsWith('a:')).map((r) => r.id.slice(2)));
+  const doneEx = new Set(recs.filter((r) => r.id.startsWith('e:')).map((r) => r.id.slice(2)));
+  const allEx = (await exercises.all()).filter((e) => e.status === 'published').sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+  const exOf = (chapterId: string) => allEx.filter((e) => e.chapterId === chapterId);
 
   // A published chapter with no published lessons has nothing to learn, so it is skipped rather than blocking the chapters after it.
   const real = o.outline.filter((x) => x.lessons.length > 0);
@@ -40,14 +48,17 @@ export async function courseProgress(accountId: string | null, courseId: string)
     if (sticky.has(chapter.id)) return { lessonsDone: lessons.length, lessonsTotal: lessons.length, exercisesDone: 0, exercisesTotal: 0, assessmentPassed: true };
     return {
       lessonsDone: lessons.filter((l) => doneLessons.has(l.id)).length, lessonsTotal: lessons.length,
-      exercisesDone: 0, exercisesTotal: chapter.requiredExercises.length, // exercises are completed through the Code Lab (Phase 5)
+      exercisesDone: exOf(chapter.id).filter((e) => e.required && doneEx.has(e.id)).length,
+      exercisesTotal: exOf(chapter.id).filter((e) => e.required).length,
       // A chapter with an assessment needs a server-recorded pass. The score is never accepted from the browser.
       assessmentPassed: !chapter.hasAssessment || passedAssess.has(chapter.id),
     };
   });
   const states = chapterStates(progress);
   const chapters: ChapterView[] = real.map(({ chapter, lessons }, i) => ({
-    chapter, state: states[i], progress: progress[i], lessons: lessons.map((l) => ({ ...l, done: doneLessons.has(l.id) })),
+    chapter, state: states[i], progress: progress[i],
+    exercises: exOf(chapter.id).map((e) => ({ id: e.id, title: e.title, required: e.required, done: doneEx.has(e.id) })),
+    lessons: lessons.map((l) => ({ ...l, done: doneLessons.has(l.id) })),
     assessmentPct: passedAssess.has(chapter.id) ? ((recs.find((r) => r.id === A(chapter.id)) as (Rec & { pct?: number }) | undefined)?.pct ?? 100) : null,
   }));
   const open = chapters.find((c) => c.state !== 'locked' && c.state !== 'completed');
@@ -95,6 +106,45 @@ export async function completeLesson(accountId: string, lessonId: string): Promi
     ok: true, lessonId, chapterCompleted, courseCompleted: final.completed, nextLessonId: final.next?.id ?? null,
     unlockedChapter: chapterCompleted && wasLocked && nowOpen ? final.chapters[idx + 1].chapter.title : null,
   };
+}
+
+export type ExerciseResult =
+  | { ok: true; exerciseId: string; exercisesDone: number; exercisesTotal: number; chapterCompleted: boolean; unlockedChapter: string | null; courseCompleted: boolean }
+  | { ok: false; error: 'not_found' | 'locked' };
+
+/**
+ * Records that the learner finished an exercise. The code runs in the learner's own browser, so this is a record of
+ * the learner's report, not proof: nothing important (assessment scores, certificates) depends on it alone.
+ */
+export async function completeExercise(accountId: string, exerciseId: string): Promise<ExerciseResult> {
+  const ex = await exercises.get(exerciseId);
+  if (!ex || ex.status !== 'published') return { ok: false, error: 'not_found' };
+  const loc = await locateChapter(ex.chapterId);
+  if (!loc) return { ok: false, error: 'not_found' };
+  const before = await courseProgress(accountId, loc.courseId);
+  const idx = before?.chapters.findIndex((c) => c.chapter.id === ex.chapterId) ?? -1;
+  if (!before || idx < 0) return { ok: false, error: 'not_found' };
+  if (before.chapters[idx].state === 'locked') return { ok: false, error: 'locked' };
+  const b = book(accountId);
+  const now = new Date().toISOString();
+  await b.putIfAbsent({ id: E(exerciseId), at: now, courseId: loc.courseId, chapterId: ex.chapterId, lessonId: exerciseId });
+  await b.put({ id: LAST, at: now, courseId: loc.courseId, chapterId: ex.chapterId, lessonId: exerciseId });
+  const after = (await finalizeChapter(accountId, loc.courseId, ex.chapterId))!;
+  const ch = after.chapters[idx];
+  return {
+    ok: true, exerciseId, exercisesDone: ch.progress.exercisesDone, exercisesTotal: ch.progress.exercisesTotal,
+    chapterCompleted: ch.state === 'completed', courseCompleted: after.completed,
+    unlockedChapter: ch.state === 'completed' && before.chapters[idx + 1]?.state === 'locked' && after.chapters[idx + 1]?.state !== 'locked' ? after.chapters[idx + 1].chapter.title : null,
+  };
+}
+
+export async function exerciseDone(accountId: string, exerciseId: string): Promise<boolean> {
+  return !!(await book(accountId).get(E(exerciseId)));
+}
+
+async function locateChapter(chapterId: string) {
+  const ch = await chapterStore.get(chapterId);
+  return ch && ch.status === 'published' ? { courseId: ch.courseId } : null;
 }
 
 /** Courses the learner has started, newest activity first, for the "Continue learning" row. */
