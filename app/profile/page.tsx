@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, useAccount } from '@/lib/client-account';
+import StatsPanel from '@/components/StatsPanel';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -31,6 +32,7 @@ export default function ProfilePage() {
     <main className="profile">
       <Link href="/" className="logo"><span className="dot" aria-hidden="true" />Daily Cards</Link>
       <h1>{account.guest ? 'Free player' : account.name}</h1>
+      <StatsPanel full />
       {account.guest ? (
         <div className="panel">
           <h2>Keep your progress</h2>

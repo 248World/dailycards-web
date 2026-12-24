@@ -279,3 +279,14 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .practice { margin-top: 12px; }
 .practice h4 { margin: 0 0 4px; font-size: 14px; }
 @media (max-width: 480px) { .lab-actions .btn { flex: 1 1 100%; } }
+
+/* Stats and achievements */
+.stats { margin: 24px 0; }
+.stat-tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.stat-tile { background: #fff; border: 1px solid var(--border, rgba(20,20,19,.12)); border-radius: var(--radius, 12px); padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.stat-n { font-family: var(--serif, Georgia, serif); font-size: 26px; line-height: 1.1; }
+.stat-l { font-size: 13px; opacity: .75; }
+.badges { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.badge { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 10px; border: 1px dashed rgba(20,20,19,.25); opacity: .6; font-size: 14px; }
+.badge.earned { opacity: 1; border: 1px solid var(--clay); background: rgba(217,119,87,.08); }
+.badge small { opacity: .7; }

@@ -7,7 +7,7 @@ import type { Chapter, Course, Lesson } from './types.ts';
 
 // One Redis hash per learner, so reading someone's progress never touches anyone else's data.
 // Writes are single-field and idempotent (hsetnx), so repeated or simultaneous requests cannot corrupt or double-count anything.
-type Rec = { id: string; at: string; courseId?: string; chapterId?: string; lessonId?: string };
+type Rec = { id: string; at: string; courseId?: string; chapterId?: string; lessonId?: string; engaged?: boolean; pct?: number };
 const book = (accountId: string) => new Collection<Rec>(`dc:progress:${accountId}`);
 const L = (lessonId: string) => `l:${lessonId}`;
 const C = (chapterId: string) => `c:${chapterId}`;
@@ -80,7 +80,8 @@ export type CompleteResult =
   | { ok: true; lessonId: string; chapterCompleted: boolean; courseCompleted: boolean; nextLessonId: string | null; unlockedChapter: string | null }
   | { ok: false; error: 'not_found' | 'locked' };
 
-export async function completeLesson(accountId: string, lessonId: string): Promise<CompleteResult> {
+/** `engaged` is false when the lesson was completed faster than it can be read: progress counts, XP and streak credit do not. */
+export async function completeLesson(accountId: string, lessonId: string, engaged = true): Promise<CompleteResult> {
   const page = await lessonPage(lessonId);
   if (!page) return { ok: false, error: 'not_found' };
   const before = await courseProgress(accountId, page.course.id);
@@ -91,7 +92,7 @@ export async function completeLesson(accountId: string, lessonId: string): Promi
 
   const b = book(accountId);
   const now = new Date().toISOString();
-  await b.putIfAbsent({ id: L(lessonId), at: now, courseId: page.course.id, chapterId: page.chapter.id, lessonId });
+  await b.putIfAbsent({ id: L(lessonId), at: now, courseId: page.course.id, chapterId: page.chapter.id, lessonId, ...(engaged ? {} : { engaged: false }) });
   await b.put({ id: LAST, at: now, courseId: page.course.id, chapterId: page.chapter.id, lessonId });
 
   const after = (await courseProgress(accountId, page.course.id))!;
@@ -192,5 +193,8 @@ export async function assessmentPassedAt(accountId: string, chapterId: string): 
   const r = (await book(accountId).all()).find((x) => x.id === A(chapterId)) as (Rec & { pct?: number }) | undefined;
   return r ? r.pct ?? 100 : null;
 }
+
+/** Raw records for XP and streak maths. Only ever called with the signed-in learner's own id. */
+export const recordsOf = (accountId: string) => book(accountId).all();
 
 export async function deleteProgress(accountId: string) { await book(accountId).clear(); }

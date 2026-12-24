@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Course, Technology } from '@/lib/learn/types';
 import { api, useAccount } from '@/lib/client-account';
 import ProgressBar from './ui/ProgressBar';
+import StatsPanel from './StatsPanel';
 import { streakFromRead, useProgress } from '@/lib/progress';
 
 const KEY = 'dailycards:techs:v1';
@@ -52,6 +53,8 @@ export default function Dashboard({ technologies, courses, categories, latest }:
         <h1>Learn and apply <em>each day.</em></h1>
         <p>{account && !account.guest ? `Welcome back, ${account.name}. ` : ''}Pick what you want to learn, then work through short lessons at your own pace.</p>
       </section>
+
+      {account && going.length > 0 && <StatsPanel />}
 
       {going.length > 0 && (
         <section aria-labelledby="cont-h">

@@ -3,10 +3,10 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '@/lib/client-account';
 
-type Props = { lessonId: string; courseId: string; done: boolean; nextHref: string | null };
+type Props = { ticket?: string; lessonId: string; courseId: string; done: boolean; nextHref: string | null };
 
 /** Marks the lesson complete on the server, then moves on. Creates a free-player session first if the visitor has none. */
-export default function CompleteButton({ lessonId, courseId, done, nextHref }: Props) {
+export default function CompleteButton({ ticket = '', lessonId, courseId, done, nextHref }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -14,10 +14,10 @@ export default function CompleteButton({ lessonId, courseId, done, nextHref }: P
 
   async function complete() {
     setBusy(true); setMsg('');
-    let r = await api('/api/learn/complete', 'POST', { lessonId });
+    let r = await api('/api/learn/complete', 'POST', { lessonId, ticket });
     if (r.status === 401) {
       await api('/api/learner/guest', 'POST');
-      r = await api('/api/learn/complete', 'POST', { lessonId });
+      r = await api('/api/learn/complete', 'POST', { lessonId, ticket });
     }
     setBusy(false);
     if (!r.ok) return setMsg(r.data.error || 'Could not save your progress.');

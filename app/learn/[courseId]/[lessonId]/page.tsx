@@ -9,6 +9,8 @@ import { readingMinutes } from '@/lib/learn/markdown';
 import { courseProgress, lessonAccess } from '@/lib/learn/progress';
 import { lessonPage } from '@/lib/learn/public';
 import { currentLearner } from '@/lib/learner-session';
+import { makeTicket } from '@/lib/learn/ticket';
+import { sessionSecret } from '@/lib/secret';
 
 // Rendered per request: whether a chapter is unlocked depends on who is asking.
 export const dynamic = 'force-dynamic';
@@ -59,7 +61,7 @@ export default async function LessonPage({ params }: P) {
         <h1>{lesson.title}</h1>
         <p className="meta">Lesson {p.index + 1} of {p.total} &middot; {readingMinutes(lesson.body)} min read</p>
         <LessonBody body={lesson.body} />
-        <CompleteButton lessonId={lesson.id} courseId={course.id} done={done} nextHref={nextOpen} />
+        <CompleteButton ticket={sessionSecret() ? makeTicket(sessionSecret()!, lesson.id) : ''} lessonId={lesson.id} courseId={course.id} done={done} nextHref={nextOpen} />
         <nav className="lesson-nav" aria-label="Lesson navigation">
           {prev ? <Link className="btn" href={`/learn/${course.id}/${prev.id}`}>&larr; {prev.title}</Link> : <span />}
           {nextOpen
