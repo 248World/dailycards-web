@@ -23,6 +23,8 @@ export type Chapter = {
   passMark?: number;
   /** True once the chapter has an approved question bank (Phase 6). Until then no assessment gates the chapter. */
   hasAssessment?: boolean;
+  /** How many questions each attempt draws from the approved bank. */
+  questionCount?: number;
 };
 
 export type Block =
@@ -38,4 +40,29 @@ export type Lesson = {
   summary?: string;
   /** Lesson source in the restricted Markdown described in lib/learn/markdown.ts. Rendered safely, never as raw HTML. */
   body: string;
+};
+
+export type QuestionKind = 'multiple_choice' | 'true_false' | 'code_output' | 'conceptual' | 'reasoning';
+export type QuestionStatus = 'draft' | 'approved' | 'retired';
+
+/** A single-answer question. Only approved questions are ever drawn into an assessment. */
+export type Question = {
+  id: string; chapterId: string; kind: QuestionKind; prompt: string; code?: string;
+  options: { id: string; text: string }[];
+  correct: string; // option id; never sent to the browser while an attempt is open
+  explanation: string; difficulty: Difficulty; status: QuestionStatus;
+  source: 'human' | 'ai'; createdBy: string; updatedAt: string;
+};
+
+export type Attempt = {
+  id: string; accountId: string; chapterId: string; courseId: string; number: number;
+  questionIds: string[];
+  optionOrder: Record<string, string[]>;
+  /** Server-side answer key snapshotted at the start, so later edits to the bank never change a past or running attempt. */
+  key: Record<string, { correct: string; explanation: string; prompt: string; options: Record<string, string> }>;
+  startedAt: string; status: 'in_progress' | 'submitted' | 'expired';
+  /** What was displayed to the learner, kept with the attempt. */
+  shown?: Record<string, { kind: QuestionKind; prompt: string; code?: string }>;
+  answers?: Record<string, string | null>;
+  correct?: number; total?: number; pct?: number; passed?: boolean; submittedAt?: string; seconds?: number;
 };

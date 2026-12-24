@@ -4,8 +4,9 @@ import {
   chapters, courses, deleteChapter, deleteCourse, deleteTechnology, IntegrityError, lessons, saveChapter, saveCourse, saveLessonVersioned,
   technologies,
 } from '@/lib/learn/repo';
+import { questions, QuestionError, saveQuestion } from '@/lib/learn/questions';
 import { ensureLearnSeed } from '@/lib/learn/seed';
-import { parseChapter, parseCourse, parseLesson, parseTechnology } from '@/lib/learn/validate';
+import { parseChapter, parseCourse, parseLesson, parseQuestion, parseTechnology } from '@/lib/learn/validate';
 import { currentUser, isJson } from '@/lib/session';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +17,7 @@ const KINDS = {
   courses: { col: courses, parse: parseCourse },
   chapters: { col: chapters, parse: parseChapter },
   lessons: { col: lessons, parse: parseLesson },
+  questions: { col: questions, parse: (r: unknown) => parseQuestion(r) },
 } as const;
 type Kind = keyof typeof KINDS;
 const kindOf = (k: string): Kind | null => (k in KINDS ? (k as Kind) : null);
@@ -41,10 +43,27 @@ export async function POST(req: Request, ctx: { params: Promise<{ kind: string }
   // Technologies shape the whole catalogue, so they are admin-only.
   if (kind === 'technologies' && !admin) return no('Only admins can change technologies.', 403);
 
-  const parsed = KINDS[kind].parse(await req.json().catch(() => null));
+  const parsed = KINDS[kind].parse(await req.json().catch(() => null)) as any;
   if (typeof parsed === 'string') return no(parsed, 400);
   const existing = await (KINDS[kind].col as any).get(parsed.id);
-  if (!admin) {
+  if (kind === 'chapters') {
+    // Switching an assessment on or off, or changing its rules, changes what every learner must do, so it is admin-only.
+    const changed = ['hasAssessment', 'questionCount', 'passMark'].some((k) => (parsed[k] ?? undefined) !== (existing?.[k] ?? (k === 'hasAssessment' ? false : k === 'questionCount' ? 5 : undefined)));
+    if (!admin && changed) return no('Only admins can change assessment settings.', 403);
+    if (parsed.hasAssessment) {
+      const need = parsed.questionCount ?? 5;
+      const have = (await questions.all()).filter((q) => q.chapterId === parsed.id && q.status === 'approved').length;
+      if (have < need) return no(`Approve at least ${need} questions for this chapter first (it has ${have}).`, 400);
+    }
+  }
+  if (kind === 'questions') {
+    const ch = await chapters.get(parsed.chapterId);
+    if (!ch) return no('Unknown chapter.', 400);
+    if (!admin && (parsed.status !== 'draft' || (existing && existing.status !== 'draft'))) return no('Only admins can approve or change approved questions.', 403);
+    // Questions already in use keep their answer key per attempt, so editing is safe, but ownership stays with the author.
+    parsed.createdBy = existing?.createdBy ?? me.username;
+  }
+  if (!admin && kind !== 'questions') {
     if (parsed.status === 'published') return no('Only admins can publish.', 403);
     if (existing && existing.status === 'published') return no('Only admins can change published content.', 403);
   }
@@ -52,12 +71,13 @@ export async function POST(req: Request, ctx: { params: Promise<{ kind: string }
     if (kind === 'technologies') await technologies.put(parsed as any);
     else if (kind === 'courses') await saveCourse(parsed as any);
     else if (kind === 'chapters') await saveChapter({ ...(parsed as any), requiredExercises: existing?.requiredExercises ?? [] });
+    else if (kind === 'questions') await saveQuestion(parsed as any);
     else await saveLessonVersioned(parsed as any, me.username);
   } catch (e) {
-    if (e instanceof IntegrityError) return no(e.message + '.', 400);
+    if (e instanceof IntegrityError || e instanceof QuestionError) return no(e.message + '.', 400);
     throw e;
   }
-  const published = parsed.status === 'published';
+  const published = parsed.status === 'published' || parsed.status === 'approved';
   await audit(me.username, existing ? (existing.status !== parsed.status ? (published ? 'publish' : 'unpublish') : 'update') : 'create', `${kind}/${parsed.id}`);
   return NextResponse.json({ item: parsed });
 }
@@ -72,6 +92,7 @@ export async function DELETE(req: Request, ctx: { params: Promise<{ kind: string
     if (kind === 'technologies') await deleteTechnology(id);
     else if (kind === 'courses') await deleteCourse(id);
     else if (kind === 'chapters') await deleteChapter(id);
+    else if (kind === 'questions') await questions.del(id);
     else await lessons.del(id);
   } catch (e) {
     if (e instanceof IntegrityError) return no(e.message + '. Delete or move its contents first.', 409);

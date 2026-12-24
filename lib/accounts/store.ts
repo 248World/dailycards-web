@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'crypto';
 import { Collection } from '../db/kv.ts';
+import { deleteAttempts } from '../learn/assessment.ts';
 import { deleteProgress } from '../learn/progress.ts';
 import { checkPw, DUMMY_HASH, hashPw } from './password.ts';
 import { cleanName, cleanTechs, normalizeEmail, validEmail, validPassword } from './validate.ts';
@@ -117,6 +118,7 @@ export async function deleteAccount(id: string) {
   if (a.email) await emails.del(a.email);
   if (a.googleId) await googleIds.del(a.googleId);
   await deleteProgress(id);
+  await deleteAttempts(id);
   await accounts.del(id);
 }
 

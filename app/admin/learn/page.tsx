@@ -6,8 +6,9 @@ import LessonBody from '@/components/LessonBody';
 import type { Chapter, Course, Lesson, Technology } from '@/lib/learn/types';
 import { CATEGORIES, CATEGORY_LABEL } from '@/lib/learn/validate';
 
-type Kind = 'courses' | 'chapters' | 'lessons' | 'technologies';
-type Tab = Kind | 'activity';
+type Kind = 'courses' | 'chapters' | 'lessons' | 'technologies' | 'questions';
+type Tab = Kind | 'assessments' | 'activity';
+type Stat = { chapterId: string; title: string; approved: number; needed: number; ready: boolean; attempts: number; passRate: number | null; avgPct: number | null };
 type Item = Record<string, any>;
 type Audit = { at: string; by: string; action: string; target: string };
 
@@ -23,15 +24,16 @@ const byOrder = (a: Item, b: Item) => a.order - b.order || a.id.localeCompare(b.
 export default function AdminLearn() {
   const [me, setMe] = useState<{ username: string; role: 'admin' | 'writer' } | null | undefined>(undefined);
   const [tab, setTab] = useState<Tab>('courses');
-  const [data, setData] = useState<Record<Kind, Item[]>>({ courses: [], chapters: [], lessons: [], technologies: [] });
+  const [data, setData] = useState<Record<Kind, Item[]>>({ courses: [], chapters: [], lessons: [], technologies: [], questions: [] });
   const [parent, setParent] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<Item | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [msg, setMsg] = useState('');
   const [log, setLog] = useState<Audit[]>([]);
+  const [stats, setStats] = useState<{ chapters: Stat[]; alerts: { id: string; message: string; at: string }[] }>({ chapters: [], alerts: [] });
 
   const load = useCallback(async () => {
-    const kinds: Kind[] = ['technologies', 'courses', 'chapters', 'lessons'];
+    const kinds: Kind[] = ['technologies', 'courses', 'chapters', 'lessons', 'questions'];
     const res = await Promise.all(kinds.map((k) => call(`/api/manage/learn/${k}`)));
     const next = { ...data } as Record<Kind, Item[]>;
     kinds.forEach((k, i) => { next[k] = (res[i].items ?? []).sort(byOrder); });
@@ -39,6 +41,7 @@ export default function AdminLearn() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { (async () => { const r = await call('/api/auth/me'); setMe(r.user ?? null); if (r.user) load(); })(); }, [load]);
+  useEffect(() => { if (tab === 'assessments' || tab === 'chapters' || tab === 'questions') call('/api/manage/learn/assessment-stats').then((r) => r.chapters && setStats(r)); }, [tab, data.questions.length]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (tab === 'activity' && me?.role === 'admin') call('/api/manage/learn/audit').then((r) => setLog(r.entries ?? [])); }, [tab, me]);
 
   const admin = me?.role === 'admin';
@@ -50,7 +53,8 @@ export default function AdminLearn() {
   const list: Item[] = useMemo(() => {
     if (tab === 'chapters') return data.chapters.filter((c) => c.courseId === courseId);
     if (tab === 'lessons') return data.lessons.filter((l) => l.chapterId === chapterSel);
-    return tab === 'activity' ? [] : data[tab];
+    if (tab === 'questions') return data.questions.filter((q) => q.chapterId === chapterSel);
+    return tab === 'activity' || tab === 'assessments' ? [] : data[tab];
   }, [tab, data, courseId, chapterSel]);
 
   function startNew() {
@@ -59,20 +63,23 @@ export default function AdminLearn() {
     if (tab === 'courses') setEditing({ id: '', techId: data.technologies[0]?.id ?? '', title: '', description: '', category: 'web', difficulty: 'beginner', objectives: [], minutes: 60, order, status: 'draft' });
     if (tab === 'chapters') setEditing({ id: '', courseId, title: '', description: '', objectives: [], order, status: 'draft' });
     if (tab === 'lessons') setEditing({ id: '', chapterId: chapterSel, title: '', summary: '', body: '## Heading\n\nWrite the lesson here.', order, status: 'draft' });
+    if (tab === 'questions') setEditing({ id: '', chapterId: chapterSel, kind: 'multiple_choice', prompt: '', code: '', options: ['', '', '', ''], correct: 'a', explanation: '', difficulty: 'beginner', status: 'draft' });
     if (tab === 'technologies') setEditing({ id: '', name: '', category: 'web', order, status: 'draft' });
   }
 
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (!editing || tab === 'activity') return;
-    const r = await call(`/api/manage/learn/${tab}`, 'POST', editing);
+    if (!editing || tab === 'activity' || tab === 'assessments') return;
+    const payload = tab === 'questions' && isNew ? { ...editing, id: `${slugify(editing.prompt).slice(0, 48)}-${Math.random().toString(36).slice(2, 6)}` } : editing;
+    const r = await call(`/api/manage/learn/${tab}`, 'POST', payload);
     if (!r.ok) return setMsg(r.error || 'Could not save.');
-    setMsg(`Saved. ${r.item.status === 'published' ? 'It is live.' : 'It is a draft and not visible to learners.'}`);
-    setEditing(r.item); setIsNew(false); load();
+    const live = r.item.status === 'published' || r.item.status === 'approved';
+    setMsg(`Saved. ${live ? 'It is live.' : 'It is a draft and not visible to learners.'}`);
+    setEditing(tab === 'questions' ? { ...r.item, options: r.item.options.map((o: Item) => o.text) } : r.item); setIsNew(false); load();
   }
 
   async function remove(it: Item) {
-    if (tab === 'activity' || !confirm(`Delete "${it.title ?? it.name ?? it.id}" permanently?`)) return;
+    if (tab === 'activity' || tab === 'assessments' || !confirm(`Delete "${it.title ?? it.name ?? it.prompt ?? it.id}" permanently?`)) return;
     const r = await call(`/api/manage/learn/${tab}?id=${encodeURIComponent(it.id)}`, 'DELETE');
     setMsg(r.ok ? 'Deleted.' : r.error || 'Could not delete.');
     if (r.ok) { setEditing(null); load(); }
@@ -94,8 +101,8 @@ export default function AdminLearn() {
   if (!me) return <div className="wrap"><p>Sign in on the <Link href="/admin">admin page</Link> first.</p></div>;
 
   const set = (k: string, v: unknown) => setEditing((e) => (e ? { ...e, [k]: v } : e));
-  const canEdit = (it: Item) => admin || it.status !== 'published';
-  const tabs: [Tab, string][] = [['courses', 'Courses'], ['chapters', 'Chapters'], ['lessons', 'Lessons'], ['technologies', 'Technologies'], ...(admin ? [['activity', 'Activity'] as [Tab, string]] : [])];
+  const canEdit = (it: Item) => admin || (it.status !== 'published' && it.status !== 'approved' && it.status !== 'retired');
+  const tabs: [Tab, string][] = [['courses', 'Courses'], ['chapters', 'Chapters'], ['lessons', 'Lessons'], ['questions', 'Questions'], ['technologies', 'Technologies'], ['assessments', 'Assessments'], ...(admin ? [['activity', 'Activity'] as [Tab, string]] : [])];
 
   return (
     <div className="wrap">
@@ -110,7 +117,20 @@ export default function AdminLearn() {
       {!admin && <p className="muted">You can write drafts. An admin publishes them.</p>}
       {msg && <p className="msg-ok" role="status">{msg}</p>}
 
-      {tab === 'activity' ? (
+      {tab === 'assessments' ? (
+        <div className="panel">
+          <h2>Assessments</h2>
+          {stats.alerts.length > 0 && (
+            <div className="note note-mistake"><strong>Question banks need attention</strong>{stats.alerts.map((a) => <p key={a.id}>{a.message}</p>)}</div>
+          )}
+          {stats.chapters.length === 0 ? <p className="muted">No chapter has an assessment yet. Turn one on in a chapter once it has enough approved questions.</p> : (
+            <table className="stat-table"><thead><tr><th>Chapter</th><th>Approved questions</th><th>Attempts</th><th>Pass rate</th><th>Average</th></tr></thead>
+              <tbody>{stats.chapters.map((c) => (
+                <tr key={c.chapterId}><td>{c.title}</td><td className={c.ready ? '' : 'msg-error'}>{c.approved} / {c.needed} needed</td><td>{admin ? c.attempts : '–'}</td><td>{admin && c.passRate !== null ? `${c.passRate}%` : '–'}</td><td>{admin && c.avgPct !== null ? `${c.avgPct}%` : '–'}</td></tr>
+              ))}</tbody></table>
+          )}
+        </div>
+      ) : tab === 'activity' ? (
         <div className="panel">
           <h2>Recent admin activity</h2>
           {log.length === 0 ? <p className="muted">Nothing recorded yet.</p> : (
@@ -127,7 +147,7 @@ export default function AdminLearn() {
                 </select>
               </label>
             )}
-            {tab === 'lessons' && (
+            {(tab === 'lessons' || tab === 'questions') && (
               <>
                 <label className="select-label">Course
                   <select value={courseId} onChange={(e) => { setParent({ ...parent, course: e.target.value, chapter: '' }); setEditing(null); }}>
@@ -141,13 +161,13 @@ export default function AdminLearn() {
                 </label>
               </>
             )}
-            <div style={{ margin: '12px 0' }}><button className="btn btn-primary" onClick={startNew} disabled={tab === 'technologies' && !admin}>New {tab.slice(0, -1)}</button></div>
+            <div style={{ margin: '12px 0' }}><button className="btn btn-primary" onClick={startNew} disabled={tab === 'technologies' && !admin}>New {tab === 'questions' ? 'question' : tab.slice(0, -1)}</button></div>
             <ul className="item-list">
               {list.length === 0 && <li className="muted">Nothing here yet.</li>}
               {list.map((it, i) => (
                 <li key={it.id} className={editing?.id === it.id && !isNew ? 'sel' : ''}>
-                  <button className="item-main" onClick={() => { setEditing({ ...it }); setIsNew(false); setMsg(''); }}>
-                    <span>{it.title ?? it.name}</span>
+                  <button className="item-main" onClick={() => { setEditing(tab === 'questions' ? { ...it, options: it.options.map((o: Item) => o.text) } : { ...it }); setIsNew(false); setMsg(''); }}>
+                    <span>{it.title ?? it.name ?? it.prompt}</span>
                     <span className={`pill-status ${it.status}`}>{it.status}</span>
                   </button>
                   {admin && (tab === 'chapters' || tab === 'lessons') && (
@@ -166,12 +186,12 @@ export default function AdminLearn() {
               <form className="form" onSubmit={save} style={{ maxWidth: 'none' }}>
                 <h2>{isNew ? `New ${tab.slice(0, -1)}` : 'Edit'}</h2>
                 {!canEdit(editing) && <p className="msg-error">This is published. Only an admin can change it.</p>}
-                <label>Title or name
+                {tab !== 'questions' && <label>Title or name
                   <input required value={editing.title ?? editing.name ?? ''} onChange={(e) => { const v = e.target.value; set(tab === 'technologies' ? 'name' : 'title', v); if (isNew) set('id', slugify(v)); }} />
-                </label>
-                <label>Id (used in the web address)
+                </label>}
+                {tab !== 'questions' && <label>Id (used in the web address)
                   <input required value={editing.id} disabled={!isNew} onChange={(e) => set('id', slugify(e.target.value))} />
-                </label>
+                </label>}
                 {tab === 'courses' && (
                   <>
                     <label>Technology<select value={editing.techId} onChange={(e) => set('techId', e.target.value)}>{data.technologies.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
@@ -189,6 +209,53 @@ export default function AdminLearn() {
                     <label>Learning objectives (one per line)<textarea rows={4} value={(editing.objectives ?? []).join('\n')} onChange={(e) => set('objectives', e.target.value.split('\n'))} /></label>
                   </>
                 )}
+                {tab === 'chapters' && admin && (
+                  <fieldset style={{ border: '1px solid var(--border, #ddd)', borderRadius: 8, padding: 12 }}>
+                    <legend>Assessment</legend>
+                    <label style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><input type="checkbox" checked={!!editing.hasAssessment} onChange={(e) => set('hasAssessment', e.target.checked)} /> Learners must pass an assessment to finish this chapter</label>
+                    <label>Questions per attempt (3–20)<input type="number" min={3} max={20} value={editing.questionCount ?? 5} onChange={(e) => set('questionCount', Number(e.target.value))} /></label>
+                    <label>Pass mark % (default 80)<input type="number" min={50} max={100} value={editing.passMark ?? 80} onChange={(e) => set('passMark', Number(e.target.value))} /></label>
+                    <p className="muted" style={{ fontSize: 13 }}>Needs at least as many approved questions as questions per attempt; more gives learners fresh questions each retry (see the Assessments tab).</p>
+                  </fieldset>
+                )}
+                {tab === 'questions' && (
+                  <>
+                    <label>Question type
+                      <select value={editing.kind} onChange={(e) => { const k = e.target.value; set('kind', k); set('correct', k === 'true_false' ? 'true' : 'a'); }}>
+                        <option value="multiple_choice">Multiple choice</option>
+                        <option value="true_false">True / false</option>
+                        <option value="code_output">What does this code output?</option>
+                        <option value="conceptual">Conceptual</option>
+                        <option value="reasoning">Reasoning</option>
+                      </select>
+                    </label>
+                    <label>Question<textarea rows={3} required value={editing.prompt} onChange={(e) => set('prompt', e.target.value)} /></label>
+                    {(editing.kind === 'code_output' || editing.code) && (
+                      <label>Code shown with the question<textarea rows={5} value={editing.code ?? ''} onChange={(e) => set('code', e.target.value)} style={{ fontFamily: 'var(--mono)', fontSize: 14 }} /></label>
+                    )}
+                    {editing.kind === 'true_false' ? (
+                      <label>Correct answer
+                        <select value={editing.correct} onChange={(e) => set('correct', e.target.value)}><option value="true">True</option><option value="false">False</option></select>
+                      </label>
+                    ) : (
+                      <fieldset style={{ border: '1px solid var(--border, #ddd)', borderRadius: 8, padding: 12 }}>
+                        <legend>Answer options — select the correct one</legend>
+                        {(editing.options as string[]).map((o, i) => (
+                          <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '6px 0' }}>
+                            <input type="radio" name="correct" aria-label={`Option ${'abcdef'[i]} is correct`} checked={editing.correct === 'abcdef'[i]} onChange={() => set('correct', 'abcdef'[i])} />
+                            <input style={{ flex: 1 }} value={o} placeholder={`Option ${'ABCDEF'[i]}`} onChange={(e) => set('options', (editing.options as string[]).map((x, j) => (j === i ? e.target.value : x)))} />
+                          </div>
+                        ))}
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          {editing.options.length < 6 && <button type="button" className="btn" onClick={() => set('options', [...editing.options, ''])}>Add option</button>}
+                          {editing.options.length > 2 && <button type="button" className="btn" onClick={() => { const n = editing.options.slice(0, -1); set('options', n); if ('abcdef'.indexOf(editing.correct) >= n.length) set('correct', 'a'); }}>Remove last</button>}
+                        </div>
+                      </fieldset>
+                    )}
+                    <label>Explanation (shown after the attempt)<textarea rows={3} value={editing.explanation ?? ''} onChange={(e) => set('explanation', e.target.value)} /></label>
+                    <label>Difficulty<select value={editing.difficulty} onChange={(e) => set('difficulty', e.target.value)}><option>beginner</option><option>intermediate</option><option>advanced</option></select></label>
+                  </>
+                )}
                 {tab === 'lessons' && (
                   <>
                     <label>One-line summary<input value={editing.summary ?? ''} onChange={(e) => set('summary', e.target.value)} /></label>
@@ -204,7 +271,12 @@ export default function AdminLearn() {
                 <label>Status
                   <select value={editing.status} onChange={(e) => set('status', e.target.value)}>
                     <option value="draft">Draft (hidden)</option>
-                    <option value="published" disabled={!admin}>Published (live)</option>
+                    {tab === 'questions' ? (
+                      <>
+                        <option value="approved" disabled={!admin}>Approved (used in assessments)</option>
+                        <option value="retired" disabled={!admin}>Retired (never used)</option>
+                      </>
+                    ) : <option value="published" disabled={!admin}>Published (live)</option>}
                   </select>
                 </label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

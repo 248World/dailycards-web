@@ -1,8 +1,11 @@
 import { redis } from '../redis.ts';
+import { SEED_QUESTIONS } from './assess-seed.ts';
+import { questions } from './questions.ts';
 import { chapters, courses, lessons, technologies } from './repo.ts';
 import type { Chapter, Course, Lesson, Technology } from './types.ts';
 
 const SEEDED = 'dc:learn:seeded';
+const SEEDED_ASSESS = 'dc:learn:seeded-assessments';
 
 const T = (id: string, name: string, category: Technology['category'], order: number): Technology => ({ id, name, category, order, status: 'published' });
 export const SEED_TECHS: Technology[] = [
@@ -338,7 +341,7 @@ Use \`Number()\`, \`String()\` and \`Boolean()\` to convert explicitly, and watc
 ];
 
 /** Fills an empty database with the starter technologies and sample course. Existing content is never touched. */
-export async function ensureLearnSeed() {
+async function baseSeed() {
   if (redis) { if (await redis.get(SEEDED)) return; }
   else if ((await technologies.count()) > 0) return;
   if ((await technologies.count()) === 0) {
@@ -348,4 +351,21 @@ export async function ensureLearnSeed() {
     for (const l of SEED_LESSONS) await lessons.put(l);
   }
   if (redis) await redis.set(SEEDED, '1');
+}
+
+/** One-time: adds the sample question banks and turns the assessment on for the two sample chapters (only where it was never configured). */
+async function assessmentSeed() {
+  if (redis && (await redis.get(SEEDED_ASSESS))) return;
+  if (!redis && (await questions.count()) > 0) return;
+  for (const q of SEED_QUESTIONS()) if (!(await questions.get(q.id))) await questions.put(q);
+  for (const c of SEED_CHAPTERS) {
+    const cur = await chapters.get(c.id);
+    if (cur && cur.hasAssessment === undefined) await chapters.put({ ...cur, hasAssessment: true, questionCount: 5 });
+  }
+  if (redis) await redis.set(SEEDED_ASSESS, '1');
+}
+
+export async function ensureLearnSeed() {
+  await baseSeed();
+  await assessmentSeed();
 }

@@ -9,9 +9,14 @@ type Rec = { id: string; at: string; courseId?: string; chapterId?: string; less
 const book = (accountId: string) => new Collection<Rec>(`dc:progress:${accountId}`);
 const L = (lessonId: string) => `l:${lessonId}`;
 const C = (chapterId: string) => `c:${chapterId}`;
+const A = (chapterId: string) => `a:${chapterId}`;
 const LAST = 'last';
 
-export type ChapterView = { chapter: Chapter; lessons: (Lesson & { done: boolean })[]; state: ChapterState; progress: ChapterProgress };
+export type ChapterView = {
+  chapter: Chapter; lessons: (Lesson & { done: boolean })[]; state: ChapterState; progress: ChapterProgress;
+  /** Percentage of the passing attempt, or null if not passed yet. Only meaningful when the chapter has an assessment. */
+  assessmentPct: number | null;
+};
 export type CourseProgress = {
   course: Course; chapters: ChapterView[];
   lessonsDone: number; lessonsTotal: number; completed: boolean;
@@ -26,6 +31,7 @@ export async function courseProgress(accountId: string | null, courseId: string)
   const recs = accountId ? await book(accountId).all() : [];
   const doneLessons = new Set(recs.filter((r) => r.id.startsWith('l:')).map((r) => r.id.slice(2)));
   const sticky = new Set(recs.filter((r) => r.id.startsWith('c:')).map((r) => r.id.slice(2)));
+  const passedAssess = new Set(recs.filter((r) => r.id.startsWith('a:')).map((r) => r.id.slice(2)));
 
   // A published chapter with no published lessons has nothing to learn, so it is skipped rather than blocking the chapters after it.
   const real = o.outline.filter((x) => x.lessons.length > 0);
@@ -35,12 +41,14 @@ export async function courseProgress(accountId: string | null, courseId: string)
     return {
       lessonsDone: lessons.filter((l) => doneLessons.has(l.id)).length, lessonsTotal: lessons.length,
       exercisesDone: 0, exercisesTotal: chapter.requiredExercises.length, // exercises are completed through the Code Lab (Phase 5)
-      assessmentPassed: !chapter.hasAssessment, // assessments are scored on the server (Phase 6)
+      // A chapter with an assessment needs a server-recorded pass. The score is never accepted from the browser.
+      assessmentPassed: !chapter.hasAssessment || passedAssess.has(chapter.id),
     };
   });
   const states = chapterStates(progress);
   const chapters: ChapterView[] = real.map(({ chapter, lessons }, i) => ({
     chapter, state: states[i], progress: progress[i], lessons: lessons.map((l) => ({ ...l, done: doneLessons.has(l.id) })),
+    assessmentPct: passedAssess.has(chapter.id) ? ((recs.find((r) => r.id === A(chapter.id)) as (Rec & { pct?: number }) | undefined)?.pct ?? 100) : null,
   }));
   const open = chapters.find((c) => c.state !== 'locked' && c.state !== 'completed');
   const next = open?.lessons.find((l) => !l.done) ?? null;
@@ -101,6 +109,38 @@ export async function continueLearning(accountId: string) {
     if (cp) out.push({ courseId: c.id, title: c.title, done: cp.lessonsDone, total: cp.lessonsTotal, completed: cp.completed, nextLessonId: cp.next?.id ?? null, lastAt: last?.courseId === c.id ? last.at : '' });
   }
   return out.sort((a, b) => b.lastAt.localeCompare(a.lastAt));
+}
+
+/** Records an assessment pass (once) and completes the chapter if everything else is done. */
+export async function markAssessmentPassed(accountId: string, courseId: string, chapterId: string, pct: number, attemptId: string) {
+  const b = book(accountId);
+  const now = new Date().toISOString();
+  const before = await courseProgress(accountId, courseId); // read first, to know what this pass newly unlocks
+  await b.putIfAbsent({ id: A(chapterId), at: now, courseId, chapterId, lessonId: attemptId, ...({ pct } as object) });
+  const after = before ? await finalizeChapter(accountId, courseId, chapterId) : null;
+  const idx = before?.chapters.findIndex((c) => c.chapter.id === chapterId) ?? -1;
+  const nextCh = after?.chapters[idx + 1];
+  return {
+    chapterCompleted: !!after?.chapters[idx] && after.chapters[idx].state === 'completed',
+    unlockedChapter: nextCh && nextCh.state !== 'locked' && before?.chapters[idx + 1]?.state === 'locked' ? nextCh.chapter.title : null,
+    courseCompleted: !!after?.completed,
+  };
+}
+
+/** If every requirement of the chapter is met, record it as permanently completed. */
+async function finalizeChapter(accountId: string, courseId: string, chapterId: string) {
+  const cp = await courseProgress(accountId, courseId);
+  const ch = cp?.chapters.find((c) => c.chapter.id === chapterId);
+  if (ch && isChapterComplete(ch.progress)) {
+    await book(accountId).putIfAbsent({ id: C(chapterId), at: new Date().toISOString(), courseId, chapterId });
+    return courseProgress(accountId, courseId);
+  }
+  return cp;
+}
+
+export async function assessmentPassedAt(accountId: string, chapterId: string): Promise<number | null> {
+  const r = (await book(accountId).all()).find((x) => x.id === A(chapterId)) as (Rec & { pct?: number }) | undefined;
+  return r ? r.pct ?? 100 : null;
 }
 
 export async function deleteProgress(accountId: string) { await book(accountId).clear(); }

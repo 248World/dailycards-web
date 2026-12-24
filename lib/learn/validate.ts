@@ -1,4 +1,4 @@
-import type { Category, Chapter, Course, Difficulty, Lesson, Status, Technology } from './types.ts';
+import type { Category, Chapter, Course, Difficulty, Lesson, Question, QuestionKind, QuestionStatus, Status, Technology } from './types.ts';
 
 export const CATEGORIES: Category[] = ['web', 'mobile', 'fundamentals', 'backend', 'databases', 'apis', 'networking', 'security', 'engineering', 'ai', 'data'];
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -46,6 +46,7 @@ export function parseChapter(r: unknown): R<Chapter> {
     id, courseId, title, description: str(r.description, 600), objectives: list(r.objectives, 12, 200),
     order: int(r.order, 0, 9999, 100), status: status(r.status), requiredExercises: [],
     ...(r.passMark === undefined ? {} : { passMark: int(r.passMark, 50, 100, 80) }),
+    hasAssessment: r.hasAssessment === true, questionCount: int(r.questionCount, 3, 20, 5),
   };
 }
 
@@ -56,4 +57,38 @@ export function parseLesson(r: unknown): R<Lesson> {
   const title = str(r.title, 120); if (!title) return 'Title is required.';
   const body = typeof r.body === 'string' ? r.body.replace(/\u0000/g, '').slice(0, 20000) : '';
   return { id, chapterId, title, order: int(r.order, 0, 9999, 100), status: status(r.status), summary: str(r.summary, 300), body };
+}
+
+const KINDS: QuestionKind[] = ['multiple_choice', 'true_false', 'code_output', 'conceptual', 'reasoning'];
+const QSTATUS: QuestionStatus[] = ['draft', 'approved', 'retired'];
+
+/** Normalised text used to spot repeated questions, ignoring case, spacing and punctuation. */
+export const fingerprint = (q: { prompt: string; code?: string }) => (q.prompt + ' ' + (q.code ?? '')).toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+export function parseQuestion(r: unknown, by = 'unknown'): R<Question> {
+  if (!isObj(r)) return 'Invalid data.';
+  const id = slug(r.id); if (!id) return 'Id must be lowercase letters, numbers and dashes (2–60 characters).';
+  const chapterId = slug(r.chapterId); if (!chapterId) return 'Choose a chapter.';
+  if (!KINDS.includes(r.kind as QuestionKind)) return 'Choose a question type.';
+  const kind = r.kind as QuestionKind;
+  const prompt = str(r.prompt, 500); if (!prompt) return 'The question text is required.';
+  let options: { id: string; text: string }[];
+  if (kind === 'true_false') options = [{ id: 'true', text: 'True' }, { id: 'false', text: 'False' }];
+  else {
+    const raw = Array.isArray(r.options) ? r.options.slice(0, 6) : [];
+    options = raw.map((o, i) => ({ id: 'abcdef'[i], text: str(isObj(o) ? o.text : o, 200) }));
+    if (options.length < 2 || options.some((o) => !o.text)) return 'Give between 2 and 6 answer options, none empty.';
+    if (new Set(options.map((o) => o.text.toLowerCase())).size !== options.length) return 'Answer options must all be different.';
+  }
+  const correct = str(r.correct, 10);
+  if (!options.some((o) => o.id === correct)) return 'Mark exactly one option as correct.';
+  const status = QSTATUS.includes(r.status as QuestionStatus) ? (r.status as QuestionStatus) : 'draft';
+  const explanation = str(r.explanation, 600);
+  if (status === 'approved' && !explanation) return 'Approved questions need an explanation.';
+  const difficulty = DIFFICULTIES.includes(r.difficulty as Difficulty) ? (r.difficulty as Difficulty) : 'beginner';
+  const code = str(r.code, 2000);
+  return {
+    id, chapterId, kind, prompt, ...(code ? { code } : {}), options, correct, explanation, difficulty, status,
+    source: r.source === 'ai' ? 'ai' : 'human', createdBy: str(r.createdBy, 40) || by, updatedAt: new Date().toISOString(),
+  };
 }

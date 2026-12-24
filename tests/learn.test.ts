@@ -4,9 +4,10 @@ import { parseBody, parseInline, safeUrl, readingMinutes } from '../lib/learn/ma
 import { parseChapter, parseCourse, parseLesson, parseTechnology } from '../lib/learn/validate.ts';
 import { chapters, courses, lessons, lessonsOf, lessonVersions, saveLessonVersioned, technologies, versionsOf } from '../lib/learn/repo.ts';
 import { catalog, courseOutline, lessonPage } from '../lib/learn/public.ts';
+import { questions } from '../lib/learn/questions.ts';
 import { SEED_LESSONS } from '../lib/learn/seed.ts';
 
-beforeEach(() => { for (const c of [technologies, courses, chapters, lessons, lessonVersions]) c.clearMemory(); });
+beforeEach(() => { for (const c of [technologies, courses, chapters, lessons, lessonVersions, questions]) c.clearMemory(); });
 
 test('markdown: headings, paragraphs, lists, code, callouts, images', () => {
   const b = parseBody('## Title\n\nHello\nworld\n\n- a\n- b\n\n```javascript\nlet x = 1;\n\nlet y = 2;\n```\n\n> Mistake: oops\n> more\n\n![alt](/a.png)');

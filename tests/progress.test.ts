@@ -1,6 +1,7 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { chapters, courses, lessons, technologies } from '../lib/learn/repo.ts';
+import { questions } from '../lib/learn/questions.ts';
 import { catalog } from '../lib/learn/public.ts';
 import { completeLesson, continueLearning, courseProgress, deleteProgress, lessonAccess } from '../lib/learn/progress.ts';
 
@@ -8,7 +9,10 @@ const C = 'javascript-fundamentals';
 const CH1 = ['what-is-javascript', 'how-javascript-works', 'setting-up', 'first-program'];
 const CH2 = ['variables', 'let-const-var', 'data-types', 'type-conversion'];
 
-beforeEach(async () => { for (const c of [technologies, courses, chapters, lessons]) c.clearMemory(); for (const a of ['ann', 'bob']) await deleteProgress(a); await catalog(); });
+beforeEach(async () => { for (const c of [technologies, courses, chapters, lessons, questions]) c.clearMemory(); for (const a of ['ann', 'bob']) await deleteProgress(a); await catalog();
+  // These tests are about lessons and unlocking, so the sample assessments are switched off here. tests/assessment.test.ts covers them.
+  for (const id of ['js-intro', 'js-variables']) await chapters.put({ ...(await chapters.get(id))!, hasAssessment: false });
+});
 
 const states = async (who: string | null) => (await courseProgress(who, C))!.chapters.map((c) => c.state);
 
