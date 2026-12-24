@@ -71,3 +71,35 @@ test('errors are friendly and never contain the key or the raw response', async 
   await assert.rejects(() => draftLesson(deps((async () => { throw new Error('boom sk-test-secret'); }) as any), 'js-intro', 1, LR, 'a'), (e: Error) => e instanceof AiError && !/boom|sk-test/.test(e.message));
   await assert.rejects(() => draftLesson({ fetch: reply('{}') as any, key: undefined }, 'js-intro', 1, LR, 'a'), /not set up/);
 });
+
+test('Gemini: request shape, key in a header only, model checked, reply parsed', async () => {
+  let url = '', init: RequestInit = {};
+  const f = (async (u: string, i: RequestInit) => { url = u; init = i; return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'thinking...', thought: true }, { text: JSON.stringify({ title: 'Gemini Loops', body }) }] } }] })); }) as unknown as typeof fetch;
+  const l = await draftLesson({ fetch: f, provider: 'gemini', key: 'g-secret' }, 'js-intro', 1, LR, 'ann');
+  assert.equal(l.status, 'draft'); assert.equal(l.source, 'ai');
+  assert.match(url, /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-[a-z0-9.-]+:generateContent$/);
+  assert.doesNotMatch(url + String(init.body), /g-secret/);
+  assert.equal((init.headers as Record<string, string>)['x-goog-api-key'], 'g-secret');
+  const b = JSON.parse(String(init.body));
+  assert.equal(b.generationConfig.responseMimeType, 'application/json'); assert.ok(b.systemInstruction.parts[0].text.length > 20);
+  // a hostile model name cannot change the address
+  await draftLesson({ fetch: f, provider: 'gemini', key: 'g-secret', model: 'x/../../evil?y=' }, 'js-intro', 1, LR, 'ann');
+  assert.doesNotMatch(url, /evil/);
+});
+
+test('Gemini errors are friendly and leak nothing; blocked replies are explained', async () => {
+  const bad = (s: number) => (async () => new Response('{"error":"key g-secret invalid"}', { status: s })) as unknown as typeof fetch;
+  for (const s of [400, 403, 404, 429, 500]) {
+    await assert.rejects(() => draftLesson({ fetch: bad(s), provider: 'gemini', key: 'g-secret' }, 'js-intro', 1, LR, 'a'), (e: Error) => e instanceof AiError && !/g-secret/.test(e.message));
+  }
+  const blocked = (async () => new Response(JSON.stringify({ promptFeedback: { blockReason: 'SAFETY' } }))) as unknown as typeof fetch;
+  await assert.rejects(() => draftLesson({ fetch: blocked, provider: 'gemini', key: 'k' }, 'js-intro', 1, LR, 'a'), /returned no text/);
+  await assert.rejects(() => draftLesson({ fetch: blocked, provider: 'gemini', key: undefined }, 'js-intro', 1, LR, 'a'), /GEMINI_API_KEY/);
+});
+
+test('provider choice: Gemini first, otherwise Anthropic, never leaks the key', async () => {
+  const { aiFromEnv } = await import('../lib/learn/ai.ts');
+  assert.equal(aiFromEnv({ GEMINI_API_KEY: 'g', ANTHROPIC_API_KEY: 'a' }, fetch).provider, 'gemini');
+  assert.equal(aiFromEnv({ ANTHROPIC_API_KEY: 'a' }, fetch).provider, 'anthropic');
+  assert.equal(aiFromEnv({}, fetch).key, undefined);
+});

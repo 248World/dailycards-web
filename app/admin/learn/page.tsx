@@ -132,7 +132,7 @@ export default function AdminLearn() {
         <div className="panel">
           <h2>AI assistant</h2>
           <p className="muted">Drafts a lesson, or quiz questions based on the chapter&apos;s lessons. Everything it writes is saved as a <strong>draft</strong> marked &quot;AI draft&quot;. Read it, fix it, and only then publish or approve it. AI can be wrong, so check every fact and every answer.</p>
-          {ai.configured === false && <p className="msg-error">Not set up yet: add <code>ANTHROPIC_API_KEY</code> in the Vercel environment variables, then redeploy.</p>}
+          {ai.configured === false && <p className="msg-error">Not set up yet: add <code>GEMINI_API_KEY</code> (free from Google AI Studio) in the Vercel environment variables, then redeploy.</p>}
           <form className="form" style={{ maxWidth: 640 }} onSubmit={(e) => { e.preventDefault(); generate(); }}>
             <label>Chapter
               <select required value={ai.chapterId} onChange={(e) => setAi({ ...ai, chapterId: e.target.value })}>

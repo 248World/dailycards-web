@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { audit } from '@/lib/audit';
-import { AiError, draftLesson, draftQuestions } from '@/lib/learn/ai';
+import { aiFromEnv, AiError, draftLesson, draftQuestions } from '@/lib/learn/ai';
 import { chapters, courses, lessons, lessonsOf, saveLessonVersioned } from '@/lib/learn/repo';
 import { questions, saveQuestion } from '@/lib/learn/questions';
 import { ensureLearnSeed } from '@/lib/learn/seed';
@@ -10,12 +10,13 @@ import { currentUser, isJson } from '@/lib/session';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 const no = (error: string, status: number) => NextResponse.json({ error }, { status });
-const deps = () => ({ fetch, key: process.env.ANTHROPIC_API_KEY, model: process.env.AI_MODEL || undefined });
+const deps = () => aiFromEnv(process.env, fetch);
 
 // Staff only. Whatever the model writes is saved as a DRAFT; nothing it produces is ever published automatically.
 export async function GET(req: Request) {
   if (!(await currentUser(req))) return no('Sign in first.', 401);
-  return NextResponse.json({ configured: !!process.env.ANTHROPIC_API_KEY }); // never the key itself
+  const d = deps();
+  return NextResponse.json({ configured: !!d.key, provider: d.key ? d.provider : null }); // never the key itself
 }
 
 export async function POST(req: Request) {
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
   if (!ch) return no('Choose a chapter.', 400);
   const course = await courses.get(ch.courseId);
   if (!course) return no('Chapter has no course.', 400);
-  if (!process.env.ANTHROPIC_API_KEY) return no('The AI assistant is not set up. Add ANTHROPIC_API_KEY in the hosting settings.', 503);
+  if (!deps().key) return no('The AI assistant is not set up. Add GEMINI_API_KEY (free) in the hosting settings.', 503);
   // Each call costs money, so it is capped per person per day.
   if (!(await hit(`dc:ai:${me.username}`, 20, 86400))) return no('Daily limit for the AI assistant reached (20). Try again tomorrow.', 429);
 

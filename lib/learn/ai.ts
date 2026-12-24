@@ -5,11 +5,18 @@ import { parseLesson, parseQuestion } from './validate.ts';
 // is forced to status "draft" and marked as AI-made, and goes live only when an admin reviews and publishes or approves it.
 // The model is never given access to the database, never decides what is published, and its text is never rendered as HTML.
 
-export type AiDeps = { fetch: typeof fetch; key: string | undefined; model?: string };
+export type AiProvider = 'gemini' | 'anthropic';
+export type AiDeps = { fetch: typeof fetch; key: string | undefined; model?: string; provider?: AiProvider };
 export class AiError extends Error {}
 
-const URL = 'https://api.anthropic.com/v1/messages';
-export const DEFAULT_MODEL = 'claude-sonnet-5-5';
+export const DEFAULT_MODELS: Record<AiProvider, string> = { gemini: 'gemini-3.5-flash', anthropic: 'claude-sonnet-5-5' };
+const KEY_HELP: Record<AiProvider, string> = { gemini: 'GEMINI_API_KEY', anthropic: 'ANTHROPIC_API_KEY' };
+
+/** Gemini is preferred because it has a free tier. Picks from the environment; the key itself is never exposed. */
+export function aiFromEnv(env: Record<string, string | undefined>, f: typeof fetch): AiDeps {
+  if (env.GEMINI_API_KEY) return { fetch: f, provider: 'gemini', key: env.GEMINI_API_KEY, model: env.AI_MODEL || undefined };
+  return { fetch: f, provider: 'anthropic', key: env.ANTHROPIC_API_KEY, model: env.AI_MODEL || undefined };
+}
 
 const SYSTEM = `You write original beginner-friendly learning content for a coding education site.
 Rules:
@@ -48,19 +55,40 @@ JSON shape: {"questions": [{"kind": "multiple_choice"|"true_false"|"code_output"
 }
 
 async function ask(deps: AiDeps, prompt: string, maxTokens: number): Promise<unknown> {
-  if (!deps.key) throw new AiError('The AI assistant is not set up. Add ANTHROPIC_API_KEY in the hosting settings.');
+  const provider = deps.provider ?? 'anthropic';
+  if (!deps.key) throw new AiError(`The AI assistant is not set up. Add ${KEY_HELP[provider]} in the hosting settings.`);
+  // The model name goes into a URL for Gemini, so only plain model-id characters are accepted.
+  const model = deps.model && /^[a-z0-9][a-z0-9.\-]{1,60}$/.test(deps.model) ? deps.model : DEFAULT_MODELS[provider];
+  const req: { url: string; headers: Record<string, string>; body: unknown } = provider === 'gemini'
+    ? {
+      url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': deps.key },
+      body: { systemInstruction: { parts: [{ text: SYSTEM }] }, contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: maxTokens, responseMimeType: 'application/json' } },
+    }
+    : {
+      url: 'https://api.anthropic.com/v1/messages',
+      headers: { 'content-type': 'application/json', 'x-api-key': deps.key, 'anthropic-version': '2023-06-01' },
+      body: { model, max_tokens: maxTokens, system: SYSTEM, messages: [{ role: 'user', content: prompt }] },
+    };
   let res: Response;
   try {
-    res = await deps.fetch(URL, {
-      method: 'POST', signal: AbortSignal.timeout(55_000),
-      headers: { 'content-type': 'application/json', 'x-api-key': deps.key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: deps.model || DEFAULT_MODEL, max_tokens: maxTokens, system: SYSTEM, messages: [{ role: 'user', content: prompt }] }),
-    });
+    res = await deps.fetch(req.url, { method: 'POST', signal: AbortSignal.timeout(55_000), headers: req.headers, body: JSON.stringify(req.body) });
   } catch { throw new AiError('Could not reach the AI service. Try again in a moment.'); }
   // The raw error body is never passed on: it could echo request details.
-  if (!res.ok) throw new AiError(res.status === 401 ? 'The AI key was rejected. Check ANTHROPIC_API_KEY.' : res.status === 429 ? 'The AI service is busy or over its limit. Try again later.' : `The AI service returned an error (${res.status}).`);
-  const data = await res.json().catch(() => null) as { content?: { type: string; text?: string }[] } | null;
-  const text = data?.content?.filter((c) => c.type === 'text').map((c) => c.text ?? '').join('') ?? '';
+  if (!res.ok) {
+    const s = res.status;
+    throw new AiError(
+      s === 401 || s === 403 || (provider === 'gemini' && s === 400) ? `The AI key was rejected or is not allowed. Check ${KEY_HELP[provider]}.`
+        : s === 404 ? 'The AI model was not found. Set AI_MODEL to a current model name.'
+          : s === 429 ? 'The AI service is busy or over its free limit. Try again later.'
+            : `The AI service returned an error (${s}).`,
+    );
+  }
+  const data = await res.json().catch(() => null) as Record<string, any> | null;
+  const text = provider === 'gemini'
+    ? ((data?.candidates?.[0]?.content?.parts ?? []) as { text?: string; thought?: boolean }[]).filter((p) => !p.thought).map((p) => p.text ?? '').join('')
+    : ((data?.content ?? []) as { type: string; text?: string }[]).filter((c) => c.type === 'text').map((c) => c.text ?? '').join('');
+  if (!text) throw new AiError('The AI returned no text (it may have declined the request). Try different wording.');
   return parseJson(text);
 }
 
