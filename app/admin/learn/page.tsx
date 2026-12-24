@@ -8,7 +8,7 @@ import type { Chapter, Course, Lesson, Technology } from '@/lib/learn/types';
 import { CATEGORIES, CATEGORY_LABEL } from '@/lib/learn/validate';
 
 type Kind = 'courses' | 'chapters' | 'lessons' | 'technologies' | 'questions' | 'exercises';
-type Tab = Kind | 'assessments' | 'activity';
+type Tab = Kind | 'assessments' | 'ai' | 'activity';
 type Stat = { chapterId: string; title: string; approved: number; needed: number; ready: boolean; attempts: number; passRate: number | null; avgPct: number | null };
 type Item = Record<string, any>;
 type Audit = { at: string; by: string; action: string; target: string };
@@ -31,6 +31,7 @@ export default function AdminLearn() {
   const [isNew, setIsNew] = useState(false);
   const [msg, setMsg] = useState('');
   const [log, setLog] = useState<Audit[]>([]);
+  const [ai, setAi] = useState<{ configured: boolean | null; kind: string; chapterId: string; topic: string; notes: string; count: number; busy: boolean; msg: string; made: { kind: string; id: string; title: string }[] }>({ configured: null, kind: 'lesson', chapterId: '', topic: '', notes: '', count: 5, busy: false, msg: '', made: [] });
   const [stats, setStats] = useState<{ chapters: Stat[]; alerts: { id: string; message: string; at: string }[] }>({ chapters: [], alerts: [] });
 
   const load = useCallback(async () => {
@@ -43,6 +44,13 @@ export default function AdminLearn() {
 
   useEffect(() => { (async () => { const r = await call('/api/auth/me'); setMe(r.user ?? null); if (r.user) load(); })(); }, [load]);
   useEffect(() => { if (tab === 'assessments' || tab === 'chapters' || tab === 'questions') call('/api/manage/learn/assessment-stats').then((r) => r.chapters && setStats(r)); }, [tab, data.questions.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (tab === 'ai') call('/api/manage/learn/ai').then((r) => setAi((a) => ({ ...a, configured: !!r.configured }))); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  async function generate() {
+    setAi((a) => ({ ...a, busy: true, msg: '', made: [] }));
+    const r = await call('/api/manage/learn/ai', 'POST', { kind: ai.kind, chapterId: ai.chapterId, topic: ai.topic, notes: ai.notes, count: ai.count });
+    setAi((a) => ({ ...a, busy: false, msg: r.created ? `Saved ${r.created.length} draft${r.created.length === 1 ? '' : 's'}${r.skipped ? ` (${r.skipped} unusable ${r.skipped === 1 ? 'one was' : 'ones were'} skipped)` : ''}. Nothing is live until an admin reviews and publishes it.` : r.error || 'Could not generate.', made: r.created ?? [] }));
+    if (r.created) load();
+  }
   useEffect(() => { if (tab === 'activity' && me?.role === 'admin') call('/api/manage/learn/audit').then((r) => setLog(r.entries ?? [])); }, [tab, me]);
 
   const admin = me?.role === 'admin';
@@ -56,7 +64,7 @@ export default function AdminLearn() {
     if (tab === 'lessons') return data.lessons.filter((l) => l.chapterId === chapterSel);
     if (tab === 'questions') return data.questions.filter((q) => q.chapterId === chapterSel);
     if (tab === 'exercises') return data.exercises.filter((x) => x.chapterId === chapterSel);
-    return tab === 'activity' || tab === 'assessments' ? [] : data[tab];
+    return tab === 'activity' || tab === 'assessments' || tab === 'ai' ? [] : data[tab];
   }, [tab, data, courseId, chapterSel]);
 
   function startNew() {
@@ -72,7 +80,7 @@ export default function AdminLearn() {
 
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (!editing || tab === 'activity' || tab === 'assessments') return;
+    if (!editing || tab === 'activity' || tab === 'assessments' || tab === 'ai') return;
     const payload = tab === 'questions' && isNew ? { ...editing, id: `${slugify(editing.prompt).slice(0, 48)}-${Math.random().toString(36).slice(2, 6)}` } : editing;
     const r = await call(`/api/manage/learn/${tab}`, 'POST', payload);
     if (!r.ok) return setMsg(r.error || 'Could not save.');
@@ -82,7 +90,7 @@ export default function AdminLearn() {
   }
 
   async function remove(it: Item) {
-    if (tab === 'activity' || tab === 'assessments' || !confirm(`Delete "${it.title ?? it.name ?? it.prompt ?? it.id}" permanently?`)) return;
+    if (tab === 'activity' || tab === 'assessments' || tab === 'ai' || !confirm(`Delete "${it.title ?? it.name ?? it.prompt ?? it.id}" permanently?`)) return;
     const r = await call(`/api/manage/learn/${tab}?id=${encodeURIComponent(it.id)}`, 'DELETE');
     setMsg(r.ok ? 'Deleted.' : r.error || 'Could not delete.');
     if (r.ok) { setEditing(null); load(); }
@@ -105,7 +113,7 @@ export default function AdminLearn() {
 
   const set = (k: string, v: unknown) => setEditing((e) => (e ? { ...e, [k]: v } : e));
   const canEdit = (it: Item) => admin || (it.status !== 'published' && it.status !== 'approved' && it.status !== 'retired');
-  const tabs: [Tab, string][] = [['courses', 'Courses'], ['chapters', 'Chapters'], ['lessons', 'Lessons'], ['questions', 'Questions'], ['exercises', 'Exercises'], ['technologies', 'Technologies'], ['assessments', 'Assessments'], ...(admin ? [['activity', 'Activity'] as [Tab, string]] : [])];
+  const tabs: [Tab, string][] = [['courses', 'Courses'], ['chapters', 'Chapters'], ['lessons', 'Lessons'], ['questions', 'Questions'], ['exercises', 'Exercises'], ['technologies', 'Technologies'], ['assessments', 'Assessments'], ['ai', 'AI assistant'], ...(admin ? [['activity', 'Activity'] as [Tab, string]] : [])];
 
   return (
     <div className="wrap">
@@ -120,7 +128,38 @@ export default function AdminLearn() {
       {!admin && <p className="muted">You can write drafts. An admin publishes them.</p>}
       {msg && <p className="msg-ok" role="status">{msg}</p>}
 
-      {tab === 'assessments' ? (
+      {tab === 'ai' ? (
+        <div className="panel">
+          <h2>AI assistant</h2>
+          <p className="muted">Drafts a lesson, or quiz questions based on the chapter&apos;s lessons. Everything it writes is saved as a <strong>draft</strong> marked &quot;AI draft&quot;. Read it, fix it, and only then publish or approve it. AI can be wrong, so check every fact and every answer.</p>
+          {ai.configured === false && <p className="msg-error">Not set up yet: add <code>ANTHROPIC_API_KEY</code> in the Vercel environment variables, then redeploy.</p>}
+          <form className="form" style={{ maxWidth: 640 }} onSubmit={(e) => { e.preventDefault(); generate(); }}>
+            <label>Chapter
+              <select required value={ai.chapterId} onChange={(e) => setAi({ ...ai, chapterId: e.target.value })}>
+                <option value="">Choose a chapter…</option>
+                {data.chapters.map((c) => <option key={c.id} value={c.id}>{data.courses.find((x) => x.id === c.courseId)?.title} – {c.title}</option>)}
+              </select>
+            </label>
+            <label>Draft
+              <select value={ai.kind} onChange={(e) => setAi({ ...ai, kind: e.target.value })}>
+                <option value="lesson">A lesson</option>
+                <option value="questions">Quiz questions (from this chapter&apos;s lessons)</option>
+              </select>
+            </label>
+            {ai.kind === 'lesson' ? (
+              <>
+                <label>Lesson topic<input required minLength={3} maxLength={200} value={ai.topic} onChange={(e) => setAi({ ...ai, topic: e.target.value })} placeholder="For example: How loops repeat code" /></label>
+                <label>Notes for the AI (optional)<textarea rows={4} maxLength={3000} value={ai.notes} onChange={(e) => setAi({ ...ai, notes: e.target.value })} placeholder="Points to cover, level of the learner, examples to use" /></label>
+              </>
+            ) : (
+              <label>How many questions (1–10)<input type="number" min={1} max={10} value={ai.count} onChange={(e) => setAi({ ...ai, count: Number(e.target.value) })} /></label>
+            )}
+            <div><button className="btn btn-primary" disabled={ai.busy || ai.configured === false || !ai.chapterId}>{ai.busy ? 'Drafting… this can take up to a minute' : 'Create draft'}</button></div>
+          </form>
+          {ai.msg && <p className={ai.made.length ? 'msg-ok' : 'msg-error'} role="status">{ai.msg}</p>}
+          {ai.made.length > 0 && <ul>{ai.made.map((m) => <li key={m.id}>{m.title}</li>)}<li className="muted">Find them in the {ai.kind === 'lesson' ? 'Lessons' : 'Questions'} tab, in the chapter you chose.</li></ul>}
+        </div>
+      ) : tab === 'assessments' ? (
         <div className="panel">
           <h2>Assessments</h2>
           {stats.alerts.length > 0 && (
@@ -170,7 +209,7 @@ export default function AdminLearn() {
               {list.map((it, i) => (
                 <li key={it.id} className={editing?.id === it.id && !isNew ? 'sel' : ''}>
                   <button className="item-main" onClick={() => { setEditing(tab === 'questions' ? { ...it, options: it.options.map((o: Item) => o.text) } : { ...it }); setIsNew(false); setMsg(''); }}>
-                    <span>{it.title ?? it.name ?? it.prompt}</span>
+                    <span>{it.title ?? it.name ?? it.prompt}{it.source === 'ai' && <span className="state state-in_progress" style={{ marginLeft: 8 }}>AI draft</span>}</span>
                     <span className={`pill-status ${it.status}`}>{it.status}</span>
                   </button>
                   {admin && (tab === 'chapters' || tab === 'lessons') && (

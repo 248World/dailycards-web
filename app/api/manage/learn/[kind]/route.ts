@@ -75,7 +75,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ kind: string }
     else if (kind === 'chapters') await saveChapter({ ...(parsed as any), requiredExercises: existing?.requiredExercises ?? [] });
     else if (kind === 'questions') await saveQuestion(parsed as any);
     else if (kind === 'exercises') await saveExercise(parsed as any);
-    else await saveLessonVersioned(parsed as any, me.username);
+    else {
+      // An AI-drafted lesson keeps its mark; publishing it records which admin reviewed and published it.
+      if (existing?.source === 'ai') { parsed.source = 'ai'; parsed.reviewedBy = existing.reviewedBy; }
+      if (parsed.source === 'ai' && parsed.status === 'published') parsed.reviewedBy = me.username;
+      await saveLessonVersioned(parsed as any, me.username);
+    }
   } catch (e) {
     if (e instanceof IntegrityError || e instanceof QuestionError || e instanceof ExerciseError) return no(e.message + '.', 400);
     throw e;

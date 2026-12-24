@@ -38,6 +38,9 @@ export type Block =
 export type Lesson = {
   id: string; chapterId: string; title: string; order: number; status: Status;
   summary?: string;
+  /** Drafted by the AI assistant. Such lessons are always created as drafts and need an admin to publish them. */
+  source?: 'ai';
+  reviewedBy?: string;
   /** Lesson source in the restricted Markdown described in lib/learn/markdown.ts. Rendered safely, never as raw HTML. */
   body: string;
 };

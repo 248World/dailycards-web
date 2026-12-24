@@ -56,7 +56,7 @@ export function parseLesson(r: unknown): R<Lesson> {
   const chapterId = slug(r.chapterId); if (!chapterId) return 'Choose a chapter.';
   const title = str(r.title, 120); if (!title) return 'Title is required.';
   const body = typeof r.body === 'string' ? r.body.replace(/\u0000/g, '').slice(0, 20000) : '';
-  return { id, chapterId, title, order: int(r.order, 0, 9999, 100), status: status(r.status), summary: str(r.summary, 300), body };
+  return { id, chapterId, title, order: int(r.order, 0, 9999, 100), status: status(r.status), summary: str(r.summary, 300), body, ...(r.source === 'ai' ? { source: 'ai' as const } : {}), ...(typeof r.reviewedBy === 'string' ? { reviewedBy: str(r.reviewedBy, 40) } : {}) };
 }
 
 const KINDS: QuestionKind[] = ['multiple_choice', 'true_false', 'code_output', 'conceptual', 'reasoning'];
