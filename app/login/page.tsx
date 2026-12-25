@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, useAccount } from '@/lib/client-account';
 import PasswordField from '@/components/PasswordField';
+import GlideGroup from '@/components/GlideGroup';
 
 function GoogleIcon() {
   return (
@@ -64,10 +65,10 @@ function Form() {
         <p className="sub">{mode === 'forgot' ? 'Enter your email and we will send a reset link.' : mode === 'register' ? 'Free. Keep your progress anywhere.' : 'Pick up where you left off.'}</p>
 
         {mode !== 'forgot' && (
-          <div className="tabs2" role="group" aria-label="Sign in or register">
-            <button type="button" className={`btn${mode === 'login' ? ' btn-primary' : ''}`} aria-pressed={mode === 'login'} onClick={() => { setMode('login'); setMsg(''); }}>Sign in</button>
-            <button type="button" className={`btn${mode === 'register' ? ' btn-primary' : ''}`} aria-pressed={mode === 'register'} onClick={() => { setMode('register'); setMsg(''); }}>Register</button>
-          </div>
+          <GlideGroup className="tabs2 seg" role="group" aria-label="Sign in or register">
+            <button type="button" className="chipbtn" aria-pressed={mode === 'login'} onClick={() => { setMode('login'); setMsg(''); }}>Sign in</button>
+            <button type="button" className="chipbtn" aria-pressed={mode === 'register'} onClick={() => { setMode('register'); setMsg(''); }}>Register</button>
+          </GlideGroup>
         )}
 
         <form className="form" onSubmit={submit}>

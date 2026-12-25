@@ -63,7 +63,7 @@ a.by:hover{color:var(--text);text-decoration:underline}
 
 /* filters */
 .filters{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 4px}
-.chipbtn{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:500;min-height:44px;transition:background .15s,color .15s,border-color .15s}
+.chipbtn{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:8px 16px;font-size:15px;font-weight:500;min-height:44px;transition:background .15s,color .15s,border-color .15s,translate .2s ease-out}
 .chipbtn:hover{background:var(--interactive-tint);border-color:var(--interactive)}
 .chipbtn[aria-pressed=true]{background:var(--interactive);color:#fff;border-color:var(--interactive)}
 
@@ -134,7 +134,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 
 /* Shared button system: one height, radius and focus treatment everywhere.
    Primary = Electric Indigo fill. Secondary (.btn alone) = white with an indigo-tinted border. */
-.btn{color:var(--primary);display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--btn-h);padding:0 var(--space-5);border-radius:var(--radius-sm);border:1px solid var(--line2);background:var(--surface);font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;box-shadow:var(--shadow-1);transition:background .15s,color .15s,border-color .15s,box-shadow .15s}
+.btn{color:var(--primary);display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--btn-h);padding:0 var(--space-5);border-radius:var(--radius-sm);border:1px solid var(--line2);background:var(--surface);font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;box-shadow:var(--shadow-1);transition:background .15s,color .15s,border-color .15s,box-shadow .15s,translate .2s ease-out}
 .btn:hover{background:var(--interactive-tint);border-color:var(--interactive)}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
 .btn-primary,.btn-accent{background:var(--interactive);color:#fff;border-color:var(--interactive)}
@@ -343,13 +343,16 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .mobile-menu{display:none}
 .menu-btn{width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid var(--line2);border-radius:var(--radius-sm);background:var(--surface);color:var(--primary);cursor:pointer;padding:0}
 .menu-btn:hover{background:var(--interactive-tint)}
+.menu-btn{transition:background .15s,translate .2s ease-out}
 .burger{display:grid;gap:5px;width:20px}
 .burger i{display:block;height:2px;border-radius:2px;background:currentColor}
 .x{font-size:30px;line-height:1}
 .side-backdrop{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.5);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 .side-backdrop.open{opacity:1;visibility:visible;transition:opacity .25s ease}
-.side-panel{position:fixed;top:0;right:0;bottom:0;z-index:91;width:min(320px,86vw);height:100svh;background:var(--surface);box-shadow:var(--shadow-3);display:flex;flex-direction:column;gap:var(--space-4);padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));transform:translateX(105%);visibility:hidden;transition:transform .28s ease,visibility 0s .28s;overflow-y:auto}
-.side-panel.open{transform:none;visibility:visible;transition:transform .28s ease}
+.side-panel{position:fixed;top:0;right:0;bottom:0;z-index:91;width:min(320px,86vw);height:100svh;background:var(--surface);box-shadow:var(--shadow-3);display:flex;flex-direction:column;gap:var(--space-4);padding:max(16px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));clip-path:circle(0 at var(--ox,calc(100% - 30px)) var(--oy,30px));visibility:hidden;transition:clip-path .4s cubic-bezier(.2,.8,.2,1),visibility 0s .4s;overflow-y:auto}
+.side-panel.open{clip-path:circle(1000px at var(--ox,calc(100% - 30px)) var(--oy,30px));visibility:visible;transition:clip-path .6s cubic-bezier(.4,.1,.2,1)}
+.side-panel .side-nav a,.side-panel .side-foot{opacity:0;transition:opacity .2s}
+.side-panel.open .side-nav a,.side-panel.open .side-foot{opacity:1;transition:opacity .3s .18s}
 .side-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .side-nav{display:grid;gap:6px}
 .side-nav a{display:block;padding:14px 16px;border-radius:var(--radius-md);font-size:18px;font-weight:600;color:var(--text);text-decoration:none}
@@ -364,7 +367,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
   .wrap{padding:0 16px}
   .logo{font-size:22px}
 }
-@media (prefers-reduced-motion:reduce){.side-backdrop,.side-panel{transition:none}}
+@media (prefers-reduced-motion:reduce){.side-backdrop,.side-panel,.side-panel .side-nav a,.side-panel .side-foot{transition:none}}
 
 /* Spacing between the Courses heading, category filter and the cards */
 .section-row{margin-bottom:var(--space-5)}
@@ -402,7 +405,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .btn-google{gap:12px}
 .btn-google svg{flex:none}
 .btn-ghost{background:var(--g100);border-color:transparent;box-shadow:none;pointer-events:none}
-.auth-card .btn{transition:background .15s,border-color .15s,box-shadow .15s}
+.auth-card .btn{transition:background .15s,border-color .15s,box-shadow .15s,translate .2s ease-out}
 .auth-card .btn:active{transform:none}
 
 /* Profile */
@@ -473,7 +476,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .auth-card h1{font-size:26px;margin:0 0 2px}
 .auth-card .sub{margin:0 0 12px;font-size:15px}
 .auth-card .tabs2{margin-bottom:12px}
-.auth-card .tabs2 .btn{min-height:40px}
+.auth-card .tabs2 .chipbtn{min-height:40px}
 .auth-card .form,.auth-card .form-fields{gap:10px}
 .auth-card .form input{padding:9px 12px}
 .auth-card .form .field,.auth-card .form label{gap:4px}
@@ -492,7 +495,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
   .auth-card h1{font-size:23px}
   .auth-card .sub{font-size:14px;margin-bottom:8px}
   .auth-card .tabs2{margin-bottom:8px}
-  .auth-card .tabs2 .btn{min-height:36px}
+  .auth-card .tabs2 .chipbtn{min-height:36px}
   .auth-card .form,.auth-card .form-fields{gap:8px}
   .form .field>label,.form label{font-size:14px}
   .auth-card .form input{padding:7px 12px}
@@ -503,3 +506,21 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
   .auth-card .guest-note{display:none}
   .pw-toggle{width:44px}
 }
+
+/* Glide pill: one pill slides to whichever option is chosen */
+.glide{position:relative;isolation:isolate}
+.glide>button{position:relative;z-index:1}
+.glide>.glide-pill{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--interactive);pointer-events:none;opacity:0}
+.glide.ready>.glide-pill{transition:transform .38s cubic-bezier(.3,.9,.3,1),width .38s cubic-bezier(.3,.9,.3,1),height .38s,opacity .2s}
+.glide.ready>.chipbtn[aria-pressed=true]{background:transparent;border-color:transparent;color:#fff}
+.glide.seg>.glide-pill{border-radius:var(--radius-sm)}
+.tabs2 .chipbtn{border-radius:var(--radius-sm);min-height:40px;font-size:16px;font-weight:600;color:var(--primary)}
+.tabs2 .chipbtn[aria-pressed=true]{color:#fff}
+@media (prefers-reduced-motion:reduce){.glide.ready>.glide-pill{transition:none}}
+
+/* Skeleton handoff: placeholder and real content share one grid cell */
+.handoff{display:grid}
+.handoff>*{grid-area:1/1;min-width:0}
+.stat-skel .skeleton{height:118px;border-radius:var(--radius-lg)}
+.stat-skel.out{opacity:0;transition:opacity .35s ease;pointer-events:none}
+.stat-content{animation:dc-fade .35s ease both}

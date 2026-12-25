@@ -12,6 +12,15 @@ export default function MobileMenu() {
   const path = usePathname();
   const { account, loaded } = useAccount();
   const btn = useRef<HTMLButtonElement>(null);
+  // The menu grows out of the button that opened it, and shrinks back into it when closed.
+  function openMenu() {
+    const r = btn.current?.getBoundingClientRect(), p = panel.current;
+    if (r && p) {
+      p.style.setProperty('--ox', `${r.left + r.width / 2 - (window.innerWidth - p.offsetWidth)}px`);
+      p.style.setProperty('--oy', `${r.top + r.height / 2}px`);
+    }
+    setOpen(true);
+  }
   const panel = useRef<HTMLDivElement>(null);
 
   const active = (href: string) => (href === '/' ? path === '/' || path.startsWith('/learn') : path.startsWith(href));
@@ -46,7 +55,7 @@ export default function MobileMenu() {
 
   return (
     <div className="mobile-menu">
-      <button ref={btn} type="button" className="menu-btn" aria-label="Open menu" aria-expanded={open} aria-controls="side-menu" onClick={() => setOpen(true)}>
+      <button ref={btn} type="button" className="menu-btn" aria-label="Open menu" aria-expanded={open} aria-controls="side-menu" onClick={openMenu}>
         <span aria-hidden="true" className="burger"><i /><i /><i /></span>
       </button>
       <div className={`side-backdrop${open ? ' open' : ''}`} onClick={() => setOpen(false)} aria-hidden="true" />

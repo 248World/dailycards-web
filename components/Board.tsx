@@ -5,6 +5,7 @@ import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Card } from '@/lib/types';
 import CardBody from './CardBody';
 import SiteFooter from './SiteFooter';
+import GlideGroup from './GlideGroup';
 import { streakFromRead, useProgress } from '@/lib/progress';
 
 const fmt = (d: string) =>
@@ -56,18 +57,18 @@ export default function Board({ cards }: { cards: Card[] }) {
           </div>
         )}
 
-        <div className="filters" role="group" aria-label="Show cards">
+        <GlideGroup className="filters" role="group" aria-label="Show cards">
           {([['all', 'All'], ['unread', 'Unread'], ['saved', 'Saved']] as const).map(([v, label]) => (
             <button key={v} className="chipbtn" aria-pressed={view === v} onClick={() => setView(v)}>{label}</button>
           ))}
-        </div>
+        </GlideGroup>
 
         {decks.length > 2 && (
-          <div className="filters" role="group" aria-label="Filter by deck">
+          <GlideGroup className="filters" role="group" aria-label="Filter by deck">
             {decks.map((d) => (
               <button key={d} className="chipbtn" aria-pressed={deck === d} onClick={() => setDeck(d)}>{d}</button>
             ))}
-          </div>
+          </GlideGroup>
         )}
 
         <motion.div
