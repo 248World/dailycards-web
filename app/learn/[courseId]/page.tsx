@@ -56,7 +56,7 @@ export default async function CoursePage({ params }: P) {
           <ol className="chapters">
             {cp.chapters.map(({ chapter, lessons, exercises, state, progress, assessmentPct }, i) => (
               <li key={chapter.id} className={`chapter chapter-${state}`}>
-                <div className="chapter-n" aria-hidden="true">{state === 'completed' ? '✓' : i + 1}</div>
+                <div className="chapter-n" aria-hidden="true">{state === 'completed' ? '✓' : String(i + 1).padStart(2, '0')}</div>
                 <div>
                   <h3>{chapter.title} <span className={`state state-${state}`}>{STATE_LABEL[state]}</span></h3>
                   <p>{chapter.description}</p>

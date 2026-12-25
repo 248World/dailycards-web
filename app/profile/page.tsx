@@ -25,11 +25,13 @@ export default function ProfilePage() {
 
   if (!account) {
     return (
-      <div className="wrap">
-        <SiteHeader />
-        <main className="profile" aria-busy="true"><div className="skeleton sk-hero" /><div className="skeleton sk-row" /></main>
-      <SiteFooter />
-      </div>
+      <>
+        <div className="wrap">
+          <SiteHeader />
+          <main className="profile" aria-busy="true"><div className="skeleton sk-hero" /><div className="skeleton sk-row" /></main>
+        </div>
+        <SiteFooter />
+      </>
     );
   }
 
@@ -49,6 +51,7 @@ export default function ProfilePage() {
   const initial = account.guest ? '' : (account.name.trim()[0] || '?').toUpperCase();
 
   return (
+    <>
     <div className="wrap">
       <SiteHeader />
       <main className="profile rise-group">
@@ -104,7 +107,8 @@ export default function ProfilePage() {
           </div>
         </details>
       </main>
-      <SiteFooter />
     </div>
+    <SiteFooter />
+    </>
   );
 }

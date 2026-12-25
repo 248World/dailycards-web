@@ -27,7 +27,7 @@
   --code-bg:#0F1D4D;--code-text:#E2E8F0;--code-line:#27407F;
   --grad-soft:linear-gradient(135deg,#EEF2FF 0%,#ECFEFF 100%);
   --grad-brand:linear-gradient(90deg,var(--interactive),var(--highlight));
-  --heading:var(--font-heading),var(--font-sans),system-ui,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --heading:var(--font-sans),system-ui,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
   --sans:var(--font-sans),system-ui,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
   --mono:var(--font-mono),'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
 }
@@ -462,13 +462,12 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 
 /* Footer */
 .site-footer{margin-top:var(--space-7);border-top:1px solid var(--line2);padding:var(--space-5) 0 var(--space-6)}
-.foot-inner{display:flex;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;align-items:center;max-width:1100px;margin:0 auto;padding:0 24px}
+.foot-inner{display:flex;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;align-items:center;max-width:1120px;margin:0 auto;padding:0 24px}
 .foot-brand{margin:0;font-size:15px;color:var(--muted)}
 .foot-brand strong{color:var(--primary)}
 .foot-nav{display:flex;gap:var(--space-4);flex-wrap:wrap}
 .foot-nav a{color:var(--muted);font-size:15px;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
 .foot-nav a:hover{color:var(--interactive-hover);border-color:var(--interactive)}
-.wrap .site-footer .foot-inner{padding:0}
 
 /* Compact sign in / register card: fits a small phone screen without scrolling */
 .auth{padding-top:clamp(12px,4vh,40px);padding-bottom:16px}
@@ -530,3 +529,93 @@ h1,h2,h3,.stat-n,.logo,.splash-logo{font-optical-sizing:auto}
 h1{letter-spacing:-.01em;font-weight:700}
 h2,h3{letter-spacing:-.005em}
 a.logo{text-decoration:none}
+
+
+/* ================================================================
+   Refinement layer: flatter, ruled and typographic instead of boxed.
+   Depth comes from contrast, 1px rules and whitespace, not shadows.
+   ================================================================ */
+:root{--radius-sm:4px;--radius-md:6px;--radius-lg:8px;--rule:#CBD5E1}
+body{font-feature-settings:"calt","kern";text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.02em}
+h1{font-weight:700}
+.hero h1{font-size:clamp(34px,5.4vw,58px);line-height:1.05;letter-spacing:-.032em;max-width:15ch}
+.hero p{max-width:60ch}
+.meta,.stat-n,.chapter-n,.date,.course-card .meta{font-variant-numeric:tabular-nums}
+
+/* Controls: squarer, flat, clearer states */
+.btn{box-shadow:none}
+.btn-primary:hover,.btn-accent:hover{box-shadow:none}
+.chipbtn{border-radius:var(--radius-md);min-height:40px;padding:6px 14px;font-size:15px}
+.glide>.glide-pill{border-radius:var(--radius-md)}
+.glide.seg>.glide-pill{border-radius:var(--radius-sm)}
+@media (pointer:coarse){.chipbtn{min-height:44px}}
+.tag,.badge,.state,.pill,.st,.pill-status{border-radius:4px}
+.state{font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px}
+.badge{background:var(--primary)}
+
+/* Section headings share one pattern; the Courses row aligns the filter with its heading */
+.section-h{font-size:22px;margin:var(--space-6) 0 var(--space-3)}
+.section-row{align-items:center;margin-bottom:var(--space-3)}
+.section-row .section-h{margin:var(--space-6) 0 0}
+.section-row .select-label{display:flex;align-items:center;gap:10px;margin:var(--space-6) 0 0}
+.select-label select{min-height:40px;border-radius:var(--radius-sm)}
+@media (max-width:560px){.section-row .select-label{width:100%;margin-top:0;display:grid;gap:4px}}
+
+/* Courses: a ruled catalogue instead of identical boxes */
+.course-grid{display:block;border-top:1px solid var(--rule)}
+.course-card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:var(--space-5);row-gap:6px;align-items:start;position:relative;margin:0 -16px;padding:22px 16px;background:transparent;border:0;border-radius:var(--radius-md);box-shadow:none;transition:background .2s ease}
+.course-card::before{content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:var(--line2)}
+.course-card:last-child::before{display:none}
+.course-card:hover{background:var(--surface);box-shadow:none;border:0;transform:none}
+.course-card>*{grid-column:1}
+.course-card .badge{background:none;color:var(--interactive-hover);padding:0;border-radius:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;align-self:auto}
+.course-card h3{font-size:21px;line-height:1.25;transition:color .2s}
+.course-card:hover h3{color:var(--interactive-hover)}
+.course-card p{max-width:62ch}
+.course-card .meta{grid-column:2;grid-row:1/span 3;align-self:center;white-space:nowrap;font-family:var(--mono);font-size:13px;color:var(--muted)}
+.course-card .meta::after{content:"\2192";display:inline-block;margin-left:12px;font-family:var(--sans);font-size:18px;color:var(--interactive);transition:transform .2s ease}
+.course-card:hover .meta::after{transform:translateX(5px)}
+.course-card .progress{max-width:420px;margin:4px 0 2px}
+@media (max-width:640px){.course-card{grid-template-columns:1fr;margin:0 -12px;padding:18px 12px}.course-card::before{left:12px;right:12px}.course-card .meta{grid-column:1;grid-row:auto;margin-top:6px}}
+
+/* Today's card: the one dark band on the page, because it is the daily habit */
+.today{background:var(--primary);color:#fff;border:0;border-radius:var(--radius-lg);box-shadow:none;padding:28px 32px}
+.today .section-h{color:#fff}
+.today .muted{color:#C7D2FE}
+.today .btn-primary{background:#fff;color:var(--primary);border-color:#fff}
+.today .btn-primary:hover{background:var(--interactive-tint);border-color:var(--interactive-tint)}
+@media (max-width:560px){.today{padding:22px 20px}}
+
+/* Course page: chapters as a ruled list with large mono numerals */
+.chapters{gap:0;border-top:1px solid var(--rule);margin-top:var(--space-3)}
+.chapter{grid-template-columns:76px minmax(0,1fr);gap:var(--space-3);padding:28px 0;background:transparent;border:0;border-bottom:1px solid var(--line2);border-radius:0;box-shadow:none}
+.chapter-n{width:auto;height:auto;border-radius:0;background:none;color:var(--interactive);font-family:var(--mono);font-size:30px;font-weight:500;line-height:1;display:block;padding-top:2px;letter-spacing:-.04em}
+.chapter-completed .chapter-n{background:none;color:var(--success)}
+.chapter-locked{opacity:1}
+.chapter-locked .chapter-n{color:var(--subtle)}
+.chapter-locked h3,.chapter-locked p{color:var(--subtle)}
+.chapter h3{font-size:20px}
+.chapter .practice h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:var(--space-4) 0 6px}
+.lesson-list a{color:var(--text);text-decoration-color:var(--rule);text-decoration-thickness:1px;text-underline-offset:4px;transition:color .15s,text-decoration-color .15s}
+.lesson-list a:hover{color:var(--interactive-hover);text-decoration-color:var(--interactive)}
+.lesson-list li.done a{color:var(--muted)}
+@media (max-width:560px){.chapter{grid-template-columns:1fr;gap:6px}.chapter-n{font-size:24px}}
+
+/* Panels and tiles: border and whitespace instead of shadow */
+.panel,.stat-tile,.tile{box-shadow:none;border-color:var(--line2)}
+.stat-tile{border-radius:var(--radius-lg)}
+.panel{border-radius:var(--radius-lg)}
+.stat-tile:hover{transform:none;box-shadow:none;border-color:var(--interactive)}
+.footer-line{display:none}
+
+/* Daily Cards board: still cards (that is the product), but quieter */
+.tile{padding:20px;min-height:180px;border-color:var(--line2)}
+.tile.new{background:var(--surface);border-left:4px solid var(--interactive)}
+.tile.new h2{font-weight:700}
+.tag{background:none;padding:0;border-radius:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--interactive-hover)}
+.points li{border-radius:4px;background:var(--g100);border:1px solid var(--line)}
+.tile.new .points li{background:var(--g100)}
+.tile.isread{background:var(--g100)}
+.stats .stat b{font-family:var(--mono);font-weight:500;font-size:1.1em}
+.sheet{border-radius:var(--radius-lg);box-shadow:var(--shadow-2)}

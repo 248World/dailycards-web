@@ -50,6 +50,7 @@ export default function Dashboard({ technologies, courses, categories, latest }:
   const pickedWithout = picked.filter((id) => !courses.some((c) => c.techId === id));
 
   return (
+    <>
     <div className="wrap">
       <section className="hero">
         <TypedHeadline />
@@ -122,7 +123,8 @@ export default function Dashboard({ technologies, courses, categories, latest }:
           <Link className="btn btn-primary" href="/cards">Read today&rsquo;s card</Link>
         </section>
       )}
-      <SiteFooter />
     </div>
+    <SiteFooter />
+    </>
   );
 }
