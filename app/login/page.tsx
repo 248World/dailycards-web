@@ -57,22 +57,11 @@ function Form() {
 
   const title = mode === 'login' ? 'Welcome back' : mode === 'register' ? 'Create your account' : 'Reset your password';
   return (
-    <main className="auth auth-split">
-      <aside className="auth-aside" aria-label="About DailyCards">
-        <Link href="/" className="aside-logo"><span className="dot" aria-hidden="true" />DailyCards</Link>
-        <h2>Learn and apply <em>each day.</em></h2>
-        <p>Short lessons, hands-on practice and quick assessments, built for self-taught learners.</p>
-        <ul className="aside-list">
-          <li><b>Short lessons</b><span>Learn one idea at a time, at your own pace.</span></li>
-          <li><b>Real practice</b><span>Code in the browser and use a guided terminal.</span></li>
-          <li><b>See your progress</b><span>Earn XP, build streaks and unlock achievements.</span></li>
-        </ul>
-        <div className="aside-float" aria-hidden="true"><span className="flame">&#128293;</span><div><strong>Build a streak</strong><small>Learn a little every day</small></div></div>
-      </aside>
+    <main className="auth">
       <div className="auth-card">
-        <Link href="/" className="logo" style={{ marginBottom: 24 }}><span className="dot" aria-hidden="true" />DailyCards</Link>
+        <Link href="/" className="logo" style={{ marginBottom: 12 }}><span className="dot" aria-hidden="true" />DailyCards</Link>
         <h1>{title}</h1>
-        <p className="sub">{mode === 'forgot' ? 'Enter your email and we will send a reset link.' : mode === 'register' ? 'Free forever. Keep your progress on every device.' : 'Sign in to pick up where you left off.'}</p>
+        <p className="sub">{mode === 'forgot' ? 'Enter your email and we will send a reset link.' : mode === 'register' ? 'Free. Keep your progress anywhere.' : 'Pick up where you left off.'}</p>
 
         {mode !== 'forgot' && (
           <div className="tabs2" role="group" aria-label="Sign in or register">

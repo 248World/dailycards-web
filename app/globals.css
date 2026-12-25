@@ -422,27 +422,9 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .sk-hero{height:120px}.sk-row{height:90px;margin-top:var(--space-4)}
 @keyframes dc-skel{to{background-position:-200% 0}}
 
-/* Sign in: two-column layout with a brand panel on wide screens */
-.auth-aside{display:none}
+/* Sign in */
 .form-fields{display:grid;gap:14px}
 .guest-note{margin:0;text-align:center;font-size:14px;color:var(--muted)}
-@media (min-width:900px){
-  .auth-split{grid-template-columns:minmax(0,460px) minmax(0,440px);gap:var(--space-6);justify-content:center;align-items:start}
-  .auth-aside{display:flex;flex-direction:column;gap:var(--space-4);position:relative;overflow:hidden;color:#fff;border-radius:var(--radius-lg);padding:var(--space-6);background:var(--primary);box-shadow:var(--shadow-2);min-height:560px}
-  .auth-aside h2{font-family:var(--heading);font-weight:700;font-size:38px;line-height:1.12;margin:var(--space-3) 0 0;color:#fff}
-  .auth-aside h2 em{font-style:normal;color:#67E8F9}
-  .auth-aside p{margin:0;color:#C7D2FE;font-size:17px}
-  .aside-logo{display:inline-flex;align-items:center;gap:10px;font-family:var(--heading);font-weight:700;font-size:22px;color:#fff;text-decoration:none}
-  .aside-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3)}
-  .aside-list li{display:grid;gap:2px;padding-left:18px;border-left:3px solid #67E8F9}
-  .aside-list b{font-size:17px}
-  .aside-list span{color:#C7D2FE;font-size:15px}
-  .aside-float{position:relative;z-index:1;margin-top:auto;align-self:flex-start;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--radius-md);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
-  .aside-float strong{display:block}
-  .aside-float small{color:#C7D2FE}
-  .flame{font-size:26px}
-}
-@media (max-width:899px){.auth-card .form-fields{animation:none}}
 
 /* Motion: single entrance, opacity-only crossfade when switching tabs, nothing moves after load */
 @keyframes dc-fade{from{opacity:0}to{opacity:1}}
@@ -450,7 +432,6 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 @keyframes dc-pulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
 @keyframes dc-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 .auth-card{animation:dc-rise .5s cubic-bezier(.2,.7,.2,1) both}
-.auth-aside{animation:dc-rise .6s .05s cubic-bezier(.2,.7,.2,1) both}
 .form-fields{animation:dc-fade .25s ease both}
 .rise-group>*{animation:dc-rise .5s cubic-bezier(.2,.7,.2,1) both}
 .rise-group>*:nth-child(2){animation-delay:.08s}
@@ -465,7 +446,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .stats-panel .progress>span{transition:width .8s cubic-bezier(.2,.7,.2,1)}
 .stat-tile{transition:transform .2s ease,box-shadow .2s ease}
 .stat-tile:hover{transform:translateY(-3px);box-shadow:var(--shadow-2)}
-@media (prefers-reduced-motion:reduce){.auth-card,.auth-aside,.aside-float,.form-fields,.rise-group>*,.avatar,.stat-tile,.badges .badge,.badges .badge.earned,.skeleton{animation:none!important}.stats-panel .progress>span,.stat-tile{transition:none}}
+@media (prefers-reduced-motion:reduce){.auth-card,.form-fields,.rise-group>*,.avatar,.stat-tile,.badges .badge,.badges .badge.earned,.skeleton{animation:none!important}.stats-panel .progress>span,.stat-tile{transition:none}}
 
 /* Scroll reveal (see ScrollReveal.tsx): only below-the-fold items start hidden */
 .rv{opacity:0;transform:translateY(14px)}
@@ -485,3 +466,40 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .foot-nav a{color:var(--muted);font-size:15px;text-decoration:none;padding:6px 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
 .foot-nav a:hover{color:var(--interactive-hover);border-color:var(--interactive)}
 .wrap .site-footer .foot-inner{padding:0}
+
+/* Compact sign in / register card: fits a small phone screen without scrolling */
+.auth{padding-top:clamp(12px,4vh,40px);padding-bottom:16px}
+.auth-card{padding:20px;max-width:420px}
+.auth-card h1{font-size:26px;margin:0 0 2px}
+.auth-card .sub{margin:0 0 12px;font-size:15px}
+.auth-card .tabs2{margin-bottom:12px}
+.auth-card .tabs2 .btn{min-height:40px}
+.auth-card .form,.auth-card .form-fields{gap:10px}
+.auth-card .form input{padding:9px 12px}
+.auth-card .form .field,.auth-card .form label{gap:4px}
+.auth-card .hint{font-size:13px}
+.auth-card .form-msg{min-height:20px}
+.auth-card .btn{min-height:44px}
+.auth-card .divider{margin:10px 0}
+.auth-card .stack{gap:8px}
+.auth-card .guest-note{font-size:13px}
+.auth-card .linkbtn{padding:2px 0}
+
+@media (max-height:780px){
+  .auth{padding-top:10px;padding-bottom:10px}
+  .auth-card{padding:16px}
+  .auth-card .logo{font-size:19px}
+  .auth-card h1{font-size:23px}
+  .auth-card .sub{font-size:14px;margin-bottom:8px}
+  .auth-card .tabs2{margin-bottom:8px}
+  .auth-card .tabs2 .btn{min-height:36px}
+  .auth-card .form,.auth-card .form-fields{gap:8px}
+  .form .field>label,.form label{font-size:14px}
+  .auth-card .form input{padding:7px 12px}
+  .auth-card .btn{min-height:40px}
+  .auth-card .form-msg{min-height:16px}
+  .auth-card .divider{margin:6px 0}
+  .auth-card .stack{gap:6px}
+  .auth-card .guest-note{display:none}
+  .pw-toggle{width:44px}
+}
