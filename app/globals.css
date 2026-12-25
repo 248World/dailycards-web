@@ -371,12 +371,17 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 /* Dashboard motion: gentle staggered entrance, switched off for reduced motion */
 @keyframes dc-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes dc-shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
-.hero h1{animation:dc-rise .6s cubic-bezier(.2,.7,.2,1) both}
-.hero p{animation:dc-rise .6s .12s cubic-bezier(.2,.7,.2,1) both}
+.hero p{animation:dc-rise .6s 1.5s cubic-bezier(.2,.7,.2,1) both}
+.hero h1 .ghost{visibility:hidden}
+.caret{display:inline-block;width:3px;height:.85em;margin:0 2px -.05em 1px;background:var(--highlight);border-radius:2px;animation:dc-blink .9s steps(1) infinite}
+@keyframes dc-blink{50%{opacity:0}}
 .hero h1 em{background:linear-gradient(90deg,var(--interactive),var(--highlight),var(--interactive));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:dc-shine 5s linear infinite}
 .wrap>section:not(.hero){animation:dc-rise .55s .2s cubic-bezier(.2,.7,.2,1) both}
 .wrap>section:nth-of-type(3){animation-delay:.3s}
 .wrap>section:nth-of-type(4){animation-delay:.4s}
 .course-card{transition:transform .2s ease,box-shadow .2s ease}
 .course-card:hover{transform:translateY(-3px)}
-@media (prefers-reduced-motion:reduce){.hero h1,.hero p,.wrap>section,.hero h1 em,.course-card{animation:none!important;transition:none!important}.hero h1 em{background:none;color:var(--interactive)}}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}.hero h1,.hero p,.wrap>section,.hero h1 em,.course-card{animation:none!important;transition:none!important}.hero h1 .ghost{visibility:hidden}
+.caret{display:inline-block;width:3px;height:.85em;margin:0 2px -.05em 1px;background:var(--highlight);border-radius:2px;animation:dc-blink .9s steps(1) infinite}
+@keyframes dc-blink{50%{opacity:0}}
+.hero h1 em{background:none;color:var(--interactive)}}

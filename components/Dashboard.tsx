@@ -5,6 +5,7 @@ import type { Course, Technology } from '@/lib/learn/types';
 import { api, useAccount } from '@/lib/client-account';
 import ProgressBar from './ui/ProgressBar';
 import StatsPanel from './StatsPanel';
+import TypedHeadline from './TypedHeadline';
 import { streakFromRead, useProgress } from '@/lib/progress';
 
 const KEY = 'dailycards:techs:v1';
@@ -50,7 +51,7 @@ export default function Dashboard({ technologies, courses, categories, latest }:
   return (
     <div className="wrap">
       <section className="hero">
-        <h1>Learn and apply <em>each day.</em></h1>
+        <TypedHeadline />
         <p>{account && !account.guest ? `Welcome back, ${account.name}. ` : ''}Pick what you want to learn, then work through short lessons at your own pace.</p>
       </section>
 
