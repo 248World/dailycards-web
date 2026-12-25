@@ -31,7 +31,7 @@ export default function ProfilePage() {
   return (
     <main className="profile">
       <Link href="/" className="logo"><span className="dot" aria-hidden="true" />Daily Cards</Link>
-      <h1>{account.guest ? 'Free player' : account.name}</h1>
+      <h1>{account.guest ? 'Free Learner' : account.name}</h1>
       <StatsPanel full />
       {account.guest ? (
         <div className="panel">

@@ -37,7 +37,7 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
 
 export async function createGuest(): Promise<Account> {
-  const a: Account = { id: newId('g'), guest: true, name: 'Free player', techs: [], pwv: 1, createdAt: new Date().toISOString() };
+  const a: Account = { id: newId('g'), guest: true, name: 'Free Learner', techs: [], pwv: 1, createdAt: new Date().toISOString() };
   await accounts.put(a);
   return a;
 }
