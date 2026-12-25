@@ -37,7 +37,7 @@ html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans
 h1,h2,h3,h4{letter-spacing:-.015em;text-wrap:balance}
 p,li{text-wrap:pretty}
 code,kbd,pre,samp,.lab-code,.term-box{font-family:var(--mono);font-variant-ligatures:none;font-feature-settings:"zero" 1;font-variant-numeric:slashed-zero}
-blockquote{margin:0 0 var(--space-4);padding-left:var(--space-4);border-left:3px solid var(--highlight);hanging-punctuation:first}
+blockquote{margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);background:var(--g100);border-radius:var(--radius-md);color:var(--muted);hanging-punctuation:first}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 ::selection{background:var(--oat)}
@@ -221,7 +221,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .codeblock{margin:0 0 var(--space-4);border-radius:var(--radius-md);overflow:hidden;background:var(--code-bg);color:var(--code-text);box-shadow:var(--shadow-1)}
 .codeblock figcaption{padding:6px 14px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#A5B4FC;border-bottom:1px solid var(--code-line)}
 .codeblock pre{margin:0;padding:14px;overflow-x:auto;white-space:pre;font-family:var(--mono);font-size:15px;line-height:1.65;background:transparent}
-.note{margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);border-left:4px solid var(--highlight);background:var(--highlight-tint)}
+.note{margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);border:1px solid var(--highlight);background:var(--highlight-tint)}
 .note p{margin:4px 0 0}
 .note-mistake{border-color:var(--error);background:#FEF2F2}
 .note-tip{border-color:var(--success);background:#F0FDF4}
@@ -280,9 +280,9 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .scorebar span.ok{background:var(--success)}
 .scorebar i{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--primary);border-radius:2px}
 .review-detail{list-style:none;padding:0;display:grid;gap:var(--space-3)}
-.review-detail li{padding:var(--space-4);border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--g550)}
-.review-detail li.right{border-left-color:var(--success)}
-.review-detail li.wrong{border-left-color:var(--error)}
+.review-detail li{padding:var(--space-4);border-radius:var(--radius-md);background:var(--surface);border:1px solid var(--line2)}
+.review-detail li.right{border-color:var(--success)}
+.review-detail li.wrong{border-color:var(--error)}
 .review-detail p{margin:0 0 6px}
 .hist ul{padding-left:20px}
 .assess-row{display:flex;gap:var(--space-3);align-items:center;flex-wrap:wrap;margin-top:var(--space-3)}
@@ -297,7 +297,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 }
 .lab-code:focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; }
 .lab-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-.lab-hint { background: var(--highlight-tint); border-left: 3px solid var(--highlight); padding: 8px 12px; border-radius: 6px; }
+.lab-hint { background: var(--highlight-tint); border: 1px solid var(--highlight); padding: 8px 12px; border-radius: 6px; }
 .lab-out h3 { font-size: 16px; margin: 16px 0 6px; }
 .lab-console { background: var(--g150); color: var(--text); border-radius: var(--radius-sm); padding: 12px; overflow-x: auto; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
 .lab-tests { list-style: none; padding: 0; margin: 0; }
@@ -611,7 +611,7 @@ h1{font-weight:700}
 
 /* Daily Cards board: still cards (that is the product), but quieter */
 .tile{padding:20px;min-height:180px;border-color:var(--line2)}
-.tile.new{background:var(--surface);border-left:4px solid var(--interactive)}
+.tile.new{background:var(--surface)}
 .tile.new h2{font-weight:700}
 .tag{background:none;padding:0;border-radius:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--interactive-hover)}
 .points li{border-radius:4px;background:var(--g100);border:1px solid var(--line)}
