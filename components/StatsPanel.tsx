@@ -15,14 +15,14 @@ export default function StatsPanel({ full = false }: { full?: boolean }) {
   if (!s) return null;
   const earned = s.achievements.filter((a) => a.earned).length;
   return (
-    <section className="stats" aria-label="Your learning stats">
+    <section className="stats-panel" aria-label="Your learning stats">
       <div className="stat-tiles">
         <div className="stat-tile"><span className="stat-n">Level {s.level}</span><span className="stat-l">{s.xp} XP</span>
           <ProgressBar value={s.into} max={s.span} label={`Progress to level ${s.level + 1}`} />
           <span className="stat-l">{s.to - s.xp} XP to level {s.level + 1}</span></div>
         <div className="stat-tile"><span className="stat-n">{s.streak.current} {s.streak.current === 1 ? 'day' : 'days'}</span><span className="stat-l">Current streak{s.streak.activeToday ? ' · done today' : s.streak.current > 0 ? ' · learn today to keep it' : ''}</span>
           <span className="stat-l">Best: {s.streak.best}</span></div>
-        <div className="stat-tile"><span className="stat-n">{earned} / {s.achievements.length}</span><span className="stat-l">Achievements</span></div>
+        <div className="stat-tile ach"><span className="stat-n">{earned} / {s.achievements.length}</span><span className="stat-l">Achievements</span></div>
       </div>
       {full && (
         <ul className="badges">

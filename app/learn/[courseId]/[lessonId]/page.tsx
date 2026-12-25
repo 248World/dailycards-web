@@ -20,7 +20,8 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { courseId, lessonId } = await params;
   const p = await lessonPage(lessonId);
   if (!p || p.course.id !== courseId) return { title: 'Lesson not found', robots: { index: false } };
-  return { title: `${p.lesson.title} | ${p.course.title}`, description: p.lesson.summary || p.course.description };
+  const title = `${p.lesson.title} | ${p.course.title}`, description = p.lesson.summary || p.course.description;
+  return { title, description, alternates: { canonical: `/learn/${p.course.id}/${p.lesson.id}` }, openGraph: { images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'DailyCards by Varnex Solutions: Learn and apply each day.' }], title, description, type: 'article' }, twitter: { card: 'summary_large_image', images: ['/opengraph-image'], title, description } };
 }
 
 export default async function LessonPage({ params }: P) {

@@ -6,7 +6,7 @@ import { CATEGORY_LABEL } from '@/lib/learn/validate';
 import { publishedCards } from '@/lib/store';
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: 'DailyCards by Varnex Solutions | Learn and apply each day' };
+export const metadata: Metadata = { title: { absolute: 'DailyCards by Varnex Solutions | Learn and apply each day' }, alternates: { canonical: '/' } };
 
 export default async function Home() {
   const [{ technologies, courses }, cards] = await Promise.all([catalog(), publishedCards()]);

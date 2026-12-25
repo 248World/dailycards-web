@@ -9,7 +9,7 @@ import { PASS_MARK } from '@/lib/learn/rules';
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ courseId: string; chapterId: string }> };
 
-export const metadata: Metadata = { title: 'Chapter assessment | DailyCards', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Chapter assessment', robots: { index: false, follow: false } };
 
 export default async function AssessmentPage({ params }: P) {
   const { courseId, chapterId } = await params;

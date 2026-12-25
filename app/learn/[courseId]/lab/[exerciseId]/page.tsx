@@ -14,7 +14,7 @@ import { currentLearner } from '@/lib/learner-session';
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ courseId: string; exerciseId: string }> };
 
-export const metadata: Metadata = { title: 'Practice | DailyCards', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Practice', robots: { index: false, follow: false } };
 
 export default async function LabPage({ params }: P) {
   const { courseId, exerciseId } = await params;

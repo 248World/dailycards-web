@@ -14,7 +14,7 @@ type P = { params: Promise<{ courseId: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const o = await courseOutline((await params).courseId);
   if (!o) return { title: 'Course not found', robots: { index: false } };
-  return { title: `${o.course.title} | DailyCards`, description: o.course.description, openGraph: { title: o.course.title, description: o.course.description } };
+  return { title: `${o.course.title}`, description: o.course.description, alternates: { canonical: `/learn/${o.course.id}` }, openGraph: { images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'DailyCards by Varnex Solutions: Learn and apply each day.' }], title: o.course.title, description: o.course.description }, twitter: { card: 'summary_large_image', images: ['/opengraph-image'], title: o.course.title, description: o.course.description } };
 }
 
 const STATE_LABEL = { locked: 'Locked', available: 'Available', in_progress: 'In progress', completed: 'Completed' } as const;
