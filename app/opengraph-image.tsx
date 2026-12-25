@@ -7,9 +7,9 @@ export const contentType = 'image/png';
 export default function Image() {
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 96, background: 'linear-gradient(135deg, #172554 0%, #312E81 60%, #4F46E5 100%)', color: '#FFFFFF' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 96, background: '#172554', color: '#FFFFFF' }}>
         <div style={{ display: 'flex', alignItems: 'center', fontSize: 38, fontWeight: 700, marginBottom: 40 }}>
-          <div style={{ width: 34, height: 34, borderRadius: 17, background: 'linear-gradient(135deg, #4F46E5, #06B6D4)', marginRight: 18, border: '4px solid rgba(255,255,255,.35)' }} />
+          <div style={{ width: 30, height: 40, borderRadius: 6, background: '#4F46E5', marginRight: 26, boxShadow: '8px 8px 0 #06B6D4' }} />
           DailyCards
         </div>
         <div style={{ fontSize: 92, lineHeight: 1.06, fontWeight: 700, display: 'flex', flexWrap: 'wrap', letterSpacing: -2 }}>

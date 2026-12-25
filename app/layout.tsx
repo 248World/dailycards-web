@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Instrument_Sans, Bricolage_Grotesque, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import SwRegister from '@/components/SwRegister';
 import Preloader from '@/components/Preloader';
 import ScrollReveal from '@/components/ScrollReveal';
 import MagneticButtons from '@/components/MagneticButtons';
 
-const sans = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-sans', display: 'swap' });
+const sans = Instrument_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-sans', display: 'swap' });
+const heading = Bricolage_Grotesque({ subsets: ['latin'], weight: ['600', '700', '800'], variable: '--font-heading', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' });
 
 export const metadata: Metadata = {
@@ -23,7 +24,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${heading.variable} ${mono.variable}`}>
       <body>
         <div id="dc-splash" className="splash" role="status" aria-label="Loading DailyCards">
           <div className="splash-logo"><span className="dot" aria-hidden="true" />Daily Cards</div>
