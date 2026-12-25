@@ -57,11 +57,22 @@ function Form() {
 
   const title = mode === 'login' ? 'Welcome back' : mode === 'register' ? 'Create your account' : 'Reset your password';
   return (
-    <main className="auth">
+    <main className="auth auth-split">
+      <aside className="auth-aside" aria-label="About DailyCards">
+        <Link href="/" className="aside-logo"><span className="dot" aria-hidden="true" />DailyCards</Link>
+        <h2>Learn and apply <em>each day.</em></h2>
+        <p>Short lessons, hands-on practice and quick assessments, built for self-taught learners.</p>
+        <ul className="aside-list">
+          <li><b>Short lessons</b><span>Learn one idea at a time, at your own pace.</span></li>
+          <li><b>Real practice</b><span>Code in the browser and use a guided terminal.</span></li>
+          <li><b>See your progress</b><span>Earn XP, build streaks and unlock achievements.</span></li>
+        </ul>
+        <div className="aside-float" aria-hidden="true"><span className="flame">&#128293;</span><div><strong>Build a streak</strong><small>Learn a little every day</small></div></div>
+      </aside>
       <div className="auth-card">
         <Link href="/" className="logo" style={{ marginBottom: 24 }}><span className="dot" aria-hidden="true" />DailyCards</Link>
         <h1>{title}</h1>
-        <p className="sub">{mode === 'forgot' ? 'Enter your email and we will send a reset link.' : 'Learn and apply each day.'}</p>
+        <p className="sub">{mode === 'forgot' ? 'Enter your email and we will send a reset link.' : mode === 'register' ? 'Free forever. Keep your progress on every device.' : 'Sign in to pick up where you left off.'}</p>
 
         {mode !== 'forgot' && (
           <div className="tabs2" role="group" aria-label="Sign in or register">
@@ -71,11 +82,13 @@ function Form() {
         )}
 
         <form className="form" onSubmit={submit}>
+          <div className="form-fields" key={mode}>
           {mode === 'register' && <label>Name<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={60} /></label>}
           <label>Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
           {mode !== 'forgot' && (
             <PasswordField label="Password" value={password} onChange={setPassword} minLength={mode === 'register' ? 10 : 1} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} hint={mode === 'register' ? 'At least 10 characters.' : undefined} />
           )}
+          </div>
           <div className="form-msg" aria-live="polite">
             {msg && <p className="msg-error" role="alert">{msg}</p>}
             {ok && <p className="msg-ok" role="status">{ok}</p>}
@@ -92,6 +105,7 @@ function Form() {
             <div className="stack">
               {!loaded ? <span className="btn btn-ghost" aria-hidden="true" /> : options.google && <a className="btn btn-google" href="/api/learner/google"><GoogleIcon />Continue with Google</a>}
               <button type="button" className="btn" onClick={guest} disabled={busy}>Enter as a Free Learner</button>
+              <p className="guest-note">No account needed. Your progress is saved on this device only.</p>
             </div>
           </>
         )}

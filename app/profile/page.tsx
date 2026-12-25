@@ -4,6 +4,13 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, useAccount } from '@/lib/client-account';
 import StatsPanel from '@/components/StatsPanel';
+import SiteHeader from '@/components/SiteHeader';
+
+const PERKS = [
+  'Keep your XP, level and streak if you clear your browser or change device',
+  'Pick up exactly where you left off on any phone or computer',
+  'Reset your password by email if you ever forget it',
+];
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -14,7 +21,15 @@ export default function ProfilePage() {
 
   useEffect(() => { if (loaded && !account) router.replace('/login'); }, [loaded, account, router]);
   useEffect(() => { if (account) setName(account.name); }, [account]);
-  if (!account) return <main className="profile"><p>Loading…</p></main>;
+
+  if (!account) {
+    return (
+      <div className="wrap">
+        <SiteHeader />
+        <main className="profile" aria-busy="true"><div className="skeleton sk-hero" /><div className="skeleton sk-row" /></main>
+      </div>
+    );
+  }
 
   async function save(e: React.FormEvent) {
     e.preventDefault(); setMsg('');
@@ -28,40 +43,65 @@ export default function ProfilePage() {
     if (r.ok) { router.push('/'); router.refresh(); } else setMsg(r.data.error || 'Could not delete.');
   }
 
+  const display = account.guest ? 'Free Learner' : account.name;
+  const initial = account.guest ? '' : (account.name.trim()[0] || '?').toUpperCase();
+
   return (
-    <main className="profile">
-      <Link href="/" className="logo"><span className="dot" aria-hidden="true" />Daily Cards</Link>
-      <h1>{account.guest ? 'Free Learner' : account.name}</h1>
-      <StatsPanel full />
-      {account.guest ? (
-        <div className="panel">
-          <h2>Keep your progress</h2>
-          <p>You are playing as a guest on this device. Create a free account to keep your progress and use it anywhere.</p>
-          <Link className="btn btn-primary" href="/login?mode=register">Create account</Link>
-        </div>
-      ) : (
-        <div className="panel">
-          <h2>Your details</h2>
-          <form className="form" onSubmit={save}>
-            <label>Name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} /></label>
-            <label>Email<input value={account.email ?? ''} disabled /></label>
-            {msg && <p className={msg === 'Saved.' ? 'msg-ok' : 'msg-error'} role="status">{msg}</p>}
-            <div><button className="btn btn-primary">Save changes</button></div>
-          </form>
-        </div>
-      )}
-      <div className="panel">
-        <h2>Session</h2>
-        <button className="btn" onClick={logout}>Sign out</button>
-      </div>
-      <div className="panel">
-        <h2>Delete account</h2>
-        <p>This permanently deletes your account and cannot be undone. Type DELETE to confirm.</p>
-        <div className="form">
-          <input aria-label="Type DELETE to confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-          <div><button className="btn danger" disabled={confirm !== 'DELETE'} onClick={remove}>Delete my account</button></div>
-        </div>
-      </div>
-    </main>
+    <div className="wrap">
+      <SiteHeader />
+      <main className="profile rise-group">
+        <section className="profile-hero" aria-label="Your profile">
+          <div className="avatar" aria-hidden="true">
+            {initial || (
+              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></svg>
+            )}
+          </div>
+          <div className="profile-id">
+            <h1>{display}</h1>
+            <p className="profile-sub">{account.guest ? 'Guest profile · saved on this device only' : account.email}</p>
+          </div>
+          <Link className="btn" href="/">Back to learning</Link>
+        </section>
+
+        <StatsPanel full />
+
+        {account.guest ? (
+          <section className="panel upsell">
+            <h2>Keep your progress for good</h2>
+            <p>A Free Learner can try everything without signing up, but progress lives only in this browser. A free account fixes that:</p>
+            <ul className="perks">{PERKS.map((p) => <li key={p}>{p}</li>)}</ul>
+            <div className="row">
+              <Link className="btn btn-primary" href="/login?mode=register">Create free account</Link>
+              <Link className="btn" href="/login">I already have one</Link>
+            </div>
+          </section>
+        ) : (
+          <section className="panel">
+            <h2>Your details</h2>
+            <form className="form" onSubmit={save}>
+              <label>Name<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} /></label>
+              <label>Email<input value={account.email ?? ''} disabled /></label>
+              <div className="form-msg" aria-live="polite">{msg && <p className={msg === 'Saved.' ? 'msg-ok' : 'msg-error'}>{msg}</p>}</div>
+              <div><button className="btn btn-primary">Save changes</button></div>
+            </form>
+          </section>
+        )}
+
+        <section className="panel">
+          <h2>Session</h2>
+          <p className="muted" style={{ marginTop: 0 }}>{account.guest ? 'Signing out as a Free Learner means you cannot come back to this progress. Create an account first to keep it.' : 'Sign out on this device. Your progress stays saved to your account.'}</p>
+          <button className="btn" onClick={logout}>Sign out</button>
+        </section>
+
+        <details className="panel danger-zone">
+          <summary>Delete account</summary>
+          <p>This permanently deletes your account and all progress. It cannot be undone. Type DELETE to confirm.</p>
+          <div className="form">
+            <input aria-label="Type DELETE to confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" />
+            <div><button className="btn danger" disabled={confirm !== 'DELETE'} onClick={remove}>Delete my account</button></div>
+          </div>
+        </details>
+      </main>
+    </div>
   );
 }
