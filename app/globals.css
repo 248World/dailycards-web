@@ -32,6 +32,7 @@
   --mono:var(--font-mono),'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
 }
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{letter-spacing:-.015em;text-wrap:balance}
 p,li{text-wrap:pretty}
@@ -153,7 +154,7 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 
 /* Account pages */
 .top-right{display:flex;align-items:center;gap:var(--space-4);flex-wrap:wrap;justify-content:flex-end}
-.auth{min-height:100svh;display:grid;place-items:center;padding:var(--space-5) max(var(--space-5),env(safe-area-inset-left))}
+.auth{min-height:100svh;display:grid;place-items:start center;padding:clamp(20px,7vh,72px) max(var(--space-5),env(safe-area-inset-left)) var(--space-6)}
 .auth-card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-lg);padding:var(--space-6);box-shadow:var(--shadow-2)}
 .auth-card h1{font-family:var(--heading);font-weight:700;font-size:32px;line-height:1.15;margin:0 0 var(--space-2)}
 .auth-card .sub{margin:0 0 var(--space-5);color:var(--g600)}
@@ -385,3 +386,18 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
 .caret{display:inline-block;width:3px;height:.85em;margin:0 2px -.05em 1px;background:var(--highlight);border-radius:2px;animation:dc-blink .9s steps(1) infinite}
 @keyframes dc-blink{50%{opacity:0}}
 .hero h1 em{background:none;color:var(--interactive)}}
+
+/* Sign in / register: fixed top position and reserved space so nothing moves while typing, switching or loading */
+.form .field{display:grid;gap:6px}
+.form .field>label{font-size:15px;font-weight:600}
+.pw{position:relative}
+.form .pw input{padding-right:52px}
+.pw-toggle{position:absolute;top:0;right:0;bottom:0;width:48px;display:grid;place-items:center;border:0;background:none;color:var(--subtle);cursor:pointer;border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:0}
+.pw-toggle:hover{color:var(--interactive)}
+.hint{font-size:14px;color:var(--g600)}
+.form-msg{min-height:24px}
+.btn-google{gap:12px}
+.btn-google svg{flex:none}
+.btn-ghost{background:var(--g100);border-color:transparent;box-shadow:none;pointer-events:none}
+.auth-card .btn{transition:background .15s,border-color .15s,box-shadow .15s}
+.auth-card .btn:active{transform:none}

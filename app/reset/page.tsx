@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/client-account';
+import PasswordField from '@/components/PasswordField';
 
 function Form() {
   const router = useRouter();
@@ -16,18 +17,19 @@ function Form() {
     const r = await api('/api/learner/reset', 'POST', { token, password });
     setBusy(false);
     if (!r.ok) return setMsg(r.data.error || 'Something went wrong.');
-    router.push('/profile');
+    router.replace('/');
+    router.refresh();
   }
 
   return (
     <main className="auth">
       <div className="auth-card">
-        <Link href="/" className="logo" style={{ marginBottom: 24 }}><span className="dot" aria-hidden="true" />Daily Cards</Link>
+        <Link href="/" className="logo" style={{ marginBottom: 24 }}><span className="dot" aria-hidden="true" />DailyCards</Link>
         <h1>Choose a new password</h1>
         <p className="sub">Use at least 10 characters.</p>
         <form className="form" onSubmit={submit}>
-          <label>New password<input type="password" required minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" /></label>
-          {msg && <p className="msg-error" role="alert">{msg}</p>}
+          <PasswordField label="New password" value={password} onChange={setPassword} minLength={10} autoComplete="new-password" />
+          <div className="form-msg" aria-live="polite">{msg && <p className="msg-error" role="alert">{msg}</p>}</div>
           <button className="btn btn-primary" disabled={busy || !token}>Save new password</button>
         </form>
         {!token && <p className="msg-error">This link is missing its token. <Link href="/login">Request a new one</Link>.</p>}

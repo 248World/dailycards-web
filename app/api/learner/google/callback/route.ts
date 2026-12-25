@@ -35,7 +35,7 @@ export async function GET(req: Request) {
 
     const r = await loginWithGoogle({ sub: String(claims.sub), email: String(claims.email), emailVerified: claims.email_verified === true, name: claims.name });
     if (!r.ok) return bad(origin, 'google-failed');
-    const res = NextResponse.redirect(`${origin}/profile`);
+    const res = NextResponse.redirect(`${origin}/`);
     res.cookies.set('dc_oauth', '', { path: '/api/learner/google', maxAge: 0 });
     setLearnerSession(res, r.value);
     return res;
