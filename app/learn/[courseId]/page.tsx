@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import SiteHeader from '@/components/SiteHeader';
+import SiteFooter from '@/components/SiteFooter';
 import ProgressBar from '@/components/ui/ProgressBar';
 import { courseProgress } from '@/lib/learn/progress';
 import { courseOutline } from '@/lib/learn/public';
@@ -99,6 +100,7 @@ export default async function CoursePage({ params }: P) {
           </ol>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }

@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import SwRegister from '@/components/SwRegister';
 import Preloader from '@/components/Preloader';
+import ScrollReveal from '@/components/ScrollReveal';
 
 const sans = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-sans', display: 'swap' });
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--font-mono', display: 'swap' });
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript><style>{'#dc-splash{display:none}'}</style></noscript>
         {children}
         <Preloader />
+        <ScrollReveal />
         <SwRegister />
       </body>
     </html>

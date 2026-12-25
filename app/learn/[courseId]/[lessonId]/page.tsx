@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import CompleteButton from '@/components/CompleteButton';
 import LessonBody from '@/components/LessonBody';
 import SiteHeader from '@/components/SiteHeader';
+import SiteFooter from '@/components/SiteFooter';
 import { readingMinutes } from '@/lib/learn/markdown';
 import { courseProgress, lessonAccess } from '@/lib/learn/progress';
 import { lessonPage } from '@/lib/learn/public';
@@ -45,6 +46,7 @@ export default async function LessonPage({ params }: P) {
           <p className="lead">Finish the chapters before “{chapter.title}” to unlock it. Your progress is saved on your account.</p>
           <Link className="btn btn-primary" href={`/learn/${course.id}`}>Back to the course</Link>
         </main>
+      <SiteFooter />
       </>
     );
   }
@@ -70,6 +72,7 @@ export default async function LessonPage({ params }: P) {
             : <Link className="btn" href={`/learn/${course.id}`}>Back to course</Link>}
         </nav>
       </main>
+      <SiteFooter />
     </>
   );
 }

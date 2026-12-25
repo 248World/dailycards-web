@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { api, useAccount } from '@/lib/client-account';
 import StatsPanel from '@/components/StatsPanel';
 import SiteHeader from '@/components/SiteHeader';
+import SiteFooter from '@/components/SiteFooter';
 
 const PERKS = [
   'Keep your XP, level and streak if you clear your browser or change device',
@@ -27,6 +28,7 @@ export default function ProfilePage() {
       <div className="wrap">
         <SiteHeader />
         <main className="profile" aria-busy="true"><div className="skeleton sk-hero" /><div className="skeleton sk-row" /></main>
+      <SiteFooter />
       </div>
     );
   }
@@ -102,6 +104,7 @@ export default function ProfilePage() {
           </div>
         </details>
       </main>
+      <SiteFooter />
     </div>
   );
 }

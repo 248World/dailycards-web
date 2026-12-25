@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Card } from '@/lib/types';
 import CardBody from './CardBody';
+import SiteFooter from './SiteFooter';
 import { streakFromRead, useProgress } from '@/lib/progress';
 
 const fmt = (d: string) =>
@@ -106,9 +107,7 @@ export default function Board({ cards }: { cards: Card[] }) {
         </motion.div>
       </main>
 
-      <footer>
-        <div className="wrap">DailyCards by Varnex Solutions &middot; a new card every day</div>
-      </footer>
+      <SiteFooter />
 
       <AnimatePresence>
         {open && (

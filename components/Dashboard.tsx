@@ -6,6 +6,7 @@ import { api, useAccount } from '@/lib/client-account';
 import ProgressBar from './ui/ProgressBar';
 import StatsPanel from './StatsPanel';
 import TypedHeadline from './TypedHeadline';
+import SiteFooter from './SiteFooter';
 import { streakFromRead, useProgress } from '@/lib/progress';
 
 const KEY = 'dailycards:techs:v1';
@@ -121,6 +122,7 @@ export default function Dashboard({ technologies, courses, categories, latest }:
           <Link className="btn btn-primary" href="/cards">Read today&rsquo;s card</Link>
         </section>
       )}
+      <SiteFooter />
     </div>
   );
 }
