@@ -6,6 +6,7 @@ import { useAccount } from '@/lib/client-account';
 import ThemeToggle from './ThemeToggle';
 import LangSwitch from './LangSwitch';
 import { useT } from './I18n';
+import { useAuthModal } from './AuthModal';
 
 const links = [['/', 'Learn'], ['/cards', 'Daily Cards']] as const;
 
@@ -15,6 +16,7 @@ export default function MobileMenu() {
   const path = usePathname();
   const { account, loaded } = useAccount();
   const { t } = useT();
+  const { openAuth } = useAuthModal();
   const btn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -50,7 +52,7 @@ export default function MobileMenu() {
     return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', key); window.removeEventListener('resize', wide); };
   }, [open]);
 
-  const label = !loaded ? '' : !account ? t('Sign in') : account.guest ? t('Free Learner') : account.name;
+  const label = !loaded || !account ? '' : account.guest ? t('Free Learner') : account.name;
   const href = account ? '/profile' : '/login';
 
   return (
@@ -68,7 +70,9 @@ export default function MobileMenu() {
         <div className="drop-foot">
           <ThemeToggle withLabel className="theme-row" />
           <LangSwitch className="lang-row" />
-          {loaded && <Link className="btn btn-primary" href={href}>{label}</Link>}
+          {loaded && !account && <button type="button" className="btn btn-primary" onClick={() => { setOpen(false); openAuth({ mode: 'register' }); }}>{t('Sign up')}</button>}
+          {loaded && !account && <button type="button" className="btn" onClick={() => { setOpen(false); openAuth({ mode: 'login' }); }}>{t('Log in')}</button>}
+          {loaded && account && <Link className="btn btn-primary" href={href}>{label}</Link>}
           {loaded && account?.guest && <Link className="btn" href="/login?mode=register">{t('Create account')}</Link>}
         </div>
       </div>

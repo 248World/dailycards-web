@@ -5,6 +5,7 @@ import SwRegister from '@/components/SwRegister';
 import Tracker from '@/components/Tracker';
 import { cookies } from 'next/headers';
 import { I18nProvider } from '@/components/I18n';
+import { AuthModalProvider } from '@/components/AuthModal';
 import { asLang, LANG_COOKIE, translate } from '@/lib/i18n';
 import Preloader from '@/components/Preloader';
 import ScrollReveal from '@/components/ScrollReveal';
@@ -42,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <p>{translate(lang, 'Learn and apply each day.')}</p>
         </div>
         <noscript><style>{'#dc-splash{display:none}'}</style></noscript>
-        <I18nProvider lang={lang}>{children}</I18nProvider>
+        <I18nProvider lang={lang}><AuthModalProvider>{children}</AuthModalProvider></I18nProvider>
         <Preloader />
         <ScrollReveal />
         <MagneticButtons />

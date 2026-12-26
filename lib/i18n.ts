@@ -11,6 +11,8 @@ const fr: Record<string, string> = {
   'Open menu': 'Ouvrir le menu', 'Close menu': 'Fermer le menu', 'Menu': 'Menu', 'Main': 'Principal', 'Dark theme': 'Thème sombre', 'Create account': 'Créer un compte',
   'Language': 'Langue', 'Powered by': 'Propulsé par', 'Profile': 'Profil', 'Footer': 'Pied de page',
   // login
+  'Log in': 'Se connecter', 'Sign up': "S'inscrire", 'Close': 'Fermer', 'Log in or sign up': 'Se connecter ou s’inscrire',
+  'Ready to start {title}?': 'Prêt à commencer {title} ?', 'Log in, sign up, or continue as a Free Learner. It is free either way.': 'Connectez-vous, inscrivez-vous ou continuez en tant qu’apprenant libre. C’est gratuit dans les deux cas.',
   'Welcome to DailyCards': 'Bienvenue sur DailyCards', 'Create your account': 'Créez votre compte', 'Reset your password': 'Réinitialisez votre mot de passe',
   'Learn and apply each day. Free for everyone.': 'Apprenez et appliquez chaque jour. Gratuit pour tous.', 'Free. Keep your progress on every device.': 'Gratuit. Gardez votre progression sur tous vos appareils.',
   'Enter your email and we will send a reset link.': 'Entrez votre e-mail et nous vous enverrons un lien de réinitialisation.',

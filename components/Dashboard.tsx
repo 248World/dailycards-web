@@ -1,5 +1,6 @@
 'use client';
 import { useT } from './I18n';
+import { useAuthModal } from './AuthModal';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Course, Technology } from '@/lib/learn/types';
@@ -17,6 +18,7 @@ export default function Dashboard({ technologies, courses, categories, latest }:
 }) {
   const { account, loaded } = useAccount();
   const { t } = useT();
+  const { openAuth } = useAuthModal();
   const [q, setQ] = useState('');
   const results = useRef<HTMLElement>(null);
   const pr = useProgress();
@@ -58,7 +60,7 @@ export default function Dashboard({ technologies, courses, categories, latest }:
   const toResults = () => requestAnimationFrame(() => results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   const LEVELS = [['beginner', 'Beginner', 'Start here'], ['intermediate', 'Intermediate', 'Build on the basics'], ['advanced', 'Advanced', 'Go deeper']] as const;
   const Card = ({ c }: { c: Course }) => (
-    <Link key={c.id} href={`/learn/${c.id}`} className="course-card">
+    <Link key={c.id} href={`/learn/${c.id}`} className="course-card" onClick={(e) => { if (loaded && !account && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); openAuth({ next: `/learn/${c.id}`, reason: c.title }); } }}>
       <span className="badge">{techName(c.techId)}</span>
       <h3>{c.title}</h3>
       <p>{c.description}</p>
