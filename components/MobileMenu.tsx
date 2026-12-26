@@ -4,6 +4,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '@/lib/client-account';
 import ThemeToggle from './ThemeToggle';
+import LangSwitch from './LangSwitch';
+import { useT } from './I18n';
 
 const links = [['/', 'Learn'], ['/cards', 'Daily Cards']] as const;
 
@@ -12,6 +14,7 @@ export default function MobileMenu() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const { account, loaded } = useAccount();
+  const { t } = useT();
   const btn = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -47,25 +50,26 @@ export default function MobileMenu() {
     return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', key); window.removeEventListener('resize', wide); };
   }, [open]);
 
-  const label = !loaded ? '' : !account ? 'Sign in' : account.guest ? 'Free Learner' : account.name;
+  const label = !loaded ? '' : !account ? t('Sign in') : account.guest ? t('Free Learner') : account.name;
   const href = account ? '/profile' : '/login';
 
   return (
     <div className="mobile-menu">
-      <button ref={btn} type="button" className="menu-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="side-menu" onClick={toggle}>
+      <button ref={btn} type="button" className="menu-btn" aria-label={open ? t('Close menu') : t('Open menu')} aria-expanded={open} aria-controls="side-menu" onClick={toggle}>
         <span aria-hidden="true" className="burger"><i /><i /><i /></span>
       </button>
       <div className={`side-backdrop${open ? ' open' : ''}`} onClick={() => setOpen(false)} aria-hidden="true" />
-      <div id="side-menu" ref={panel} className={`drop-panel${open ? ' open' : ''}`} role="dialog" aria-label="Menu" aria-hidden={!open} {...(!open ? { inert: true } : {})}>
-        <nav aria-label="Main" className="drop-nav">
+      <div id="side-menu" ref={panel} className={`drop-panel${open ? ' open' : ''}`} role="dialog" aria-label={t('Menu')} aria-hidden={!open} {...(!open ? { inert: true } : {})}>
+        <nav aria-label={t('Main')} className="drop-nav">
           {links.map(([h, l]) => (
-            <Link key={h} href={h} aria-current={active(h) ? 'page' : undefined}>{l}</Link>
+            <Link key={h} href={h} aria-current={active(h) ? 'page' : undefined}>{t(l)}</Link>
           ))}
         </nav>
         <div className="drop-foot">
           <ThemeToggle withLabel className="theme-row" />
+          <LangSwitch className="lang-row" />
           {loaded && <Link className="btn btn-primary" href={href}>{label}</Link>}
-          {loaded && account?.guest && <Link className="btn" href="/login?mode=register">Create account</Link>}
+          {loaded && account?.guest && <Link className="btn" href="/login?mode=register">{t('Create account')}</Link>}
         </div>
       </div>
     </div>

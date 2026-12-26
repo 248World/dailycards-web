@@ -3,6 +3,9 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import SwRegister from '@/components/SwRegister';
 import Tracker from '@/components/Tracker';
+import { cookies } from 'next/headers';
+import { I18nProvider } from '@/components/I18n';
+import { asLang, LANG_COOKIE, translate } from '@/lib/i18n';
 import Preloader from '@/components/Preloader';
 import ScrollReveal from '@/components/ScrollReveal';
 import MagneticButtons from '@/components/MagneticButtons';
@@ -25,20 +28,21 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 // Runs before first paint so the page never flashes the wrong theme. Fixed string, no user input.
 const THEME_INIT = "(function(){var t;try{t=localStorage.getItem('dc-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t;if(t==='dark'){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#0B1120')}})();";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = asLang((await cookies()).get(LANG_COOKIE)?.value);
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang={lang} className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <link rel="preload" href="/fonts/logofont.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
-        <div id="dc-splash" className="splash" role="status" aria-label="Loading DailyCards">
+        <div id="dc-splash" className="splash" role="status" aria-label={translate(lang, 'Loading DailyCards')}>
           <div className="splash-logo"><span className="dot" aria-hidden="true" />Daily Cards</div>
-          <p>Learn and apply each day.</p>
+          <p>{translate(lang, 'Learn and apply each day.')}</p>
         </div>
         <noscript><style>{'#dc-splash{display:none}'}</style></noscript>
-        {children}
+        <I18nProvider lang={lang}>{children}</I18nProvider>
         <Preloader />
         <ScrollReveal />
         <MagneticButtons />

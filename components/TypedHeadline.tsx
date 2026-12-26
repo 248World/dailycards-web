@@ -1,13 +1,14 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useT } from './I18n';
 
-const A = 'Learn and apply ';
-const B = 'each day.';
 const SPEED = 55; // ms per character
 
 // Types the headline out one character at a time. Layout never shifts because the
 // untyped part is still laid out, just invisible. Screen readers get the full text at once.
 export default function TypedHeadline() {
+  const { t } = useT();
+  const A = t('Learn and apply '), B = t('each day.');
   const total = A.length + B.length;
   const [n, setN] = useState(0);
   const [caret, setCaret] = useState(true);
@@ -20,7 +21,7 @@ export default function TypedHeadline() {
       if (i >= total) { clearInterval(t); hide = setTimeout(() => setCaret(false), 2500); }
     }, SPEED);
     return () => { clearInterval(t); if (hide) clearTimeout(hide); };
-  }, [total]);
+  }, [total]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const c = <span className="caret" aria-hidden="true" />;
   const a = Math.min(n, A.length);
@@ -29,7 +30,7 @@ export default function TypedHeadline() {
   return (
     <h1 className="typed">
       <noscript><style>{`.hero h1 .ghost{visibility:visible}`}</style></noscript>
-      <span className="sr-only">Learn and apply each day.</span>
+      <span className="sr-only">{A + B}</span>
       <span aria-hidden="true">
         {A.slice(0, a)}{n <= A.length && (typing || caret) && c}<span className="ghost">{A.slice(a)}</span>
         <em>{B.slice(0, b)}{n > A.length && (typing || caret) && c}<span className="ghost">{B.slice(b)}</span></em>

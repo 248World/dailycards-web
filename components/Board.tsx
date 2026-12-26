@@ -3,16 +3,19 @@
 import { useMemo, useRef, useState } from 'react';
 import { MotionConfig, motion } from 'framer-motion';
 import Select from './Select';
+import { useT } from './I18n';
 import { Card } from '@/lib/types';
 import CardBody from './CardBody';
 import SiteFooter from './SiteFooter';
 import GlideGroup from './GlideGroup';
 import { streakFromRead, useProgress } from '@/lib/progress';
 
-const fmt = (d: string) =>
-  new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const fmtL = (d: string, loc: string) =>
+  new Date(d + 'T00:00:00Z').toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export default function Board({ cards }: { cards: Card[] }) {
+  const { t, lang } = useT();
+  const fmt = (d: string) => fmtL(d, lang === 'fr' ? 'fr-FR' : 'en-GB');
   // Cards arrive newest first. The page opens on the latest card only; earlier days are chosen by the reader.
   const latestDay = cards[0]?.publishOn ?? '';
   const [day, setDay] = useState(latestDay);
@@ -38,31 +41,31 @@ export default function Board({ cards }: { cards: Card[] }) {
     <MotionConfig reducedMotion="user">
       <main className="wrap" ref={top}>
         <motion.section className="hero" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: 'easeOut' }}>
-          <h1>One tech card, <em>every day.</em></h1>
-          <p>Short, plain-language explainers on programming. Read today&rsquo;s card in a minute, or pick an earlier day.</p>
+          <h1>{t('One tech card, ')}<em>{t('every day.')}</em></h1>
+          <p>{t('Short, plain-language explainers on programming. Read today’s card in a minute, or pick an earlier day.')}</p>
         </motion.section>
 
         {pr.ready && (
-          <div className="stats" aria-label="Your progress">
-            <span className="stat"><b>{streak.current}</b> day streak{streak.current > 0 && !streak.doneToday ? ' \u00b7 read one today to keep it' : ''}</span>
-            <span className="stat"><b>{readCount}</b> of {cards.length} read</span>
-            <span className="stat"><b>{pr.saved.filter((id) => cards.some((c) => c.id === id)).length}</b> saved</span>
+          <div className="stats" aria-label={t('Your progress')}>
+            <span className="stat"><b>{streak.current}</b> {t('day streak')}{streak.current > 0 && !streak.doneToday ? t(' · read one today to keep it') : ''}</span>
+            <span className="stat"><b>{readCount}</b> {t('of {n} read', { n: cards.length })}</span>
+            <span className="stat"><b>{pr.saved.filter((id) => cards.some((c) => c.id === id)).length}</b> {t('saved')}</span>
           </div>
         )}
 
-        {cards.length === 0 ? <p className="empty">No cards yet.</p> : (
+        {cards.length === 0 ? <p className="empty">{t('No cards yet.')}</p> : (
           <section aria-labelledby="day-h" className="day-view">
             <div className="day-head">
-              <h2 id="day-h" className="section-h" style={{ margin: 0 }}>{isToday ? 'Today\u2019s card' : fmt(day)}</h2>
-              <span className="muted">{isToday ? fmt(day) : 'An earlier card'}</span>
-              {!isToday && <button className="btn btn-sm" onClick={() => pick(latestDay)}>Back to today</button>}
+              <h2 id="day-h" className="section-h" style={{ margin: 0 }}>{isToday ? t('Today’s card') : fmt(day)}</h2>
+              <span className="muted">{isToday ? fmt(day) : t('An earlier card')}</span>
+              {!isToday && <button className="btn btn-sm" onClick={() => pick(latestDay)}>{t('Back to today')}</button>}
             </div>
             {dayCards.map((c) => (
               <article key={c.id} className="sheet day-card">
                 <CardBody card={c} />
                 <div className="actions">
-                  <button className={`btn${pr.read[c.id] ? ' btn-primary' : ''}`} onClick={() => pr.toggleRead(c.id)} aria-pressed={!!pr.read[c.id]}>{pr.read[c.id] ? 'Read \u2713' : 'Mark as read'}</button>
-                  <button className={`btn${pr.saved.includes(c.id) ? ' btn-primary' : ''}`} onClick={() => pr.toggleSaved(c.id)} aria-pressed={pr.saved.includes(c.id)}>{pr.saved.includes(c.id) ? 'Saved' : 'Save'}</button>
+                  <button className={`btn${pr.read[c.id] ? ' btn-primary' : ''}`} onClick={() => pr.toggleRead(c.id)} aria-pressed={!!pr.read[c.id]}>{pr.read[c.id] ? t('Read ✓') : t('Mark as read')}</button>
+                  <button className={`btn${pr.saved.includes(c.id) ? ' btn-primary' : ''}`} onClick={() => pr.toggleSaved(c.id)} aria-pressed={pr.saved.includes(c.id)}>{pr.saved.includes(c.id) ? t('Saved') : t('Save')}</button>
                 </div>
               </article>
             ))}
@@ -71,35 +74,35 @@ export default function Board({ cards }: { cards: Card[] }) {
 
         {days.length > 1 && (
           <section className="earlier" aria-labelledby="earlier-h">
-            <h2 id="earlier-h" className="section-h">Earlier cards</h2>
+            <h2 id="earlier-h" className="section-h">{t('Earlier cards')}</h2>
             <div className="earlier-controls">
-              <label className="select-label">Go to a date
+              <label className="select-label">{t('Go to a date')}
                 <Select value={day} onChange={(e) => pick(e.target.value)}>
-                  {days.map((d) => <option key={d} value={d}>{fmt(d)}{d === latestDay ? ' (today)' : ''}</option>)}
+                  {days.map((d) => <option key={d} value={d}>{fmt(d)}{d === latestDay ? ' ' + t('(today)') : ''}</option>)}
                 </Select>
               </label>
-              <button className="btn" onClick={() => setBrowse(!browse)} aria-expanded={browse}>{browse ? 'Hide earlier cards' : 'Browse earlier cards'}</button>
+              <button className="btn" onClick={() => setBrowse(!browse)} aria-expanded={browse}>{browse ? t('Hide earlier cards') : t('Browse earlier cards')}</button>
             </div>
 
             {browse && (
               <>
-                <GlideGroup className="filters" role="group" aria-label="Show cards">
+                <GlideGroup className="filters" role="group" aria-label={t('Show cards')}>
                   {([['all', 'All'], ['unread', 'Unread'], ['saved', 'Saved']] as const).map(([v, label]) => (
-                    <button key={v} className="chipbtn" aria-pressed={view === v} onClick={() => setView(v)}>{label}</button>
+                    <button key={v} className="chipbtn" aria-pressed={view === v} onClick={() => setView(v)}>{t(label)}</button>
                   ))}
                 </GlideGroup>
                 {decks.length > 2 && (
-                  <GlideGroup className="filters" role="group" aria-label="Filter by deck">
+                  <GlideGroup className="filters" role="group" aria-label={t('Filter by deck')}>
                     {decks.map((d) => <button key={d} className="chipbtn" aria-pressed={deck === d} onClick={() => setDeck(d)}>{d}</button>)}
                   </GlideGroup>
                 )}
                 <div className="grid">
-                  {shown.length === 0 && <p className="empty">{view === 'saved' ? 'Nothing saved yet. Open a card and tap Save.' : view === 'unread' ? 'You have read everything else.' : 'No other cards.'}</p>}
+                  {shown.length === 0 && <p className="empty">{t(view === 'saved' ? 'Nothing saved yet. Open a card and tap Save.' : view === 'unread' ? 'You have read everything else.' : 'No other cards.')}</p>}
                   {shown.map((c) => (
-                    <button key={c.id} className={`tile${pr.read[c.id] ? ' isread' : ''}`} onClick={() => pick(c.publishOn)} aria-label={`Open card: ${c.title}`}>
+                    <button key={c.id} className={`tile${pr.read[c.id] ? ' isread' : ''}`} onClick={() => pick(c.publishOn)} aria-label={t('Open card: {title}', { title: c.title })}>
                       <span className="meta">
-                        {pr.read[c.id] && <span className="badge ok">Read</span>}
-                        {pr.saved.includes(c.id) && <span className="badge sv">Saved</span>}
+                        {pr.read[c.id] && <span className="badge ok">{t('Read')}</span>}
+                        {pr.saved.includes(c.id) && <span className="badge sv">{t('Saved')}</span>}
                         <span className="tag">{c.tag.replace(/^\d+\s*/, '')}</span>
                       </span>
                       <h2>{c.title}</h2>
