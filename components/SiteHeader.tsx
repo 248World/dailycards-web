@@ -6,7 +6,7 @@ import ThemeToggle from './ThemeToggle';
 
 export default function SiteHeader() {
   return (
-    <header className="top">
+    <header className="top site-top">
       <Link href="/" className="logo"><span className="dot" aria-hidden="true" />DailyCards</Link>
       <NavLinks />
       <div className="top-right"><ThemeToggle /><AccountMenu /></div>

@@ -821,3 +821,18 @@ input,select,textarea{font-size:16px}
 @media (max-width:560px){.earlier-controls>*{width:100%}.earlier-controls .select-btn{width:100%}}
 .entry-card{max-width:440px}.entry-card .entry-privacy{margin-top:14px}
 .entry-card .auth-top{justify-content:center}.entry-card h1,.entry-card>.sub{text-align:center}
+
+/* site header: a plain full-width bar, links beside the logo, active page marked on the bar's own rule */
+.top.site-top{max-width:none;margin:0;height:64px;padding:0 max(24px,calc((100% - 1072px)/2));gap:36px;justify-content:flex-start;border-bottom:1px solid var(--line2);background:var(--bg);position:sticky;top:0;z-index:50}
+.site-top .logo{font-size:20px;letter-spacing:-.01em;gap:9px}
+.site-top .nav{align-self:stretch;gap:2px}
+.site-top .nav a{display:flex;align-items:center;padding:0 12px;border-radius:0;font-size:15px;color:var(--muted)}
+.site-top .nav a::after{left:12px;right:12px;bottom:-1px;height:2px;border-radius:0}
+.site-top .top-right{margin-left:auto;gap:4px}
+.site-top .theme-btn{border:0;background:none;min-width:36px;height:36px}
+.site-top .theme-btn:hover{background:var(--interactive-tint)}
+.site-top .top-right .btn{min-height:36px;padding:0 10px;font-size:15px;font-weight:600;box-shadow:none;border-color:transparent;background:none}
+.site-top .top-right .btn:hover{background:var(--interactive-tint)}
+.site-top .menu-btn{border:0;background:none;width:40px;height:40px}
+@media (max-width:720px){.top.site-top{height:60px;padding:0 16px;gap:12px;justify-content:space-between}}
+.site-top .top-right{margin-right:-10px}@media (max-width:720px){.site-top .top-right{margin-right:0}}
