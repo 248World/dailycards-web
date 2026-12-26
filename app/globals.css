@@ -836,3 +836,9 @@ input,select,textarea{font-size:16px}
 .site-top .menu-btn{border:0;background:none;width:40px;height:40px}
 @media (max-width:720px){.top.site-top{height:60px;padding:0 16px;gap:12px;justify-content:space-between}}
 .site-top .top-right{margin-right:-10px}@media (max-width:720px){.site-top .top-right{margin-right:0}}
+
+/* brand font: public/fonts/logofont.woff2 is used for the DailyCards wordmark and the preloader text. Falls back to Inter if the file is missing. */
+@font-face{font-family:'LogoFont';src:url('/fonts/logofont.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+:root{--brand:'LogoFont',var(--heading)}
+.logo,.splash-logo,.splash p,.pre-brand,.preloader p{font-family:var(--brand)}
+.logo,.pre-brand,.splash-logo{letter-spacing:0}

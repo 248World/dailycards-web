@@ -28,7 +28,10 @@ const THEME_INIT = "(function(){var t;try{t=localStorage.getItem('dc-theme')}cat
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT }} /></head>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <link rel="preload" href="/fonts/logofont.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+      </head>
       <body>
         <div id="dc-splash" className="splash" role="status" aria-label="Loading DailyCards">
           <div className="splash-logo"><span className="dot" aria-hidden="true" />Daily Cards</div>
