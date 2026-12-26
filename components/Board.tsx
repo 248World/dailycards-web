@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { useMemo, useRef, useState } from 'react';
+import { MotionConfig, motion } from 'framer-motion';
+import Select from './Select';
 import { Card } from '@/lib/types';
 import CardBody from './CardBody';
 import SiteFooter from './SiteFooter';
@@ -12,41 +13,33 @@ const fmt = (d: string) =>
   new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
 export default function Board({ cards }: { cards: Card[] }) {
-  const [open, setOpen] = useState<Card | null>(null);
+  // Cards arrive newest first. The page opens on the latest card only; earlier days are chosen by the reader.
+  const latestDay = cards[0]?.publishOn ?? '';
+  const [day, setDay] = useState(latestDay);
+  const [browse, setBrowse] = useState(false);
   const [deck, setDeck] = useState('All');
   const [view, setView] = useState<'all' | 'unread' | 'saved'>('all');
   const pr = useProgress();
+  const top = useRef<HTMLElement>(null);
   const streak = streakFromRead(pr.read);
   const readCount = cards.filter((c) => pr.read[c.id]).length;
-  const opener = useRef<HTMLElement | null>(null);
-  const closeBtn = useRef<HTMLButtonElement>(null);
 
+  const dayCards = cards.filter((c) => c.publishOn === day);
+  const days = useMemo(() => Array.from(new Set(cards.map((c) => c.publishOn))), [cards]);
   const decks = useMemo(() => ['All', ...Array.from(new Set(cards.map((c) => c.deck)))], [cards]);
-  const byDeck = deck === 'All' ? cards : cards.filter((c) => c.deck === deck);
+  const earlier = cards.filter((c) => c.publishOn !== day);
+  const byDeck = deck === 'All' ? earlier : earlier.filter((c) => c.deck === deck);
   const shown = view === 'unread' ? byDeck.filter((c) => !pr.read[c.id]) : view === 'saved' ? byDeck.filter((c) => pr.saved.includes(c.id)) : byDeck;
 
-  const show = (c: Card) => { opener.current = document.activeElement as HTMLElement; setOpen(c); };
-  const hide = () => { setOpen(null); opener.current?.focus(); };
-
-  useEffect(() => {
-    if (!open) return;
-    closeBtn.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && hide();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  const pick = (d: string) => { setDay(d); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
+  const isToday = day === latestDay;
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="wrap">
-        <motion.section
-          className="hero"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
-        >
+      <main className="wrap" ref={top}>
+        <motion.section className="hero" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: 'easeOut' }}>
           <h1>One tech card, <em>every day.</em></h1>
-          <p>Short, plain-language explainers on programming. Pick a card and read it in a minute.</p>
+          <p>Short, plain-language explainers on programming. Read today&rsquo;s card in a minute, or pick an earlier day.</p>
         </motion.section>
 
         {pr.ready && (
@@ -57,93 +50,72 @@ export default function Board({ cards }: { cards: Card[] }) {
           </div>
         )}
 
-        <GlideGroup className="filters" role="group" aria-label="Show cards">
-          {([['all', 'All'], ['unread', 'Unread'], ['saved', 'Saved']] as const).map(([v, label]) => (
-            <button key={v} className="chipbtn" aria-pressed={view === v} onClick={() => setView(v)}>{label}</button>
-          ))}
-        </GlideGroup>
-
-        {decks.length > 2 && (
-          <GlideGroup className="filters" role="group" aria-label="Filter by deck">
-            {decks.map((d) => (
-              <button key={d} className="chipbtn" aria-pressed={deck === d} onClick={() => setDeck(d)}>{d}</button>
+        {cards.length === 0 ? <p className="empty">No cards yet.</p> : (
+          <section aria-labelledby="day-h" className="day-view">
+            <div className="day-head">
+              <h2 id="day-h" className="section-h" style={{ margin: 0 }}>{isToday ? 'Today\u2019s card' : fmt(day)}</h2>
+              <span className="muted">{isToday ? fmt(day) : 'An earlier card'}</span>
+              {!isToday && <button className="btn btn-sm" onClick={() => pick(latestDay)}>Back to today</button>}
+            </div>
+            {dayCards.map((c) => (
+              <article key={c.id} className="sheet day-card">
+                <CardBody card={c} />
+                <div className="actions">
+                  <button className={`btn${pr.read[c.id] ? ' btn-primary' : ''}`} onClick={() => pr.toggleRead(c.id)} aria-pressed={!!pr.read[c.id]}>{pr.read[c.id] ? 'Read \u2713' : 'Mark as read'}</button>
+                  <button className={`btn${pr.saved.includes(c.id) ? ' btn-primary' : ''}`} onClick={() => pr.toggleSaved(c.id)} aria-pressed={pr.saved.includes(c.id)}>{pr.saved.includes(c.id) ? 'Saved' : 'Save'}</button>
+                </div>
+              </article>
             ))}
-          </GlideGroup>
+          </section>
         )}
 
-        <motion.div
-          key={deck + view}
-          className="grid"
-          initial="hidden"
-          animate="show"
-          variants={{ show: { transition: { staggerChildren: 0.05 } } }}
-        >
-          {shown.length === 0 && <p className="empty">{view === 'saved' ? 'Nothing saved yet. Open a card and tap Save.' : view === 'unread' ? 'You have read everything. Come back tomorrow.' : 'No cards yet.'}</p>}
-          {shown.map((c, i) => (
-            <motion.button
-              key={c.id}
-              layoutId={`card-${c.id}`}
-              className={`tile${i === 0 && view === 'all' ? ' new' : ''}${pr.read[c.id] ? ' isread' : ''}`}
-              variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }}
-              transition={{ duration: 0.35, ease: 'easeOut' }}
-              whileHover={{ y: -3 }}
-              whileTap={{ scale: 0.985 }}
-              onClick={() => show(c)}
-              aria-label={`Open card: ${c.title}`}
-            >
-              <span className="meta">
-                {i === 0 && deck === 'All' && view === 'all' && <span className="badge">Latest</span>}
-                {pr.read[c.id] && <span className="badge ok">Read</span>}
-                {pr.saved.includes(c.id) && <span className="badge sv">Saved</span>}
-                <span className="tag">{c.tag.replace(/^\d+\s*/, '')}</span>
-              </span>
-              <h2>{c.title}</h2>
-              <ul className="points">
-                {c.items?.slice(0, 2).map((it, k) => <li key={k}>{it.head}</li>)}
-              </ul>
-              <span className="date">{fmt(c.publishOn)} &middot; {c.deck}</span>
-              <span className="corner corner-tl" aria-hidden="true">{c.tag.match(/^\d+/)?.[0] ?? ''}</span>
-              <span className="corner corner-br" aria-hidden="true">{c.tag.match(/^\d+/)?.[0] ?? ''}</span>
-            </motion.button>
-          ))}
-        </motion.div>
+        {days.length > 1 && (
+          <section className="earlier" aria-labelledby="earlier-h">
+            <h2 id="earlier-h" className="section-h">Earlier cards</h2>
+            <div className="earlier-controls">
+              <label className="select-label">Go to a date
+                <Select value={day} onChange={(e) => pick(e.target.value)}>
+                  {days.map((d) => <option key={d} value={d}>{fmt(d)}{d === latestDay ? ' (today)' : ''}</option>)}
+                </Select>
+              </label>
+              <button className="btn" onClick={() => setBrowse(!browse)} aria-expanded={browse}>{browse ? 'Hide earlier cards' : 'Browse earlier cards'}</button>
+            </div>
+
+            {browse && (
+              <>
+                <GlideGroup className="filters" role="group" aria-label="Show cards">
+                  {([['all', 'All'], ['unread', 'Unread'], ['saved', 'Saved']] as const).map(([v, label]) => (
+                    <button key={v} className="chipbtn" aria-pressed={view === v} onClick={() => setView(v)}>{label}</button>
+                  ))}
+                </GlideGroup>
+                {decks.length > 2 && (
+                  <GlideGroup className="filters" role="group" aria-label="Filter by deck">
+                    {decks.map((d) => <button key={d} className="chipbtn" aria-pressed={deck === d} onClick={() => setDeck(d)}>{d}</button>)}
+                  </GlideGroup>
+                )}
+                <div className="grid">
+                  {shown.length === 0 && <p className="empty">{view === 'saved' ? 'Nothing saved yet. Open a card and tap Save.' : view === 'unread' ? 'You have read everything else.' : 'No other cards.'}</p>}
+                  {shown.map((c) => (
+                    <button key={c.id} className={`tile${pr.read[c.id] ? ' isread' : ''}`} onClick={() => pick(c.publishOn)} aria-label={`Open card: ${c.title}`}>
+                      <span className="meta">
+                        {pr.read[c.id] && <span className="badge ok">Read</span>}
+                        {pr.saved.includes(c.id) && <span className="badge sv">Saved</span>}
+                        <span className="tag">{c.tag.replace(/^\d+\s*/, '')}</span>
+                      </span>
+                      <h2>{c.title}</h2>
+                      <ul className="points">{c.items?.slice(0, 2).map((it, k) => <li key={k}>{it.head}</li>)}</ul>
+                      <span className="date">{fmt(c.publishOn)} &middot; {c.deck}</span>
+                      <span className="corner corner-tl" aria-hidden="true">{c.tag.match(/^\d+/)?.[0] ?? ''}</span>
+                      <span className="corner corner-br" aria-hidden="true">{c.tag.match(/^\d+/)?.[0] ?? ''}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+        )}
       </main>
-
       <SiteFooter />
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={hide}
-          >
-            <motion.div
-              layoutId={`card-${open.id}`}
-              className="sheet"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="card-title"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button ref={closeBtn} type="button" className="sheet-x" onClick={hide} aria-label="Close card">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-              </button>
-              <CardBody card={open} />
-              <div className="actions">
-                <button className={`btn${pr.read[open.id] ? ' btn-primary' : ''}`} onClick={() => pr.toggleRead(open.id)} aria-pressed={!!pr.read[open.id]}>
-                  {pr.read[open.id] ? 'Read \u2713' : 'Mark as read'}
-                </button>
-                <button className={`btn${pr.saved.includes(open.id) ? ' btn-primary' : ''}`} onClick={() => pr.toggleSaved(open.id)} aria-pressed={pr.saved.includes(open.id)}>
-                  {pr.saved.includes(open.id) ? 'Saved' : 'Save'}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </MotionConfig>
   );
 }

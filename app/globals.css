@@ -809,3 +809,14 @@ input,select,textarea{font-size:16px}
 @media (max-width:900px){.admin-shell{grid-template-columns:1fr}.admin-side{position:static;display:flex;overflow-x:auto;gap:4px;padding:6px}.admin-side .side-h{display:none}.admin-side button,.admin-side a{white-space:nowrap;width:auto}}
 .admin-title{font-family:var(--heading);font-size:26px;margin:0 0 var(--space-4);color:var(--ink)}.admin-main{min-width:0}.admin-main>.panel:first-of-type{margin-top:0}
 .wrap.admin-wide{max-width:1320px}
+
+/* one card per day */
+.day-view{margin:var(--space-5) 0}
+.day-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:var(--space-3)}
+.sheet.day-card{width:100%;max-width:720px;max-height:none;overflow:visible;margin:0 0 var(--space-4)}
+.earlier{margin:var(--space-6) 0 var(--space-7)}
+.earlier-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:var(--space-4)}
+.earlier-controls .select-label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.earlier-controls .select-btn{min-width:220px}
+@media (max-width:560px){.earlier-controls>*{width:100%}.earlier-controls .select-btn{width:100%}}
+.entry-card{max-width:440px}.entry-card .entry-privacy{margin-top:14px}
