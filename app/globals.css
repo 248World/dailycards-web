@@ -842,3 +842,4 @@ input,select,textarea{font-size:16px}
 :root{--brand:'LogoFont',var(--heading)}
 .logo,.splash-logo,.splash p,.pre-brand,.preloader p{font-family:var(--brand)}
 .logo,.pre-brand,.splash-logo{letter-spacing:0}
+.foot-brand a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}.foot-brand a:hover{color:var(--interactive-hover)}

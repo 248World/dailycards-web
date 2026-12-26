@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: { title: 'DailyCards: learn and apply each day', description: 'Short lessons, hands-on practice and assessments for self-taught learners.', siteName: 'DailyCards', type: 'website', locale: 'en_US' },
   twitter: { card: 'summary_large_image', title: 'DailyCards: learn and apply each day', description: 'Short lessons, hands-on practice and assessments for self-taught learners.' },
   appleWebApp: { capable: true, title: 'DailyCards', statusBarStyle: 'default' },
-  icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
+  icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }, { url: '/icon-192.png', sizes: '192x192', type: 'image/png' }], apple: '/icon-192.png' },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#F8FAFC' };
 
