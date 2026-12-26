@@ -659,3 +659,43 @@ html[data-theme=dark]{
 [data-theme=dark] .side-backdrop,[data-theme=dark] .overlay{background:rgba(2,6,23,.7)}
 [data-theme=dark] .btn-danger,[data-theme=dark] .danger{color:var(--error)}
 @media (max-width:720px){.foot-inner{padding:0 16px}}
+
+/* ===== Phones: inputs never below 16px (smaller makes iOS zoom the page on focus), card centred ===== */
+input,select,textarea{font-size:16px}
+.form input,.form select,.form textarea,.form label input{font-size:16px}
+.auth{padding-top:max(16px,calc((100svh - 600px) / 2));padding-bottom:16px}
+.auth-card{margin:0 auto}
+
+/* ===== Daily Cards board: real, portrait playing cards ===== */
+.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:28px 22px;padding:28px 0 72px}
+.tile{position:relative;aspect-ratio:5/7;min-height:0;align-items:center;justify-content:space-between;text-align:center;padding:46px 22px 40px;gap:10px;border:1px solid var(--line2);border-radius:14px;background:var(--surface);
+  box-shadow:0 1px 0 var(--line2),0 5px 0 -2px var(--surface),0 6px 0 -2px var(--line2),0 12px 22px rgba(15,23,42,.12);
+  transition:box-shadow .25s ease,border-color .25s ease}
+[data-theme=dark] .tile{box-shadow:0 1px 0 var(--line2),0 5px 0 -2px var(--surface),0 6px 0 -2px var(--line2),0 12px 22px rgba(0,0,0,.5)}
+.tile::before{content:"";position:absolute;inset:9px;border:1px solid var(--line);border-radius:8px;pointer-events:none}
+.tile:hover{border-color:var(--interactive);box-shadow:0 1px 0 var(--interactive),0 5px 0 -2px var(--surface),0 6px 0 -2px var(--interactive),0 18px 30px rgba(79,70,229,.2)}
+.tile.new{background:var(--surface)}
+.tile .meta{justify-content:center;flex-wrap:wrap;gap:6px}
+.tile h2{flex:1;display:flex;align-items:center;justify-content:center;font-size:clamp(19px,2.2vw,23px);line-height:1.2;text-wrap:balance}
+.tile.new h2{font-size:clamp(19px,2.2vw,23px);font-weight:700}
+.tile .points{justify-content:center;margin:0;max-height:3.9em;overflow:hidden}
+.tile .date{font-size:12px;color:var(--subtle);letter-spacing:.02em}
+.tile .corner{position:absolute;font-family:var(--mono);font-weight:500;font-size:15px;line-height:1;color:var(--interactive-hover)}
+.tile .corner-tl{top:16px;left:18px}
+.tile .corner-br{bottom:16px;right:18px;transform:rotate(180deg)}
+.tile .tag{font-size:11px}
+.tile.isread{background:var(--g100)}
+@media (max-width:520px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+  .tile{padding:38px 12px 34px}
+  .tile h2{font-size:17px}
+  .tile .points{display:none}
+  .tile .corner{font-size:13px}
+  .tile .corner-tl{top:13px;left:14px}.tile .corner-br{bottom:13px;right:14px}
+}
+
+.tile.new{grid-column:auto}
+.tile .points{max-height:none;overflow:visible}
+.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.tile .points li{font-size:13px}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

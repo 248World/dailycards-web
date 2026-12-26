@@ -95,14 +95,15 @@ export default function Board({ cards }: { cards: Card[] }) {
                 {i === 0 && deck === 'All' && view === 'all' && <span className="badge">Latest</span>}
                 {pr.read[c.id] && <span className="badge ok">Read</span>}
                 {pr.saved.includes(c.id) && <span className="badge sv">Saved</span>}
-                <span className="tag">{c.tag}</span>
+                <span className="tag">{c.tag.replace(/^\d+\s*/, '')}</span>
               </span>
               <h2>{c.title}</h2>
-              {i === 0 && c.intro && <p>{c.intro}</p>}
               <ul className="points">
-                {c.items?.slice(0, i === 0 ? 5 : 3).map((it, k) => <li key={k}>{it.head}</li>)}
+                {c.items?.slice(0, 2).map((it, k) => <li key={k}>{it.head}</li>)}
               </ul>
               <span className="date">{fmt(c.publishOn)} &middot; {c.deck}</span>
+              <span className="corner corner-tl" aria-hidden="true">{c.tag.match(/^\d+/)?.[0] ?? ''}</span>
+              <span className="corner corner-br" aria-hidden="true">{c.tag.match(/^\d+/)?.[0] ?? ''}</span>
             </motion.button>
           ))}
         </motion.div>

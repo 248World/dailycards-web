@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, useAccount } from '@/lib/client-account';
 import PasswordField from '@/components/PasswordField';
@@ -27,6 +27,21 @@ const ERRORS: Record<string, string> = {
 
 function Form() {
   const router = useRouter();
+  const card = useRef<HTMLDivElement>(null);
+  const [pt, setPt] = useState<number | null>(null);
+  // Centre the card vertically once, from the height the screen has before the keyboard opens.
+  // It is only re-centred when the width changes (rotation), never when the keyboard appears,
+  // and never when switching tabs, so nothing moves while the person types.
+  useLayoutEffect(() => {
+    let w = window.innerWidth;
+    const h0 = window.innerHeight;
+    const centre = () => { const ch = card.current?.offsetHeight ?? 0; setPt(Math.max(16, Math.round((h0 - ch) / 2))); };
+    centre();
+    document.fonts?.ready.then(centre).catch(() => {});
+    const onResize = () => { if (window.innerWidth !== w) { w = window.innerWidth; centre(); } };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const params = useSearchParams();
   const { options, account, loaded } = useAccount();
   const [mode, setMode] = useState<Mode>(params.get('mode') === 'register' ? 'register' : 'login');
@@ -59,8 +74,8 @@ function Form() {
 
   const title = mode === 'login' ? 'Welcome back' : mode === 'register' ? 'Create your account' : 'Reset your password';
   return (
-    <main className="auth">
-      <div className="auth-card">
+    <main className="auth" style={pt === null ? undefined : { paddingTop: pt }}>
+      <div className="auth-card" ref={card}>
         <div className="auth-top"><Link href="/" className="logo"><span className="dot" aria-hidden="true" />DailyCards</Link><ThemeToggle /></div>
         <h1>{title}</h1>
         <p className="sub">{mode === 'forgot' ? 'Enter your email and we will send a reset link.' : mode === 'register' ? 'Free. Keep your progress anywhere.' : 'Pick up where you left off.'}</p>
