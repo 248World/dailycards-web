@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 
-export type Me = { id: string; guest: boolean; name: string; email?: string; techs: string[]; createdAt: string; onBoard?: boolean };
+export type Me = { id: string; guest: boolean; name: string; email?: string; techs: string[]; createdAt: string };
 export type Options = { google: boolean; email: boolean };
 
 export async function api(path: string, method: string, body?: unknown) {

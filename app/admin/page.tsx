@@ -2,6 +2,7 @@
 
 import Select from '@/components/Select';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { useAdminBase } from '@/lib/admin-base';
 import CardBody from '@/components/CardBody';
 import { Card, Role, Tone, User } from '@/lib/types';
 
@@ -72,13 +73,13 @@ function Login({ onDone }: { onDone: (m: Me) => void }) {
         <label>Password<input type="password" value={password} onChange={(e) => setP(e.target.value)} autoComplete="current-password" required /></label>
         <div className="row"><button className="btn btn-primary">Sign in</button></div>
         <span className="msg" role="alert">{err}</span>
-        <span className="msg">The first account is <b>owner</b>, with the ADMIN_PASSWORD you set in Vercel.</span>
       </form>
     </main>
   );
 }
 
 function Panel({ me, msg, setMsg, onLogout }: { me: Me; msg: string; setMsg: (s: string) => void; onLogout: () => void }) {
+  const base = useAdminBase();
   const admin = me.role === 'admin';
   const [tab, setTab] = useState<Tab>('cards');
   const [cards, setCards] = useState<Card[]>([]);
@@ -131,7 +132,7 @@ function Panel({ me, msg, setMsg, onLogout }: { me: Me; msg: string; setMsg: (s:
         <div className="logo"><span className="dot" aria-hidden="true" />DailyCards admin</div>
         <div className="admin-actions">
           <span className="admin-who">{me.username} · {admin ? 'publisher' : 'writer'}</span>
-          <a className="btn btn-sm" href="/admin/learn">Course content</a>
+          <a className="btn btn-sm" href={`${base}/learn`}>Course content</a>
           <a className="btn btn-sm" href="/">View site</a>
           <button className="btn btn-sm" onClick={onLogout}>Sign out</button>
         </div>
@@ -263,7 +264,7 @@ function Team({ setMsg }: { setMsg: (s: string) => void }) {
         {users.map((x) => (
           <div key={x.username}>
             <span><b>{x.username}</b> &middot; {x.role === 'admin' ? 'Publisher' : 'Writer'}</span>
-            {x.username !== 'owner' && <button className="btn" onClick={() => remove(x.username)}>Remove</button>}
+            {!x.owner && <button className="btn" onClick={() => remove(x.username)}>Remove</button>}
           </div>
         ))}
       </div>

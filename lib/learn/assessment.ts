@@ -148,6 +148,13 @@ export async function historyOf(accountId: string, chapterId: string) {
     .map((a) => ({ number: a.number, pct: a.pct!, passed: a.passed!, correct: a.correct!, total: a.total!, seconds: a.seconds!, submittedAt: a.submittedAt! }));
 }
 
+/** Every submitted attempt of one learner (no answer keys). For the admin user view. */
+export async function submittedAttempts(accountId: string) {
+  return (await attemptsOf(accountId).all()).filter((a) => a.status === 'submitted')
+    .sort((x, y) => (y.submittedAt ?? '').localeCompare(x.submittedAt ?? ''))
+    .map((a) => ({ chapterId: a.chapterId, number: a.number, pct: a.pct!, passed: a.passed!, at: a.submittedAt! }));
+}
+
 export async function deleteAttempts(accountId: string) { await attemptsOf(accountId).clear(); }
 
 /** Admin view: per-chapter attempts, pass rate and average score, from the anonymous index. */

@@ -1,5 +1,7 @@
 'use client';
 
+import { useAdminBase } from '@/lib/admin-base';
+import { OverviewPanel, TrafficPanel, UsersPanel } from '@/components/admin/panels';
 import Select from '@/components/Select';
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
@@ -9,7 +11,8 @@ import type { Chapter, Course, Lesson, Technology } from '@/lib/learn/types';
 import { CATEGORIES, CATEGORY_LABEL } from '@/lib/learn/validate';
 
 type Kind = 'courses' | 'chapters' | 'lessons' | 'technologies' | 'questions' | 'exercises';
-type Tab = Kind | 'assessments' | 'ai' | 'activity' | 'analytics';
+type Tab = Kind | 'assessments' | 'ai' | 'activity' | 'analytics' | 'users' | 'traffic';
+const DATALESS = new Set(['activity', 'analytics', 'assessments', 'ai', 'users', 'traffic']);
 type Stat = { chapterId: string; title: string; approved: number; needed: number; ready: boolean; attempts: number; passRate: number | null; avgPct: number | null };
 type Item = Record<string, any>;
 type Audit = { at: string; by: string; action: string; target: string };
@@ -23,41 +26,6 @@ async function call(url: string, method = 'GET', body?: unknown) {
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
 const byOrder = (a: Item, b: Item) => a.order - b.order || a.id.localeCompare(b.id);
 
-type Analytics = {
-  learners: { registered: number; guests: number; newWeek: number; newMonth: number; onBoard: number };
-  active: { day: number; week: number; month: number };
-  completions: { lessons: number; exercises: number; assessmentsPassed: number; chapters: number };
-  perDay: { day: string; active: number; lessons: number }[];
-  perCourse: { courseId: string; learners: number; lessonsDone: number }[];
-  at: string;
-};
-
-function AnalyticsView({ a }: { a: Analytics }) {
-  const tile = (n: number, label: string) => <div className="an-tile" key={label}><b>{n.toLocaleString()}</b><span>{label}</span></div>;
-  const max = Math.max(1, ...a.perDay.map((d) => d.active));
-  return (
-    <>
-      <div className="an-tiles">
-        {tile(a.learners.registered, 'Registered learners')}{tile(a.learners.guests, 'Free learners')}{tile(a.learners.newWeek, 'New this week')}{tile(a.learners.newMonth, 'New this month')}
-        {tile(a.active.day, 'Active today')}{tile(a.active.week, 'Active, 7 days')}{tile(a.active.month, 'Active, 30 days')}{tile(a.learners.onBoard, 'On the leaderboard')}
-      </div>
-      <h3>Active learners, last 14 days</h3>
-      <div className="an-bars" role="img" aria-label={`Daily active learners, last 14 days: ${a.perDay.map((d) => d.active).join(', ')}`}>
-        {a.perDay.map((d) => <div key={d.day} className="an-bar" style={{ height: `${(d.active / max) * 100}%` }} title={`${d.day}: ${d.active} active, ${d.lessons} lessons`} />)}
-      </div>
-      <div className="an-axis" aria-hidden="true">{a.perDay.map((d) => <span key={d.day}>{d.day.slice(8)}</span>)}</div>
-      <h3>Completions</h3>
-      <div className="an-tiles">{tile(a.completions.lessons, 'Lessons')}{tile(a.completions.exercises, 'Exercises')}{tile(a.completions.assessmentsPassed, 'Assessments passed')}{tile(a.completions.chapters, 'Chapters')}</div>
-      <h3>By course</h3>
-      {a.perCourse.length === 0 ? <p className="muted">No learning activity yet.</p> : (
-        <table className="an-table"><thead><tr><th>Course</th><th>Learners</th><th>Lessons done</th></tr></thead>
-          <tbody>{a.perCourse.map((c) => <tr key={c.courseId}><td><code>{c.courseId}</code></td><td>{c.learners}</td><td>{c.lessonsDone}</td></tr>)}</tbody></table>
-      )}
-      <p className="muted" style={{ fontSize: 13 }}>Counts only: no names or emails. Refreshed every few minutes (as of {a.at.slice(0, 16).replace('T', ' ')} UTC).</p>
-    </>
-  );
-}
-
 export default function AdminLearn() {
   const [me, setMe] = useState<{ username: string; role: 'admin' | 'writer' } | null | undefined>(undefined);
   const [tab, setTab] = useState<Tab>('courses');
@@ -67,7 +35,6 @@ export default function AdminLearn() {
   const [isNew, setIsNew] = useState(false);
   const [msg, setMsg] = useState('');
   const [log, setLog] = useState<Audit[]>([]);
-  const [an, setAn] = useState<Analytics | null>(null);
   const [ai, setAi] = useState<{ configured: boolean | null; kind: string; chapterId: string; topic: string; notes: string; count: number; busy: boolean; msg: string; made: { kind: string; id: string; title: string }[] }>({ configured: null, kind: 'lesson', chapterId: '', topic: '', notes: '', count: 5, busy: false, msg: '', made: [] });
   const [stats, setStats] = useState<{ chapters: Stat[]; alerts: { id: string; message: string; at: string }[] }>({ chapters: [], alerts: [] });
 
@@ -88,10 +55,12 @@ export default function AdminLearn() {
     setAi((a) => ({ ...a, busy: false, msg: r.created ? `Saved ${r.created.length} draft${r.created.length === 1 ? '' : 's'}${r.skipped ? ` (${r.skipped} unusable ${r.skipped === 1 ? 'one was' : 'ones were'} skipped)` : ''}. Nothing is live until an admin reviews and publishes it.` : r.error || 'Could not generate.', made: r.created ?? [] }));
     if (r.created) load();
   }
-  useEffect(() => { if (tab === 'analytics' && me?.role === 'admin') call('/api/manage/learn/analytics').then((r) => setAn(r.error ? null : r)); }, [tab, me]);
   useEffect(() => { if (tab === 'activity' && me?.role === 'admin') call('/api/manage/learn/audit').then((r) => setLog(r.entries ?? [])); }, [tab, me]);
 
+  const base = useAdminBase();
   const admin = me?.role === 'admin';
+  const [landed, setLanded] = useState(false);
+  useEffect(() => { if (admin && !landed) { setLanded(true); setTab('analytics'); } }, [admin, landed]);
   const courseId = parent.course ?? data.courses[0]?.id ?? '';
   const chapterId = parent.chapter ?? '';
   const chaptersHere = data.chapters.filter((c) => c.courseId === courseId);
@@ -102,7 +71,7 @@ export default function AdminLearn() {
     if (tab === 'lessons') return data.lessons.filter((l) => l.chapterId === chapterSel);
     if (tab === 'questions') return data.questions.filter((q) => q.chapterId === chapterSel);
     if (tab === 'exercises') return data.exercises.filter((x) => x.chapterId === chapterSel);
-    return tab === 'activity' || tab === 'analytics' || tab === 'assessments' || tab === 'ai' ? [] : data[tab];
+    return DATALESS.has(tab) ? [] : data[tab as Kind];
   }, [tab, data, courseId, chapterSel]);
 
   function startNew() {
@@ -118,7 +87,7 @@ export default function AdminLearn() {
 
   async function save(e: FormEvent) {
     e.preventDefault();
-    if (!editing || tab === 'activity' || tab === 'analytics' || tab === 'assessments' || tab === 'ai') return;
+    if (!editing || DATALESS.has(tab)) return;
     const payload = tab === 'questions' && isNew ? { ...editing, id: `${slugify(editing.prompt).slice(0, 48)}-${Math.random().toString(36).slice(2, 6)}` } : editing;
     const r = await call(`/api/manage/learn/${tab}`, 'POST', payload);
     if (!r.ok) return setMsg(r.error || 'Could not save.');
@@ -128,7 +97,7 @@ export default function AdminLearn() {
   }
 
   async function remove(it: Item) {
-    if (tab === 'activity' || tab === 'analytics' || tab === 'assessments' || tab === 'ai' || !confirm(`Delete "${it.title ?? it.name ?? it.prompt ?? it.id}" permanently?`)) return;
+    if (DATALESS.has(tab) || !confirm(`Delete "${it.title ?? it.name ?? it.prompt ?? it.id}" permanently?`)) return;
     const r = await call(`/api/manage/learn/${tab}?id=${encodeURIComponent(it.id)}`, 'DELETE');
     setMsg(r.ok ? 'Deleted.' : r.error || 'Could not delete.');
     if (r.ok) { setEditing(null); load(); }
@@ -147,22 +116,37 @@ export default function AdminLearn() {
   }
 
   if (me === undefined) return <div className="wrap"><p>Loading…</p></div>;
-  if (!me) return <div className="wrap"><p>Sign in on the <Link href="/admin">admin page</Link> first.</p></div>;
+  if (!me) return <div className="wrap"><p>Sign in on the <Link href={base || '/'}>admin page</Link> first.</p></div>;
 
   const set = (k: string, v: unknown) => setEditing((e) => (e ? { ...e, [k]: v } : e));
   const canEdit = (it: Item) => admin || (it.status !== 'published' && it.status !== 'approved' && it.status !== 'retired');
-  const tabs: [Tab, string][] = [['courses', 'Courses'], ['chapters', 'Chapters'], ['lessons', 'Lessons'], ['questions', 'Questions'], ['exercises', 'Exercises'], ['technologies', 'Technologies'], ['assessments', 'Assessments'], ['ai', 'AI assistant'], ...(admin ? [['analytics', 'Analytics'] as [Tab, string], ['activity', 'Activity'] as [Tab, string]] : [])];
+  const groups: [string, [Tab, string][]][] = [
+    ...(admin ? [['Insights', [['analytics', 'Overview'], ['users', 'Users'], ['traffic', 'Visitors & Traffic']]] as [string, [Tab, string][]]] : []),
+    ['Content', [['courses', 'Courses'], ['chapters', 'Chapters'], ['lessons', 'Lessons'], ['assessments', 'Assessments'], ['questions', 'Question Banks'], ['exercises', 'Code Lab Exercises'], ['ai', 'AI Content Manager'], ['technologies', 'Technologies']]],
+    ...(admin ? [['System', [['activity', 'Activity log']]] as [string, [Tab, string][]]] : []),
+  ];
+  const titleOf = Object.fromEntries(groups.flatMap(([, t]) => t)) as Record<string, string>;
 
   return (
-    <div className="wrap">
+    <div className="wrap admin-wide">
       <header className="top" style={{ padding: '22px 0' }}>
         <div className="logo"><span className="dot" aria-hidden="true" />Course content</div>
-        <div className="admin-actions"><Link className="btn btn-sm" href="/admin">Daily cards admin</Link><Link className="btn btn-sm" href="/">View site</Link></div>
+        <div className="admin-actions"><Link className="btn btn-sm" href={base || '/'}>Daily cards admin</Link><Link className="btn btn-sm" href="/">View site</Link></div>
       </header>
 
-      <div className="filters" role="group" aria-label="Content type">
-        {tabs.map(([t, label]) => <button key={t} className="chipbtn" aria-pressed={tab === t} onClick={() => { setTab(t); setEditing(null); setMsg(''); }}>{label}</button>)}
-      </div>
+      <div className="admin-shell">
+      <nav className="admin-side" aria-label="Admin sections">
+        {groups.map(([h, items]) => (
+          <div key={h} style={{ display: 'contents' }}>
+            <span className="side-h">{h}</span>
+            {items.map(([t, label]) => <button key={t} aria-current={tab === t ? 'page' : undefined} onClick={() => { setTab(t); setEditing(null); setMsg(''); }}>{label}</button>)}
+          </div>
+        ))}
+        <span className="side-h">Settings</span>
+        <Link href={base || '/'}>Cards, team and backup</Link>
+      </nav>
+      <div className="admin-main">
+      <h2 className="admin-title">{titleOf[tab]}</h2>
       {!admin && <p className="muted">You can write drafts. An admin publishes them.</p>}
       {msg && <p className="msg-ok" role="status">{msg}</p>}
 
@@ -211,10 +195,11 @@ export default function AdminLearn() {
           )}
         </div>
       ) : tab === 'analytics' ? (
-        <div className="panel">
-          <h2>Analytics</h2>
-          {!an ? <p className="muted">Loading…</p> : <AnalyticsView a={an} />}
-        </div>
+        <OverviewPanel />
+      ) : tab === 'users' ? (
+        <UsersPanel />
+      ) : tab === 'traffic' ? (
+        <TrafficPanel />
       ) : tab === 'activity' ? (
         <div className="panel">
           <h2>Recent admin activity</h2>
@@ -436,6 +421,8 @@ export default function AdminLearn() {
           </div>
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 }

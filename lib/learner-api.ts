@@ -6,7 +6,7 @@ export const err = (error: string, status: number) => NextResponse.json({ error 
 
 /** Common checks for every state-changing learner endpoint. Returns an error response, or the parsed JSON body. */
 export async function jsonBody(req: Request): Promise<NextResponse | Record<string, unknown>> {
-  if (!configured()) return err('Server is not configured. Set ADMIN_PASSWORD in Vercel.', 503);
+  if (!configured()) return err('Sign-in is unavailable right now.', 503);
   if (!isJson(req)) return err('Bad request.', 415);
   const body = await req.json().catch(() => null);
   return body && typeof body === 'object' ? (body as Record<string, unknown>) : err('Bad request.', 400);

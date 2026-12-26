@@ -25,6 +25,8 @@ const ERRORS: Record<string, string> = {
   'google-failed': 'Google sign-in failed. Please try again.',
 };
 
+function safeNext(v: string | null) { return v && v.startsWith('/') && !v.startsWith('//') && !v.startsWith('/login') ? v : '/'; }
+
 function Form() {
   const router = useRouter();
   const card = useRef<HTMLDivElement>(null);
@@ -43,6 +45,7 @@ function Form() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
   const params = useSearchParams();
+  const next = safeNext(params.get('next'));
   const { options, account, loaded } = useAccount();
   const [mode, setMode] = useState<Mode>(params.get('mode') === 'register' ? 'register' : 'login');
   const [email, setEmail] = useState('');
@@ -52,7 +55,7 @@ function Form() {
   const [ok, setOk] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { if (loaded && account && !account.guest) router.replace('/'); }, [loaded, account, router]);
+  useEffect(() => { if (loaded && account && !account.guest) router.replace(next); }, [loaded, account, router, next]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setMsg(''); setOk(''); setBusy(true);
@@ -61,7 +64,7 @@ function Form() {
     setBusy(false);
     if (!r.ok) return setMsg(r.data.error || 'Something went wrong.');
     if (mode === 'forgot') return setOk('If that email has an account, a reset link is on its way.');
-    router.replace('/');
+    router.replace(next);
     router.refresh();
   }
 
@@ -69,54 +72,85 @@ function Form() {
     setBusy(true);
     const r = await api('/api/learner/guest', 'POST');
     setBusy(false);
-    if (r.ok) router.push('/'); else setMsg(r.data.error || 'Could not start a free session.');
+    if (r.ok) router.push(next); else setMsg(r.data.error || 'Could not start a free session.');
   }
 
-  const title = mode === 'login' ? 'Welcome back' : mode === 'register' ? 'Create your account' : 'Reset your password';
+  const title = mode === 'login' ? 'Sign in' : mode === 'register' ? 'Create your account' : 'Reset your password';
   return (
-    <main className="auth" style={pt === null ? undefined : { paddingTop: pt }}>
-      <div className="auth-card" ref={card}>
-        <div className="auth-top"><Link href="/" className="logo"><span className="dot" aria-hidden="true" />DailyCards</Link><ThemeToggle /></div>
-        <h1>{title}</h1>
-        <p className="sub">{mode === 'forgot' ? 'Enter your email and we will send a reset link.' : mode === 'register' ? 'Free. Keep your progress anywhere.' : 'Pick up where you left off.'}</p>
+    <main className="auth entry" style={pt === null ? undefined : { paddingTop: pt }}>
+      <Preloader />
+      <div className="entry-wrap" ref={card}>
+        <div className="auth-top"><Link href="/login" className="logo"><span className="dot" aria-hidden="true" />DailyCards</Link><ThemeToggle /></div>
+        <h1 className="entry-title">How would you like to learn today?</h1>
+        <p className="sub">DailyCards is free for everyone. Pick how you want to enter.</p>
+        <div className="entry-grid">
+          <section className="auth-card" aria-labelledby="opt-reg">
+            <p className="opt-label">Option A</p>
+            <h2 id="opt-reg">Registered user</h2>
+            <p className="sub">{mode === 'forgot' ? 'Enter your email and we will send a reset link.' : mode === 'register' ? 'Keep your progress on every device.' : 'Sign in to continue your learning progress.'}</p>
 
-        {mode !== 'forgot' && (
-          <GlideGroup className="tabs2 seg" role="group" aria-label="Sign in or register">
-            <button type="button" className="chipbtn" aria-pressed={mode === 'login'} onClick={() => { setMode('login'); setMsg(''); }}>Sign in</button>
-            <button type="button" className="chipbtn" aria-pressed={mode === 'register'} onClick={() => { setMode('register'); setMsg(''); }}>Register</button>
-          </GlideGroup>
-        )}
+            {mode !== 'forgot' && (
+              <GlideGroup className="tabs2 seg" role="group" aria-label="Sign in or create account">
+                <button type="button" className="chipbtn" aria-pressed={mode === 'login'} onClick={() => { setMode('login'); setMsg(''); }}>Sign in</button>
+                <button type="button" className="chipbtn" aria-pressed={mode === 'register'} onClick={() => { setMode('register'); setMsg(''); }}>Create account</button>
+              </GlideGroup>
+            )}
 
-        <form className="form" onSubmit={submit}>
-          <div className="form-fields" key={mode}>
-          {mode === 'register' && <label>Name<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={60} /></label>}
-          <label>Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
-          {mode !== 'forgot' && (
-            <PasswordField label="Password" value={password} onChange={setPassword} minLength={mode === 'register' ? 10 : 1} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} hint={mode === 'register' ? 'At least 10 characters.' : undefined} />
-          )}
-          </div>
-          <div className="form-msg" aria-live="polite">
-            {msg && <p className="msg-error" role="alert">{msg}</p>}
-            {ok && <p className="msg-ok" role="status">{ok}</p>}
-          </div>
-          <button className="btn btn-primary" disabled={busy}>{mode === 'login' ? 'Sign in' : mode === 'register' ? 'Create account' : 'Send reset link'}</button>
-        </form>
+            <form className="form" onSubmit={submit}>
+              <div className="form-fields" key={mode}>
+              {mode === 'register' && <label>Name<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={60} /></label>}
+              <label>Email address<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
+              {mode !== 'forgot' && (
+                <PasswordField label="Password" value={password} onChange={setPassword} minLength={mode === 'register' ? 10 : 1} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} hint={mode === 'register' ? 'At least 10 characters.' : undefined} />
+              )}
+              </div>
+              <div className="form-msg" aria-live="polite">
+                {msg && <p className="msg-error" role="alert">{msg}</p>}
+                {ok && <p className="msg-ok" role="status">{ok}</p>}
+              </div>
+              <button className="btn btn-primary" disabled={busy}>{mode === 'login' ? 'Sign in' : mode === 'register' ? 'Create account' : 'Send reset link'}</button>
+            </form>
 
-        {mode === 'login' && <p style={{ margin: '12px 0 0' }}><button type="button" className="linkbtn" onClick={() => { setMode('forgot'); setMsg(''); }}>Forgot your password?</button></p>}
-        {mode === 'forgot' && <p style={{ margin: '12px 0 0' }}><button type="button" className="linkbtn" onClick={() => { setMode('login'); setMsg(''); setOk(''); }}>Back to sign in</button></p>}
+            {mode === 'login' && <p style={{ margin: '12px 0 0' }}><button type="button" className="linkbtn" onClick={() => { setMode('forgot'); setMsg(''); }}>Forgot password?</button></p>}
+            {mode === 'forgot' && <p style={{ margin: '12px 0 0' }}><button type="button" className="linkbtn" onClick={() => { setMode('login'); setMsg(''); setOk(''); }}>Back to sign in</button></p>}
 
-        {mode !== 'forgot' && (
-          <>
-            <div className="divider">or</div>
-            <div className="stack">
-              {!loaded ? <span className="btn btn-ghost" aria-hidden="true" /> : options.google && <a className="btn btn-google" href="/api/learner/google"><GoogleIcon />Continue with Google</a>}
-              <button type="button" className="btn" onClick={guest} disabled={busy}>Enter as a Free Learner</button>
-              <p className="guest-note">No account needed. Your progress is saved on this device only.</p>
-            </div>
-          </>
-        )}
+            {mode !== 'forgot' && (!loaded ? null : options.google && (
+              <>
+                <div className="divider">or</div>
+                <a className="btn btn-google" href="/api/learner/google"><GoogleIcon />Continue with Google</a>
+              </>
+            ))}
+          </section>
+
+          <section className="auth-card free-card" aria-labelledby="opt-free">
+            <p className="opt-label">Option B</p>
+            <h2 id="opt-free">Free learner</h2>
+            <p className="sub">Explore courses, learn new technologies, and practise your skills without creating an account.</p>
+            <ul className="free-list">
+              <li>All courses and lessons, free</li>
+              <li>Code Lab and assessments</li>
+              <li>Progress saved on this device</li>
+            </ul>
+            <button type="button" className="btn btn-primary" onClick={guest} disabled={busy}>Continue as a Free Learner</button>
+            <p className="guest-note">No email or password. You can create an account later to keep your history across devices.</p>
+          </section>
+        </div>
+        <p className="entry-privacy">We count visits anonymously to improve DailyCards. No IP addresses are stored.</p>
       </div>
     </main>
+  );
+}
+
+function Preloader() {
+  const [gone, setGone] = useState(false);
+  useLayoutEffect(() => { try { if (sessionStorage.getItem('dc-pre')) setGone(true); else sessionStorage.setItem('dc-pre', '1'); } catch {} }, []);
+  if (gone) return null;
+  return (
+    <div className="preloader" aria-hidden="true" onAnimationEnd={(e) => { if (e.animationName === 'pre-out') setGone(true); }}>
+      <div className="pre-brand"><span className="dot" /><b>DailyCards</b></div>
+      <p>Learn and apply each day.</p>
+      <span className="pre-bar" />
+    </div>
   );
 }
 

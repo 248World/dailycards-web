@@ -22,4 +22,4 @@ export type Card = {
   reviewNote?: string;
 };
 
-export type User = { username: string; role: Role; createdAt: string };
+export type User = { username: string; role: Role; createdAt: string; owner?: boolean };

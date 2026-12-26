@@ -16,11 +16,9 @@ export type Account = {
   /** Bumped when the password changes, which invalidates every older session. */
   pwv: number;
   suspended?: boolean;
-  /** Opt-in: show this learner's display name and XP on the public leaderboard. Off unless the learner turns it on. */
-  onBoard?: boolean;
   createdAt: string;
 };
-export type PublicAccount = Pick<Account, 'id' | 'guest' | 'name' | 'email' | 'techs' | 'createdAt' | 'onBoard'>;
+export type PublicAccount = Pick<Account, 'id' | 'guest' | 'name' | 'email' | 'techs' | 'createdAt'>;
 
 export const accounts = new Collection<Account>('dc:accounts');
 const emails = new Collection<{ id: string; accountId: string }>('dc:emails');
@@ -31,7 +29,7 @@ const resets = new Collection<{ id: string; accountId: string; exp: number }>('d
 export const clearAllMemory = () => [accounts, emails, googleIds, resets].forEach((c) => c.clearMemory());
 
 export const RESET_MINUTES = 60;
-export const publicView = (a: Account): PublicAccount => ({ id: a.id, guest: a.guest, name: a.name, email: a.email, techs: a.techs, createdAt: a.createdAt, onBoard: !!a.onBoard });
+export const publicView = (a: Account): PublicAccount => ({ id: a.id, guest: a.guest, name: a.name, email: a.email, techs: a.techs, createdAt: a.createdAt });
 const newId = (prefix: string) => `${prefix}_${randomBytes(16).toString('hex')}`;
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
@@ -104,13 +102,12 @@ export async function loginWithGoogle(p: GoogleProfile): Promise<Result<Account>
   return { ok: true, value: acct };
 }
 
-export async function updateProfile(id: string, patch: { name?: unknown; techs?: unknown; onBoard?: unknown }): Promise<Account | null> {
+export async function updateProfile(id: string, patch: { name?: unknown; techs?: unknown }): Promise<Account | null> {
   const a = await accounts.get(id);
   if (!a) return null;
   const next = { ...a };
   if (patch.name !== undefined) next.name = cleanName(patch.name) || a.name;
   if (patch.techs !== undefined) next.techs = cleanTechs(patch.techs);
-  if (patch.onBoard !== undefined) next.onBoard = patch.onBoard === true && !a.guest;
   await accounts.put(next);
   return next;
 }

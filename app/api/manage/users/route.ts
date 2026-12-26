@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { currentUser, isJson } from '@/lib/session';
-import { createUser, deleteUser, listUsers } from '@/lib/users';
+import { createUser, deleteUser, listUsers, ownerName } from '@/lib/users';
 
 export const dynamic = 'force-dynamic';
 const no = (error: string, status: number) => NextResponse.json({ error }, { status });
@@ -12,7 +12,7 @@ async function adminOnly(req: Request) {
 
 export async function GET(req: Request) {
   if (!(await adminOnly(req))) return no('Not allowed.', 403);
-  return NextResponse.json({ users: [{ username: 'owner', role: 'admin', createdAt: '' }, ...(await listUsers())] });
+  return NextResponse.json({ users: [{ username: ownerName(), role: 'admin', createdAt: '', owner: true }, ...(await listUsers())] });
 }
 
 export async function POST(req: Request) {
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   if (!(await adminOnly(req))) return no('Not allowed.', 403);
   const u = new URL(req.url).searchParams.get('username') ?? '';
-  if (u === 'owner') return no('The owner account cannot be removed.', 400);
+  if (u === ownerName()) return no('The owner account cannot be removed.', 400);
   await deleteUser(u);
   return NextResponse.json({ ok: true });
 }

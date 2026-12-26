@@ -1,11 +1,11 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { NextResponse } from 'next/server';
-import { getUser } from './users';
+import { getUser, ownerName } from './users';
 import { Role } from './types';
 import { sessionSecret } from './secret';
 
 const COOKIE = 'dc_session';
-const DAYS = 7;
+const HOURS = 12; // admin sessions are short on purpose
 
 const secret = sessionSecret;
 
@@ -14,7 +14,7 @@ export const configured = () => secret() !== null;
 const mac = (data: string) => createHmac('sha256', secret()!).update(data).digest('base64url');
 
 export function makeToken(username: string): string {
-  const payload = Buffer.from(JSON.stringify({ u: username, exp: Date.now() + DAYS * 86400000 })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ u: username, exp: Date.now() + HOURS * 3600000 })).toString('base64url');
   return `${payload}.${mac(payload)}`;
 }
 
@@ -24,7 +24,7 @@ export function setSession(res: NextResponse, username: string) {
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: DAYS * 86400,
+    maxAge: HOURS * 3600,
   });
 }
 
@@ -47,7 +47,7 @@ export async function currentUser(req: Request): Promise<Me | null> {
   let data: { u: string; exp: number };
   try { data = JSON.parse(Buffer.from(payload, 'base64url').toString()); } catch { return null; }
   if (!data.u || data.exp < Date.now()) return null;
-  if (data.u === 'owner') return { username: 'owner', role: 'admin' };
+  if (data.u === ownerName()) return { username: data.u, role: 'admin' };
   const u = await getUser(data.u);
   return u ? { username: u.username, role: u.role } : null;
 }

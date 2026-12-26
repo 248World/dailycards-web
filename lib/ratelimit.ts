@@ -6,7 +6,7 @@ const g = globalThis as unknown as { __dcrl?: Map<string, { n: number; until: nu
 const mem = (g.__dcrl ??= new Map());
 
 export const clientKey = (req: Request, username: string) =>
-  `dailycards:fail:${(req.headers.get('x-forwarded-for') ?? 'local').split(',')[0].trim()}:${username}`;
+  `dailycards:fail:${clientIp(req)}:${username}`;
 
 export async function isLocked(key: string): Promise<boolean> {
   if (redis) return ((await redis.get<number>(key)) ?? 0) >= MAX;
@@ -43,4 +43,14 @@ export async function hit(key: string, max: number, windowSec: number): Promise<
   return n <= max;
 }
 
-export const clientIp = (req: Request) => (req.headers.get('x-forwarded-for') ?? 'local').split(',')[0].trim();
+/**
+ * The visitor's IP as reported by infrastructure we trust. Client-supplied headers are never believed:
+ * on Vercel the platform sets x-vercel-forwarded-for itself; elsewhere forwarded headers are used only when TRUST_PROXY=1
+ * says a proxy we control overwrites them. Otherwise every caller shares one bucket ('local'), which is stricter, not looser.
+ */
+export function clientIp(req: Request): string {
+  const h = req.headers;
+  if (process.env.VERCEL) return (h.get('x-vercel-forwarded-for') ?? h.get('x-real-ip') ?? 'local').split(',')[0].trim();
+  if (process.env.TRUST_PROXY === '1') return (h.get('x-real-ip') ?? h.get('x-forwarded-for') ?? 'local').split(',')[0].trim();
+  return 'local';
+}

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import SwRegister from '@/components/SwRegister';
+import Tracker from '@/components/Tracker';
 import Preloader from '@/components/Preloader';
 import ScrollReveal from '@/components/ScrollReveal';
 import MagneticButtons from '@/components/MagneticButtons';
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ScrollReveal />
         <MagneticButtons />
         <SwRegister />
+        <Tracker />
       </body>
     </html>
   );
