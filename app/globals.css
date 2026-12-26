@@ -820,3 +820,4 @@ input,select,textarea{font-size:16px}
 .earlier-controls .select-btn{min-width:220px}
 @media (max-width:560px){.earlier-controls>*{width:100%}.earlier-controls .select-btn{width:100%}}
 .entry-card{max-width:440px}.entry-card .entry-privacy{margin-top:14px}
+.entry-card .auth-top{justify-content:center}.entry-card h1,.entry-card>.sub{text-align:center}

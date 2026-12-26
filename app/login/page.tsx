@@ -113,11 +113,9 @@ function Form() {
             <div className="stack">
               {!loaded ? <span className="btn btn-ghost" aria-hidden="true" /> : options.google && <a className="btn btn-google" href="/api/learner/google"><GoogleIcon />Continue with Google</a>}
               <button type="button" className="btn" onClick={guest} disabled={busy}>Continue as a Free Learner</button>
-              <p className="guest-note">No account needed. Explore courses and practise your skills. Progress is saved on this device.</p>
             </div>
           </>
         )}
-        <p className="entry-privacy">We count visits anonymously. No IP addresses are stored.</p>
       </div>
     </main>
   );
