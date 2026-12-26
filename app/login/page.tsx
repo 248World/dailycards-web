@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { api, useAccount } from '@/lib/client-account';
 import PasswordField from '@/components/PasswordField';
 import GlideGroup from '@/components/GlideGroup';
+import ThemeToggle from '@/components/ThemeToggle';
 
 function GoogleIcon() {
   return (
@@ -60,7 +61,7 @@ function Form() {
   return (
     <main className="auth">
       <div className="auth-card">
-        <Link href="/" className="logo" style={{ marginBottom: 12 }}><span className="dot" aria-hidden="true" />DailyCards</Link>
+        <div className="auth-top"><Link href="/" className="logo"><span className="dot" aria-hidden="true" />DailyCards</Link><ThemeToggle /></div>
         <h1>{title}</h1>
         <p className="sub">{mode === 'forgot' ? 'Enter your email and we will send a reset link.' : mode === 'register' ? 'Free. Keep your progress anywhere.' : 'Pick up where you left off.'}</p>
 

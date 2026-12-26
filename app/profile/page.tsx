@@ -26,8 +26,8 @@ export default function ProfilePage() {
   if (!account) {
     return (
       <>
+        <SiteHeader />
         <div className="wrap">
-          <SiteHeader />
           <main className="profile" aria-busy="true"><div className="skeleton sk-hero" /><div className="skeleton sk-row" /></main>
         </div>
         <SiteFooter />
@@ -52,8 +52,8 @@ export default function ProfilePage() {
 
   return (
     <>
+    <SiteHeader />
     <div className="wrap">
-      <SiteHeader />
       <main className="profile rise-group">
         <section className="profile-hero" aria-label="Your profile">
           <div className="avatar" aria-hidden="true">

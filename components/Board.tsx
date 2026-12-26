@@ -127,6 +127,9 @@ export default function Board({ cards }: { cards: Card[] }) {
               aria-labelledby="card-title"
               onClick={(e) => e.stopPropagation()}
             >
+              <button ref={closeBtn} type="button" className="sheet-x" onClick={hide} aria-label="Close card">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
               <CardBody card={open} />
               <div className="actions">
                 <button className={`btn${pr.read[open.id] ? ' btn-primary' : ''}`} onClick={() => pr.toggleRead(open.id)} aria-pressed={!!pr.read[open.id]}>
@@ -135,7 +138,6 @@ export default function Board({ cards }: { cards: Card[] }) {
                 <button className={`btn${pr.saved.includes(open.id) ? ' btn-primary' : ''}`} onClick={() => pr.toggleSaved(open.id)} aria-pressed={pr.saved.includes(open.id)}>
                   {pr.saved.includes(open.id) ? 'Saved' : 'Save'}
                 </button>
-                <button ref={closeBtn} className="btn" onClick={hide}>Close</button>
               </div>
             </motion.div>
           </motion.div>

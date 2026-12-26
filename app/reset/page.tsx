@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/client-account';
 import PasswordField from '@/components/PasswordField';
+import ThemeToggle from '@/components/ThemeToggle';
 
 function Form() {
   const router = useRouter();
@@ -24,7 +25,7 @@ function Form() {
   return (
     <main className="auth">
       <div className="auth-card">
-        <Link href="/" className="logo" style={{ marginBottom: 24 }}><span className="dot" aria-hidden="true" />DailyCards</Link>
+        <div className="auth-top"><Link href="/" className="logo"><span className="dot" aria-hidden="true" />DailyCards</Link><ThemeToggle /></div>
         <h1>Choose a new password</h1>
         <p className="sub">Use at least 10 characters.</p>
         <form className="form" onSubmit={submit}>

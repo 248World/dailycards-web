@@ -19,11 +19,15 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: 'DailyCards', statusBarStyle: 'default' },
   icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#172554' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#F8FAFC' };
+
+// Runs before first paint so the page never flashes the wrong theme. Fixed string, no user input.
+const THEME_INIT = "(function(){var t;try{t=localStorage.getItem('dc-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t;if(t==='dark'){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#0B1120')}})();";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT }} /></head>
       <body>
         <div id="dc-splash" className="splash" role="status" aria-label="Loading DailyCards">
           <div className="splash-logo"><span className="dot" aria-hidden="true" />Daily Cards</div>

@@ -3,42 +3,40 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '@/lib/client-account';
+import ThemeToggle from './ThemeToggle';
 
 const links = [['/', 'Learn'], ['/cards', 'Daily Cards']] as const;
 
-// Slide-in side menu for small screens. The desktop header is unchanged.
+// Phone menu: a dropdown that grows out of the menu button. The same button turns into an X and closes it.
 export default function MobileMenu() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const { account, loaded } = useAccount();
   const btn = useRef<HTMLButtonElement>(null);
-  // The menu grows out of the button that opened it, and shrinks back into it when closed.
-  function openMenu() {
-    const r = btn.current?.getBoundingClientRect(), p = panel.current;
-    if (r && p) {
-      p.style.setProperty('--ox', `${r.left + r.width / 2 - (window.innerWidth - p.offsetWidth)}px`);
-      p.style.setProperty('--oy', `${r.top + r.height / 2}px`);
-    }
-    setOpen(true);
-  }
   const panel = useRef<HTMLDivElement>(null);
 
   const active = (href: string) => (href === '/' ? path === '/' || path.startsWith('/learn') : path.startsWith(href));
 
-  // Close when the page changes.
+  function toggle() {
+    if (!open) {
+      const r = btn.current?.getBoundingClientRect();
+      if (r) panel.current?.style.setProperty('--drop-top', `${Math.round(r.bottom + 8)}px`);
+    }
+    setOpen((o) => !o);
+  }
+
   useEffect(() => { setOpen(false); }, [path]);
 
-  // Lock page scroll, close on Escape, keep Tab inside the menu, and give focus back on close.
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const items = () => Array.from(panel.current?.querySelectorAll<HTMLElement>('a,button') ?? []);
-    items()[0]?.focus();
+    const cycle = () => [btn.current, ...Array.from(panel.current?.querySelectorAll<HTMLElement>('a,button') ?? [])].filter(Boolean) as HTMLElement[];
+    cycle()[1]?.focus();
     function key(e: KeyboardEvent) {
-      if (e.key === 'Escape') { setOpen(false); return; }
+      if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); return; }
       if (e.key !== 'Tab') return;
-      const f = items(); if (!f.length) return;
+      const f = cycle(); if (!f.length) return;
       const first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -46,8 +44,7 @@ export default function MobileMenu() {
     function wide() { if (window.innerWidth > 720) setOpen(false); }
     document.addEventListener('keydown', key);
     window.addEventListener('resize', wide);
-    const b = btn.current;
-    return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', key); window.removeEventListener('resize', wide); b?.focus(); };
+    return () => { document.body.style.overflow = prev; document.removeEventListener('keydown', key); window.removeEventListener('resize', wide); };
   }, [open]);
 
   const label = !loaded ? '' : !account ? 'Sign in' : account.guest ? 'Free Learner' : account.name;
@@ -55,23 +52,18 @@ export default function MobileMenu() {
 
   return (
     <div className="mobile-menu">
-      <button ref={btn} type="button" className="menu-btn" aria-label="Open menu" aria-expanded={open} aria-controls="side-menu" onClick={openMenu}>
+      <button ref={btn} type="button" className="menu-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="side-menu" onClick={toggle}>
         <span aria-hidden="true" className="burger"><i /><i /><i /></span>
       </button>
       <div className={`side-backdrop${open ? ' open' : ''}`} onClick={() => setOpen(false)} aria-hidden="true" />
-      <div id="side-menu" ref={panel} className={`side-panel${open ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Menu" aria-hidden={!open} {...(!open ? { inert: true } : {})}>
-        <div className="side-head">
-          <span className="logo"><span className="dot" aria-hidden="true" />DailyCards</span>
-          <button type="button" className="menu-btn" aria-label="Close menu" onClick={() => setOpen(false)}>
-            <span aria-hidden="true" className="x">&times;</span>
-          </button>
-        </div>
-        <nav aria-label="Main" className="side-nav">
+      <div id="side-menu" ref={panel} className={`drop-panel${open ? ' open' : ''}`} role="dialog" aria-label="Menu" aria-hidden={!open} {...(!open ? { inert: true } : {})}>
+        <nav aria-label="Main" className="drop-nav">
           {links.map(([h, l]) => (
             <Link key={h} href={h} aria-current={active(h) ? 'page' : undefined}>{l}</Link>
           ))}
         </nav>
-        <div className="side-foot">
+        <div className="drop-foot">
+          <ThemeToggle withLabel className="theme-row" />
           {loaded && <Link className="btn btn-primary" href={href}>{label}</Link>}
           {loaded && account?.guest && <Link className="btn" href="/login?mode=register">Create account</Link>}
         </div>
