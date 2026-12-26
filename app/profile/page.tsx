@@ -19,9 +19,10 @@ export default function ProfilePage() {
   const [name, setName] = useState('');
   const [msg, setMsg] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [onBoard, setOnBoard] = useState(false);
 
   useEffect(() => { if (loaded && !account) router.replace('/login'); }, [loaded, account, router]);
-  useEffect(() => { if (account) setName(account.name); }, [account]);
+  useEffect(() => { if (account) { setName(account.name); setOnBoard(!!account.onBoard); } }, [account]);
 
   if (!account) {
     return (
@@ -89,6 +90,17 @@ export default function ProfilePage() {
               <div className="form-msg" aria-live="polite">{msg && <p className={msg === 'Saved.' ? 'msg-ok' : 'msg-error'}>{msg}</p>}</div>
               <div><button className="btn btn-primary">Save changes</button></div>
             </form>
+          </section>
+        )}
+
+        {!account.guest && (
+          <section className="panel">
+            <h2>Leaderboard</h2>
+            <p className="muted" style={{ marginTop: 0 }}>Off by default. Turn it on to show your name, level and XP on the public <Link href="/leaderboard">leaderboard</Link>. Nothing else is shown, and you can turn it off at any time.</p>
+            <label className="switch-row">
+              <input type="checkbox" checked={onBoard} onChange={async (e) => { const v = e.target.checked; setOnBoard(v); const r = await api('/api/learner/profile', 'PATCH', { onBoard: v }); if (r.ok) refresh(); else { setOnBoard(!v); setMsg(r.data.error || 'Could not save.'); } }} />
+              Show me on the leaderboard
+            </label>
           </section>
         )}
 

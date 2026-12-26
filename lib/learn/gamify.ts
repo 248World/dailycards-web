@@ -23,6 +23,18 @@ const utcDay = (iso: string) => iso.slice(0, 10);
 
 export type Achievement = { id: string; title: string; description: string; earned: boolean; at: string | null };
 
+/** XP from records alone. With `since` (ISO time) only records made at or after it count; the course bonus has no timestamp, so it is all-time only. */
+export function xpFrom(recs: Rec[], completedCourses = 0, since?: string): number {
+  const inWin = (r: Rec) => !since || r.at >= since;
+  const lessons = recs.filter((r) => r.id.startsWith('l:') && counts(r) && inWin(r));
+  const exs = recs.filter((r) => r.id.startsWith('e:') && inWin(r));
+  const passes = recs.filter((r) => r.id.startsWith('a:') && inWin(r));
+  const chaps = recs.filter((r) => r.id.startsWith('c:') && inWin(r));
+  return lessons.length * XP.lesson + exs.length * XP.exercise
+    + passes.reduce((n, r) => n + XP.assessment + ((r.pct ?? 0) >= 100 ? XP.perfect : 0), 0)
+    + chaps.length * XP.chapter + (since ? 0 : completedCourses * XP.course);
+}
+
 export function computeStats(recs: Rec[], completedCourses: number, now = new Date()) {
   const lessons = recs.filter((r) => r.id.startsWith('l:'));
   const exs = recs.filter((r) => r.id.startsWith('e:'));
@@ -30,9 +42,7 @@ export function computeStats(recs: Rec[], completedCourses: number, now = new Da
   const chaps = recs.filter((r) => r.id.startsWith('c:'));
   const goodLessons = lessons.filter(counts);
 
-  const xp = goodLessons.length * XP.lesson + exs.length * XP.exercise
-    + passes.reduce((n, r) => n + XP.assessment + ((r.pct ?? 0) >= 100 ? XP.perfect : 0), 0)
-    + chaps.length * XP.chapter + completedCourses * XP.course;
+  const xp = xpFrom(recs, completedCourses);
 
   const days = [...goodLessons, ...exs, ...passes].map((r) => utcDay(r.at));
   const today = now.toISOString().slice(0, 10);

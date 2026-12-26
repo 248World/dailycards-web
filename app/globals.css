@@ -748,3 +748,27 @@ input,select,textarea{font-size:16px}
 .item-main{flex-wrap:wrap;align-items:flex-start}
 .item-main>span:first-child{flex:1 1 140px;min-width:0}
 @media (max-width:1000px){.learn-admin{grid-template-columns:1fr}}
+
+/* leaderboard + analytics */
+.board-page{padding:var(--space-6) 0 var(--space-7);max-width:720px}
+.board-page h1{font-family:var(--heading);font-size:clamp(28px,5vw,40px);margin:0 0 var(--space-2)}
+.board-page .tabs2{margin:var(--space-4) 0}
+.lb{list-style:none;margin:var(--space-4) 0 0;padding:0;border:1px solid var(--line2);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden}
+.lb li{display:grid;grid-template-columns:44px 1fr auto auto;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.lb li:last-child{border-bottom:0}
+.lb li.top .lb-rank{background:var(--achievement);color:#1b1304}
+.lb-rank{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:var(--radius-sm);background:var(--interactive-tint);color:var(--ink);font-family:var(--mono);font-weight:600;font-size:14px}
+.lb-name{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-lvl{color:var(--muted);font-size:14px}
+.lb-xp{font-family:var(--mono);font-weight:600}
+.switch-row{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}
+.switch-row input{width:20px;height:20px;accent-color:var(--interactive)}
+@media (max-width:480px){.lb li{grid-template-columns:36px 1fr auto}.lb-lvl{display:none}}
+.an-tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0 0 var(--space-4)}
+.an-tile{border:1px solid var(--line);border-radius:var(--radius-md);padding:14px;background:var(--surface)}
+.an-tile b{display:block;font-size:28px;font-family:var(--mono);color:var(--ink)}
+.an-tile span{color:var(--muted);font-size:14px}
+.an-bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin:var(--space-3) 0}
+.an-bar{flex:1;background:var(--interactive);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.an-axis{display:flex;gap:6px;font-size:11px;color:var(--muted)}.an-axis span{flex:1;text-align:center}
+.an-table{width:100%;border-collapse:collapse;font-size:15px}.an-table th,.an-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
