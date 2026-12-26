@@ -1,4 +1,5 @@
 'use client';
+import Select from '@/components/Select';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { Course, Technology } from '@/lib/learn/types';
@@ -88,10 +89,10 @@ export default function Dashboard({ technologies, courses, categories, latest }:
           <h2 id="courses-h" className="section-h">Courses</h2>
           {usedCats.length > 1 && (
             <label className="select-label">Category
-              <select value={cat} onChange={(e) => setCat(e.target.value)}>
+              <Select value={cat} onChange={(e) => setCat(e.target.value)}>
                 <option value="all">All categories</option>
                 {usedCats.map((c) => <option key={c} value={c}>{categories[c] ?? c}</option>)}
-              </select>
+              </Select>
             </label>
           )}
         </div>

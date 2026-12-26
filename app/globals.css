@@ -699,3 +699,52 @@ input,select,textarea{font-size:16px}
 .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .tile .points li{font-size:13px}
 @media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== Custom select (components/Select.tsx) ===== */
+.select-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line2);border-radius:var(--radius-sm);background:var(--surface);color:var(--text);font:inherit;font-size:16px;font-weight:400;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.select-btn:hover{border-color:var(--interactive)}
+.select-btn:focus-visible,.select-btn.open{outline:none;border-color:var(--interactive);box-shadow:0 0 0 3px var(--interactive-tint),0 0 0 1px var(--interactive)}
+.select-btn:disabled{opacity:.6;cursor:not-allowed}
+.select-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.select-chev{flex:none;color:var(--subtle);transition:transform .2s ease}
+.select-btn.open .select-chev{transform:rotate(180deg)}
+.select-required{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0;padding:0;border:0}
+.select-list{position:fixed;z-index:200;overflow-y:auto;overscroll-behavior:contain;padding:4px;background:var(--surface);border:1px solid var(--line2);border-radius:var(--radius-md);box-shadow:var(--shadow-3);animation:dc-pop-in .16s cubic-bezier(.2,.8,.2,1) both}
+.select-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--radius-sm);font-size:16px;color:var(--text);cursor:pointer;user-select:none}
+.select-opt.active{background:var(--interactive-tint)}
+.select-opt.selected{font-weight:600;color:var(--interactive-hover)}
+.select-opt.disabled{opacity:.5;cursor:not-allowed}
+@media (hover:hover) and (pointer:fine){.select-opt{min-height:38px}}
+@keyframes dc-pop-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.select-list{animation:none}.select-chev{transition:none}}
+.select-label .select-btn{min-width:200px;width:auto}
+@media (max-width:560px){.select-label .select-btn{width:100%}}
+
+/* admin structure */
+.btn-sm{min-height:36px;padding:0 12px;font-size:14px;box-shadow:none}
+.admin-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+.admin-who{font-size:14px;color:var(--muted);margin-right:6px}
+.admin-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--space-5);align-items:start;padding-bottom:var(--space-7)}
+.admin-split .admin-list{order:1}
+.admin-split .admin-editor{order:2;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;margin:0;max-width:none}
+.admin-list h2 .count,.panel h2 .count{font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--line2);border-radius:4px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+.admin-list>div{padding:12px 4px;border-bottom:1px solid var(--line);display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.admin-list>div:hover{background:var(--interactive-tint)}
+.row-actions{gap:6px}
+.item-list li{border-color:var(--line)}
+.item-list li:hover{border-color:var(--line2);background:var(--interactive-tint)}
+.item-list li.sel{box-shadow:inset 0 0 0 1px var(--interactive)}
+.learn-admin>.panel:first-child{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;margin-top:0}
+.learn-admin>.panel:last-child{margin-top:0}
+@media (max-width:1000px){
+  .admin-split{grid-template-columns:1fr}
+  .admin-split .admin-editor{order:0;position:static;max-height:none}
+  .admin-actions{justify-content:flex-start}
+  .learn-admin>.panel:first-child{position:static;max-height:none}
+}
+.admin-list{max-width:none;padding-bottom:0;gap:8px}
+.admin-list>div{border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);padding:12px 14px}
+.learn-admin{grid-template-columns:minmax(280px,380px) 1fr;margin-top:var(--space-4)}
+.item-main{flex-wrap:wrap;align-items:flex-start}
+.item-main>span:first-child{flex:1 1 140px;min-width:0}
+@media (max-width:1000px){.learn-admin{grid-template-columns:1fr}}

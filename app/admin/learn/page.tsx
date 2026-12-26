@@ -1,5 +1,6 @@
 'use client';
 
+import Select from '@/components/Select';
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import CodeRunner from '@/components/CodeRunner';
@@ -119,7 +120,7 @@ export default function AdminLearn() {
     <div className="wrap">
       <header className="top" style={{ padding: '22px 0' }}>
         <div className="logo"><span className="dot" aria-hidden="true" />Course content</div>
-        <div style={{ display: 'flex', gap: 8 }}><Link className="btn" href="/admin">Daily cards admin</Link><Link className="btn" href="/">View site</Link></div>
+        <div className="admin-actions"><Link className="btn btn-sm" href="/admin">Daily cards admin</Link><Link className="btn btn-sm" href="/">View site</Link></div>
       </header>
 
       <div className="filters" role="group" aria-label="Content type">
@@ -135,16 +136,16 @@ export default function AdminLearn() {
           {ai.configured === false && <p className="msg-error">Not set up yet: add <code>GEMINI_API_KEY</code> (free from Google AI Studio) in the Vercel environment variables, then redeploy.</p>}
           <form className="form" style={{ maxWidth: 640 }} onSubmit={(e) => { e.preventDefault(); generate(); }}>
             <label>Chapter
-              <select required value={ai.chapterId} onChange={(e) => setAi({ ...ai, chapterId: e.target.value })}>
+              <Select required value={ai.chapterId} onChange={(e) => setAi({ ...ai, chapterId: e.target.value })}>
                 <option value="">Choose a chapter…</option>
                 {data.chapters.map((c) => <option key={c.id} value={c.id}>{data.courses.find((x) => x.id === c.courseId)?.title} – {c.title}</option>)}
-              </select>
+              </Select>
             </label>
             <label>Draft
-              <select value={ai.kind} onChange={(e) => setAi({ ...ai, kind: e.target.value })}>
+              <Select value={ai.kind} onChange={(e) => setAi({ ...ai, kind: e.target.value })}>
                 <option value="lesson">A lesson</option>
                 <option value="questions">Quiz questions (from this chapter&apos;s lessons)</option>
-              </select>
+              </Select>
             </label>
             {ai.kind === 'lesson' ? (
               <>
@@ -184,22 +185,22 @@ export default function AdminLearn() {
           <div className="panel">
             {tab === 'chapters' && (
               <label className="select-label">Course
-                <select value={courseId} onChange={(e) => { setParent({ ...parent, course: e.target.value }); setEditing(null); }}>
+                <Select value={courseId} onChange={(e) => { setParent({ ...parent, course: e.target.value }); setEditing(null); }}>
                   {data.courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-                </select>
+                </Select>
               </label>
             )}
             {(tab === 'lessons' || tab === 'questions' || tab === 'exercises') && (
               <>
                 <label className="select-label">Course
-                  <select value={courseId} onChange={(e) => { setParent({ ...parent, course: e.target.value, chapter: '' }); setEditing(null); }}>
+                  <Select value={courseId} onChange={(e) => { setParent({ ...parent, course: e.target.value, chapter: '' }); setEditing(null); }}>
                     {data.courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-                  </select>
+                  </Select>
                 </label>
                 <label className="select-label" style={{ marginTop: 8 }}>Chapter
-                  <select value={chapterSel} onChange={(e) => { setParent({ ...parent, chapter: e.target.value }); setEditing(null); }}>
+                  <Select value={chapterSel} onChange={(e) => { setParent({ ...parent, chapter: e.target.value }); setEditing(null); }}>
                     {chaptersHere.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-                  </select>
+                  </Select>
                 </label>
               </>
             )}
@@ -236,14 +237,14 @@ export default function AdminLearn() {
                 </label>}
                 {tab === 'courses' && (
                   <>
-                    <label>Technology<select value={editing.techId} onChange={(e) => set('techId', e.target.value)}>{data.technologies.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-                    <label>Category<select value={editing.category} onChange={(e) => set('category', e.target.value)}>{CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}</select></label>
-                    <label>Difficulty<select value={editing.difficulty} onChange={(e) => set('difficulty', e.target.value)}><option>beginner</option><option>intermediate</option><option>advanced</option></select></label>
+                    <label>Technology<Select value={editing.techId} onChange={(e) => set('techId', e.target.value)}>{data.technologies.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select></label>
+                    <label>Category<Select value={editing.category} onChange={(e) => set('category', e.target.value)}>{CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}</Select></label>
+                    <label>Difficulty<Select value={editing.difficulty} onChange={(e) => set('difficulty', e.target.value)}><option>beginner</option><option>intermediate</option><option>advanced</option></Select></label>
                     <label>Minutes<input type="number" min={0} value={editing.minutes} onChange={(e) => set('minutes', Number(e.target.value))} /></label>
                   </>
                 )}
                 {tab === 'technologies' && (
-                  <label>Category<select value={editing.category} onChange={(e) => set('category', e.target.value)}>{CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}</select></label>
+                  <label>Category<Select value={editing.category} onChange={(e) => set('category', e.target.value)}>{CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}</Select></label>
                 )}
                 {(tab === 'courses' || tab === 'chapters') && (
                   <>
@@ -262,10 +263,10 @@ export default function AdminLearn() {
                 )}
                 {tab === 'exercises' && (
                   <label>Exercise type
-                    <select value={editing.kind ?? 'code'} disabled={!isNew} onChange={(e) => set('kind', e.target.value)}>
+                    <Select value={editing.kind ?? 'code'} disabled={!isNew} onChange={(e) => set('kind', e.target.value)}>
                       <option value="code">JavaScript code (runs in the browser)</option>
                       <option value="terminal">Guided terminal (commands checked on the server)</option>
-                    </select>
+                    </Select>
                   </label>
                 )}
                 {tab === 'exercises' && editing.kind === 'terminal' && (
@@ -326,13 +327,13 @@ export default function AdminLearn() {
                 {tab === 'questions' && (
                   <>
                     <label>Question type
-                      <select value={editing.kind} onChange={(e) => { const k = e.target.value; set('kind', k); set('correct', k === 'true_false' ? 'true' : 'a'); }}>
+                      <Select value={editing.kind} onChange={(e) => { const k = e.target.value; set('kind', k); set('correct', k === 'true_false' ? 'true' : 'a'); }}>
                         <option value="multiple_choice">Multiple choice</option>
                         <option value="true_false">True / false</option>
                         <option value="code_output">What does this code output?</option>
                         <option value="conceptual">Conceptual</option>
                         <option value="reasoning">Reasoning</option>
-                      </select>
+                      </Select>
                     </label>
                     <label>Question<textarea rows={3} required value={editing.prompt} onChange={(e) => set('prompt', e.target.value)} /></label>
                     {(editing.kind === 'code_output' || editing.code) && (
@@ -340,7 +341,7 @@ export default function AdminLearn() {
                     )}
                     {editing.kind === 'true_false' ? (
                       <label>Correct answer
-                        <select value={editing.correct} onChange={(e) => set('correct', e.target.value)}><option value="true">True</option><option value="false">False</option></select>
+                        <Select value={editing.correct} onChange={(e) => set('correct', e.target.value)}><option value="true">True</option><option value="false">False</option></Select>
                       </label>
                     ) : (
                       <fieldset style={{ border: '1px solid var(--border, #ddd)', borderRadius: 8, padding: 12 }}>
@@ -358,7 +359,7 @@ export default function AdminLearn() {
                       </fieldset>
                     )}
                     <label>Explanation (shown after the attempt)<textarea rows={3} value={editing.explanation ?? ''} onChange={(e) => set('explanation', e.target.value)} /></label>
-                    <label>Difficulty<select value={editing.difficulty} onChange={(e) => set('difficulty', e.target.value)}><option>beginner</option><option>intermediate</option><option>advanced</option></select></label>
+                    <label>Difficulty<Select value={editing.difficulty} onChange={(e) => set('difficulty', e.target.value)}><option>beginner</option><option>intermediate</option><option>advanced</option></Select></label>
                   </>
                 )}
                 {tab === 'lessons' && (
@@ -374,7 +375,7 @@ export default function AdminLearn() {
                   </>
                 )}
                 <label>Status
-                  <select value={editing.status} onChange={(e) => set('status', e.target.value)}>
+                  <Select value={editing.status} onChange={(e) => set('status', e.target.value)}>
                     <option value="draft">Draft (hidden)</option>
                     {tab === 'questions' ? (
                       <>
@@ -382,7 +383,7 @@ export default function AdminLearn() {
                         <option value="retired" disabled={!admin}>Retired (never used)</option>
                       </>
                     ) : <option value="published" disabled={!admin}>Published (live)</option>}
-                  </select>
+                  </Select>
                 </label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button className="btn btn-primary" disabled={!canEdit(editing)}>Save</button>

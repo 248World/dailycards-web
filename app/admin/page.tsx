@@ -1,5 +1,6 @@
 'use client';
 
+import Select from '@/components/Select';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import CardBody from '@/components/CardBody';
 import { Card, Role, Tone, User } from '@/lib/types';
@@ -128,11 +129,11 @@ function Panel({ me, msg, setMsg, onLogout }: { me: Me; msg: string; setMsg: (s:
     <main className="wrap">
       <header className="top" style={{ padding: '22px 0' }}>
         <div className="logo"><span className="dot" aria-hidden="true" />DailyCards admin</div>
-        <div className="row">
-          <span className="msg">{me.username} ({admin ? 'publisher' : 'writer'})</span>
-          <a className="pill" href="/admin/learn">Course content</a>
-          <a className="pill" href="/">View site</a>
-          <button className="pill" onClick={onLogout}>Sign out</button>
+        <div className="admin-actions">
+          <span className="admin-who">{me.username} · {admin ? 'publisher' : 'writer'}</span>
+          <a className="btn btn-sm" href="/admin/learn">Course content</a>
+          <a className="btn btn-sm" href="/">View site</a>
+          <button className="btn btn-sm" onClick={onLogout}>Sign out</button>
         </div>
       </header>
 
@@ -148,7 +149,8 @@ function Panel({ me, msg, setMsg, onLogout }: { me: Me; msg: string; setMsg: (s:
       {tab === 'cards' && (
         <>
           {admin && review.length > 0 && <p className="note-review"><b>{review.length}</b> card{review.length > 1 ? 's' : ''} waiting for your review.</p>}
-          <form className="form" onSubmit={save}>
+          <div className="admin-split">
+          <form className="form admin-editor" onSubmit={save}>
             <h2>{editingId ? 'Edit card' : 'New card'}</h2>
             <label>Publish date (a card shows on this day once it is published)<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
             <label>Tag (e.g. 16 THE IDEA)<input value={f.tag} onChange={set('tag')} required /></label>
@@ -171,8 +173,8 @@ function Panel({ me, msg, setMsg, onLogout }: { me: Me; msg: string; setMsg: (s:
           </form>
           {showPreview && <div className="sheet" style={{ marginBottom: 24, maxWidth: 640 }}><CardBody card={preview} /></div>}
 
-          <div className="list">
-            <h2>{admin ? 'All cards' : 'My cards'}</h2>
+          <div className="list admin-list">
+            <h2>{admin ? 'All cards' : 'My cards'} <span className="count">{active.length}</span></h2>
             {active.length === 0 && <p className="msg">No cards yet.</p>}
             {active.map((c) => {
               const st = statusOf(c);
@@ -183,18 +185,19 @@ function Panel({ me, msg, setMsg, onLogout }: { me: Me; msg: string; setMsg: (s:
                     {c.publishOn} &middot; <b>{c.title}</b> <span className={`st st-${st}`}>{label[st]}</span>
                     <small style={{ display: 'block', color: 'var(--g550)' }}>by {c.createdBy ?? 'unknown'}{c.reviewNote ? ` · note: ${c.reviewNote}` : ''}</small>
                   </span>
-                  <span className="row">
-                    {(admin || (mine && st === 'draft')) && <button className="btn" onClick={() => edit(c)}>Edit</button>}
-                    {(admin || mine) && st === 'draft' && <button className="btn" onClick={() => act(c, 'submit')}>Submit</button>}
-                    {admin && st === 'review' && <button className="btn btn-primary" onClick={() => act(c, 'approve')}>Approve</button>}
-                    {admin && st === 'review' && <button className="btn" onClick={() => { const n = window.prompt('What needs to change?') ; if (n !== null) act(c, 'reject', n); }}>Send back</button>}
-                    {admin && st === 'draft' && <button className="btn btn-primary" onClick={() => act(c, 'approve')}>Publish</button>}
-                    {admin && st === 'published' && <button className="btn" onClick={() => act(c, 'unpublish')}>Unpublish</button>}
-                    {(admin || (mine && st === 'draft')) && <button className="btn" onClick={() => { if (window.confirm(`Move "${c.title}" to trash?`)) act(c, 'trash'); }}>Trash</button>}
+                  <span className="row row-actions">
+                    {(admin || (mine && st === 'draft')) && <button className="btn btn-sm" onClick={() => edit(c)}>Edit</button>}
+                    {(admin || mine) && st === 'draft' && <button className="btn btn-sm" onClick={() => act(c, 'submit')}>Submit</button>}
+                    {admin && st === 'review' && <button className="btn btn-sm btn-primary" onClick={() => act(c, 'approve')}>Approve</button>}
+                    {admin && st === 'review' && <button className="btn btn-sm" onClick={() => { const n = window.prompt('What needs to change?') ; if (n !== null) act(c, 'reject', n); }}>Send back</button>}
+                    {admin && st === 'draft' && <button className="btn btn-sm btn-primary" onClick={() => act(c, 'approve')}>Publish</button>}
+                    {admin && st === 'published' && <button className="btn btn-sm" onClick={() => act(c, 'unpublish')}>Unpublish</button>}
+                    {(admin || (mine && st === 'draft')) && <button className="btn btn-sm" onClick={() => { if (window.confirm(`Move "${c.title}" to trash?`)) act(c, 'trash'); }}>Trash</button>}
                   </span>
                 </div>
               );
             })}
+          </div>
           </div>
         </>
       )}
@@ -207,7 +210,7 @@ function Panel({ me, msg, setMsg, onLogout }: { me: Me; msg: string; setMsg: (s:
             <div key={c.id}>
               <span>{c.publishOn} &middot; <b>{c.title}</b></span>
               <span className="row">
-                <button className="btn" onClick={() => act(c, 'restore')}>Restore</button>
+                <button className="btn btn-sm" onClick={() => act(c, 'restore')}>Restore</button>
                 <button className="btn" onClick={() => { if (window.confirm(`Delete "${c.title}" forever? This cannot be undone.`)) act(c, 'purge'); }}>Delete forever</button>
               </span>
             </div>
@@ -248,10 +251,10 @@ function Team({ setMsg }: { setMsg: (s: string) => void }) {
         <label>Username (lowercase)<input value={u} onChange={(e) => setU(e.target.value)} required /></label>
         <label>Temporary password (10+ characters)<input type="password" value={p} onChange={(e) => setP(e.target.value)} required autoComplete="new-password" /></label>
         <label>Role
-          <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
+          <Select value={role} onChange={(e) => setRole(e.target.value as Role)}>
             <option value="writer">Writer: can write drafts and submit them</option>
             <option value="admin">Publisher: can approve, publish and manage the team</option>
-          </select>
+          </Select>
         </label>
         <div className="row"><button className="btn btn-primary">Add member</button></div>
       </form>
