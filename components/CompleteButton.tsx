@@ -3,10 +3,10 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '@/lib/client-account';
 
-type Props = { ticket?: string; lessonId: string; courseId: string; done: boolean; nextHref: string | null };
+type Props = { ticket?: string; lessonId: string; courseId: string; done: boolean; nextHref: string | null; variant?: 'dock' };
 
 /** Marks the lesson complete on the server, then moves on. Creates a free-player session first if the visitor has none. */
-export default function CompleteButton({ ticket = '', lessonId, courseId, done, nextHref }: Props) {
+export default function CompleteButton({ ticket = '', lessonId, courseId, done, nextHref, variant }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -29,11 +29,11 @@ export default function CompleteButton({ ticket = '', lessonId, courseId, done, 
   }
 
   return (
-    <div className="complete">
+    <div className={variant === 'dock' ? 'complete complete-dock' : 'complete'}>
       {isDone
-        ? <p className="msg-ok" role="status">Lesson completed ✓</p>
-        : <button className="btn btn-accent" onClick={complete} disabled={busy}>{nextHref ? 'Complete and continue' : 'Complete lesson'}</button>}
-      {msg && <p className="msg-ok" role="status">{msg}</p>}
+        ? <p className="msg-ok cr-done" role="status">{variant === 'dock' ? 'Completed ✓' : 'Lesson completed ✓'}</p>
+        : <button className="btn btn-accent" onClick={complete} disabled={busy}>{variant === 'dock' ? (nextHref ? 'Mark complete & continue' : 'Mark as completed') : (nextHref ? 'Complete and continue' : 'Complete lesson')}</button>}
+      {msg && <p className="msg-ok cr-msg" role="status">{msg}</p>}
       <span hidden data-course={courseId} />
     </div>
   );

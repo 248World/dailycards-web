@@ -33,7 +33,8 @@ export type Block =
   | { type: 'code'; language: string; code: string }
   | { type: 'note'; kind: 'important' | 'mistake' | 'tip'; text: string }
   | { type: 'list'; items: string[] }
-  | { type: 'image'; src: string; alt: string };
+  | { type: 'image'; src: string; alt: string }
+  | { type: 'table'; head: string[]; rows: string[][] };
 
 export type Lesson = {
   id: string; chapterId: string; title: string; order: number; status: Status;

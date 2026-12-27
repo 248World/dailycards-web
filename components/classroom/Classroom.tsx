@@ -1,0 +1,136 @@
+'use client';
+import Link from 'next/link';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import ThemeToggle from '@/components/ThemeToggle';
+import CourseSidebar from './CourseSidebar';
+import LessonPanel from './LessonPanel';
+import Icon from './icons';
+import type { ClassroomData, PanelData } from './types';
+
+const PREFS = 'dc-cr';
+type Drawer = null | 'side' | 'panel';
+
+/**
+ * The lesson workspace: course menu on the left, the lesson in the middle, lesson details on the right.
+ * From 1100px up both side columns sit beside the lesson and can be collapsed. Below that they become drawers.
+ * Reading mode hides everything except the lesson and the lesson navigation.
+ */
+export default function Classroom({ data, panel, dock, children }: { data: ClassroomData; panel: PanelData; dock: ReactNode; children: ReactNode }) {
+  const [sideOff, setSideOff] = useState(false);
+  const [panelOff, setPanelOff] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const [drawer, setDrawer] = useState<Drawer>(null);
+  const [wide, setWide] = useState(true);
+  const [read, setRead] = useState(0);
+  const loaded = useRef(false);
+  const opener = useRef<HTMLElement | null>(null);
+  const sideRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    try { const s = JSON.parse(localStorage.getItem(PREFS) || '{}'); setSideOff(!!s.side); setPanelOff(!!s.panel); setFocus(!!s.focus); } catch { /* defaults */ }
+    loaded.current = true;
+  }, []);
+  useEffect(() => { if (loaded.current) try { localStorage.setItem(PREFS, JSON.stringify({ side: sideOff, panel: panelOff, focus })); } catch { /* ignore */ } }, [sideOff, panelOff, focus]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width:1100px)');
+    const on = () => { setWide(mq.matches); if (mq.matches) setDrawer(null); };
+    on(); mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+
+  const closeDrawer = useCallback(() => { setDrawer(null); opener.current?.focus(); }, []);
+  const navigated = useCallback(() => setDrawer(null), []);
+
+  // Escape closes a drawer first, then leaves reading mode. Tab stays inside an open drawer.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { if (drawer) closeDrawer(); else if (focus) setFocus(false); return; }
+      if (e.key !== 'Tab' || !drawer) return;
+      const box = (drawer === 'side' ? sideRef : panelRef).current;
+      const f = box ? Array.from(box.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),[tabindex="0"]')).filter((x) => x.offsetParent !== null) : [];
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [drawer, focus, closeDrawer]);
+
+  useEffect(() => {
+    if (!drawer) return;
+    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    (drawer === 'side' ? sideRef : panelRef).current?.querySelector<HTMLElement>('a[href],button')?.focus();
+    return () => { document.body.style.overflow = prev; };
+  }, [drawer]);
+
+  useEffect(() => {
+    let raf = 0;
+    const calc = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setRead(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(calc); };
+    calc(); window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on);
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); if (raf) cancelAnimationFrame(raf); };
+  }, [data.lessonId]);
+
+  const toggleSide = (e: React.MouseEvent<HTMLElement>) => { if (wide) setSideOff((v) => !v); else { opener.current = e.currentTarget; setDrawer((d) => (d === 'side' ? null : 'side')); } };
+  const togglePanel = (e: React.MouseEvent<HTMLElement>) => { if (wide) setPanelOff((v) => !v); else { opener.current = e.currentTarget; setDrawer((d) => (d === 'panel' ? null : 'panel')); } };
+  const sideExpanded = wide ? !sideOff : drawer === 'side';
+  const panelExpanded = wide ? !panelOff : drawer === 'panel';
+  const modal = !wide && drawer;
+
+  return (
+    <div className={`classroom${focus ? ' is-focus' : ''}${sideOff ? ' side-off' : ''}${panelOff ? ' panel-off' : ''}`} data-drawer={drawer ?? ''}>
+      <a className="cr-skip" href="#lesson-main">Skip to the lesson</a>
+      <header className="cr-top">
+        {!focus && (
+          <button type="button" className="cr-btn" onClick={toggleSide} aria-expanded={sideExpanded} aria-controls="cr-side" aria-label={sideExpanded ? 'Hide course menu' : 'Show course menu'}>
+            <Icon n="menu" />
+          </button>
+        )}
+        <Link href="/" className="logo cr-logo" aria-label="DailyCards home"><span className="dot" aria-hidden="true" /><span className="cr-logo-t">DailyCards</span></Link>
+        <nav className="cr-crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><Link href={`/learn/${data.courseId}`}>{data.courseTitle}</Link></li>
+            <li className="cr-crumb-ch" aria-current="page"><span>{data.chapterTitle}</span></li>
+          </ol>
+        </nav>
+        <p className="cr-where" aria-label={`Lesson ${data.lessonNo} of ${data.lessonCount}`}><b>{data.lessonNo}</b><span aria-hidden="true">/{data.lessonCount}</span><span className="cr-where-l"> lessons</span></p>
+        <div className="cr-actions">
+          <Link className="cr-btn cr-btn-t" href={`/learn/${data.courseId}`}><Icon n="book" /><span>Course</span></Link>
+          <button type="button" className={`cr-btn cr-btn-t${focus ? ' is-on' : ''}`} onClick={() => { setFocus((v) => !v); setDrawer(null); }} aria-pressed={focus} title={focus ? 'Leave reading mode (Esc)' : 'Reading mode'}>
+            <Icon n={focus ? 'x' : 'focus'} /><span>{focus ? 'Exit reading mode' : 'Reading mode'}</span>
+          </button>
+          {!focus && (
+            <button type="button" className="cr-btn" onClick={togglePanel} aria-expanded={panelExpanded} aria-controls="cr-panel" aria-label={panelExpanded ? 'Hide lesson details' : 'Show lesson details'}>
+              <Icon n="panel" />
+            </button>
+          )}
+          <ThemeToggle />
+        </div>
+      </header>
+      <div className="cr-read" aria-hidden="true"><span style={{ transform: `scaleX(${read})` }} /></div>
+
+      <div className="cr-body">
+        <aside id="cr-side" ref={sideRef} className="cr-side" aria-label="Course navigation" role={modal && drawer === 'side' ? 'dialog' : undefined} aria-modal={modal && drawer === 'side' ? true : undefined}>
+          {drawer === 'side' && <button type="button" className="cr-close" onClick={closeDrawer} aria-label="Close course menu"><Icon n="x" /></button>}
+          <CourseSidebar data={data} onNavigate={navigated} />
+        </aside>
+        <main id="lesson-main" className="cr-main" tabIndex={-1}>
+          {children}
+          {dock}
+        </main>
+        <aside id="cr-panel" ref={panelRef} className="cr-panel" aria-label="Lesson details" role={modal && drawer === 'panel' ? 'dialog' : undefined} aria-modal={modal && drawer === 'panel' ? true : undefined}>
+          {drawer === 'panel' && <button type="button" className="cr-close" onClick={closeDrawer} aria-label="Close lesson details"><Icon n="x" /></button>}
+          <LessonPanel p={panel} lessonId={data.lessonId} onNavigate={navigated} />
+        </aside>
+      </div>
+      {drawer && <button type="button" className="cr-backdrop" onClick={closeDrawer} aria-label="Close" tabIndex={-1} />}
+    </div>
+  );
+}

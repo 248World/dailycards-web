@@ -88,3 +88,44 @@ test('editing a lesson keeps the previous text as a version', async () => {
   assert.equal(v.length, 2); assert.ok(v.some((x) => x.lesson.body === l.body));
   assert.equal((await lessonsOf('js-variables')).length, 4);
 });
+
+import { headingId, lessonFacts } from '../lib/learn/markdown.ts';
+import { highlight } from '../lib/learn/highlight.ts';
+
+test('tables parse with a header, rows padded to the header width', () => {
+  const b = parseBody('intro\n\n| Name | Type |\n|------|:----:|\n| a | b |\n| c |\n\nafter');
+  assert.equal(b[1].type, 'table');
+  const t = b[1] as { head: string[]; rows: string[][] };
+  assert.deepEqual(t.head, ['Name', 'Type']);
+  assert.deepEqual(t.rows, [['a', 'b'], ['c', '']]);
+  assert.equal(b[2].type, 'text');
+});
+
+test('a lone pipe line without a rule row stays a paragraph', () => {
+  assert.equal(parseBody('| not | a table |')[0].type, 'text');
+});
+
+test('lessonFacts lists sections, important notes and unique https links only', () => {
+  const f = lessonFacts('## One\n\nSee [docs](https://a.dev) and [again](https://a.dev).\n\n### Two\n\n> Important: keep **this**.\n\n> Tip: nope\n\n[bad](javascript:alert(1))');
+  assert.deepEqual(f.sections.map((s) => s.text), ['One', 'Two']);
+  assert.equal(f.sections[0].id, headingId(0, 'One'));
+  assert.deepEqual(f.concepts, ['keep this.']);
+  assert.deepEqual(f.resources, [{ text: 'docs', href: 'https://a.dev' }]);
+});
+
+test('highlight classifies tokens and never loses or alters the source text', () => {
+  const src = 'const n = 42; // hi\nprint("x");\nclass Foo {}';
+  const t = highlight(src, 'js');
+  assert.equal(t.map((x) => x.v).join(''), src);
+  const kinds = (v: string) => t.find((x) => x.v === v)?.t;
+  assert.equal(kinds('const'), 'kw'); assert.equal(kinds('42'), 'num'); assert.equal(kinds('// hi'), 'com');
+  assert.equal(kinds('print'), 'fn'); assert.equal(kinds('"x"'), 'str'); assert.equal(kinds('Foo'), 'type');
+});
+
+test('highlight handles html, css, shell and unknown languages without changing text', () => {
+  for (const [lang, src] of [['html', '<!-- c --><a href="/x" id=y>hi</a>'], ['css', 'a:hover{color:#fff;margin:4px}'], ['bash', 'echo "$HOME" # go'], ['sql', 'SELECT * FROM t;'], ['text', '<b>raw</b>'], ['js', 'let s = "unterminated']] as const) {
+    assert.equal(highlight(src, lang).map((x) => x.v).join(''), src, lang);
+  }
+  assert.equal(highlight('<b>', 'text').length, 1);
+  assert.equal(highlight('a:hover{color:red}', 'css').find((x) => x.v === 'color')?.t, 'attr');
+});
