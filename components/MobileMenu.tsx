@@ -8,7 +8,7 @@ import LangSwitch from './LangSwitch';
 import { useT } from './I18n';
 import { useAuthModal } from './AuthModal';
 
-const links = [['/', 'Learn'], ['/cards', 'Daily Cards']] as const;
+const links = [['/', 'Learn'], ['/cards', 'Card of the Day']] as const;
 
 // Phone menu: a panel that slides in from the right, full height. The same button turns into an X and closes it.
 export default function MobileMenu() {

@@ -10,7 +10,7 @@ export default function SiteFooter() {
         <p className="foot-brand">{t('Powered by')} <a href="https://varnexsolutions.com" target="_blank" rel="noopener noreferrer">Varnex Solutions</a></p>
         <nav aria-label={t('Footer')} className="foot-nav">
           <Link href="/">{t('Learn')}</Link>
-          <Link href="/cards">{t('Daily Cards')}</Link>
+          <Link href="/cards">{t('Card of the Day')}</Link>
           <Link href="/profile">{t('Profile')}</Link>
         </nav>
       </div>

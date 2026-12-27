@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useT } from './I18n';
 
-const links = [['/', 'Learn'], ['/cards', 'Daily Cards']] as const;
+const links = [['/', 'Learn'], ['/cards', 'Card of the Day']] as const;
 
 export default function NavLinks() {
   const path = usePathname();

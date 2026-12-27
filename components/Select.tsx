@@ -134,7 +134,6 @@ export default function Select({ value, onChange, disabled, required, children, 
               onPointerEnter={() => !o.disabled && setActive(i)} onClick={() => choose(i)}
             >
               <span>{o.label}</span>
-              {i === selIndex && <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" /></svg>}
             </div>
           ))}
         </div>,

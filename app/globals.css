@@ -842,7 +842,7 @@ input,select,textarea{font-size:16px}
 :root{--brand:'LogoFont',var(--heading)}
 .logo,.splash-logo,.splash p,.pre-brand,.preloader p{font-family:var(--brand)}
 .logo,.pre-brand,.splash-logo{letter-spacing:0}
-.foot-brand a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}.foot-brand a:hover{color:var(--interactive-hover)}
+.foot-brand a{color:var(--ink);font-weight:600;text-decoration:none}.foot-brand a:hover{color:var(--interactive-hover)}
 
 /* language picker */
 .lang-switch{position:relative}
@@ -1115,3 +1115,23 @@ body:has(.classroom){overflow-x:clip}
 @media (max-width:639px){.cr-crumbs{display:none}.cr-where{flex:1}.cr-where-l{display:inline}}
 .upsell{background:transparent;border:1px solid var(--line2)}
 .perks{list-style:disc;padding-left:20px}.perks li{padding-left:0}.perks li::before{display:none}
+
+/* ===== simple, flat lists: menu rows, dropdown rows, mobile footer ===== */
+.select-opt.selected{font-weight:600;color:var(--text);background:var(--g150)}
+.select-opt.active{background:var(--g100)}.select-opt.selected.active{background:var(--g150)}
+.drop-title{height:56px;font-size:16px;border-bottom:1px solid var(--line)}
+.drop-acct{border-bottom:0;padding:16px 16px 8px}
+.drop-nav{padding:4px 8px;gap:2px}
+.drop-nav a{min-height:40px;padding:0 12px;border-radius:8px;border-bottom:0;font-size:15px;font-weight:500;color:var(--text);display:flex;align-items:center}
+.drop-nav a[aria-current=page]{background:var(--g150);font-weight:600}
+.drop-foot{border-top:0;padding:8px 16px calc(16px + env(safe-area-inset-bottom))}
+.drop-panel .theme-row,.drop-panel .lang-row .lang-btn{border:0;background:none;min-height:40px;font-size:15px;border-radius:8px}
+.drop-panel .theme-row:hover,.drop-panel .lang-row .lang-btn:hover{background:var(--g100)}
+.cr-l-in{border-radius:8px;font-size:14.5px}.cr-l.is-current>.cr-l-in{font-weight:600}
+.cr-ch-h{font-weight:600}
+@media (max-width:720px){
+  .foot-inner{flex-direction:column;align-items:stretch;gap:var(--space-3)}
+  .foot-brand{text-align:left}
+  .foot-nav{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:var(--space-3)}
+  .foot-nav a{padding:8px 0}
+}

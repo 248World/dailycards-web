@@ -7,7 +7,7 @@ export const asLang = (v: unknown): Lang => (v === 'fr' ? 'fr' : 'en');
 
 const fr: Record<string, string> = {
   // header, menu, footer
-  'Learn': 'Apprendre', 'Daily Cards': 'Cartes du jour', 'Sign in': 'Se connecter', 'Free Learner': 'Apprenant libre',
+  'Learn': 'Apprendre', 'Daily Cards': 'Cartes du jour', 'Card of the Day': 'Carte du jour', 'Sign in': 'Se connecter', 'Free Learner': 'Apprenant libre',
   'Open menu': 'Ouvrir le menu', 'Close menu': 'Fermer le menu', 'Menu': 'Menu', 'Main': 'Principal', 'Dark theme': 'Thème sombre', 'Create account': 'Créer un compte',
   'Language': 'Langue', 'Powered by': 'Propulsé par', 'Profile': 'Profil', 'Footer': 'Pied de page',
   // login
