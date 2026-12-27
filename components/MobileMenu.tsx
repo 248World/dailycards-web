@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from '@/lib/client-account';
 import ThemeToggle from './ThemeToggle';
-import LangSwitch from './LangSwitch';
+import LangToggle from './LangToggle';
 import { useT } from './I18n';
 import { useAuthModal } from './AuthModal';
 
@@ -81,8 +81,8 @@ export default function MobileMenu() {
           {loaded && account && <Link href="/profile" aria-current={path.startsWith('/profile') ? 'page' : undefined}>{t('Profile')}</Link>}
         </nav>
         <div className="drop-foot">
-          <ThemeToggle withLabel className="theme-row" />
-          <LangSwitch className="lang-row" />
+          <ThemeToggle className="theme-icon" />
+          <LangToggle />
         </div>
       </div>
     </div>

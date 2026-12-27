@@ -21,6 +21,7 @@ export default function Board({ cards }: { cards: Card[] }) {
   const [day, setDay] = useState(latestDay);
   const [browse, setBrowse] = useState(false);
   const [deck, setDeck] = useState('All');
+  const [closed, setClosed] = useState<Record<string, boolean>>({});
   const [view, setView] = useState<'all' | 'unread' | 'saved'>('all');
   const pr = useProgress();
   const top = useRef<HTMLElement>(null);
@@ -60,12 +61,25 @@ export default function Board({ cards }: { cards: Card[] }) {
               <span className="muted">{isToday ? fmt(day) : t('An earlier card')}</span>
               {!isToday && <button className="btn btn-sm" onClick={() => pick(latestDay)}>{t('Back to today')}</button>}
             </div>
-            {dayCards.map((c) => (
+            {dayCards.map((c) => closed[c.id] ? (
+              <article key={c.id} className="sheet day-card card-closed">
+                <p className="cc-title">{c.title}</p>
+                <p className="muted">{t('Card closed. Nice work.')}</p>
+                <div className="actions">
+                  <button className="btn" onClick={() => setClosed((m) => ({ ...m, [c.id]: false }))}>{t('Reopen card')}</button>
+                  {days.length > 1 && <a className="btn" href="#earlier-h">{t('Earlier cards')}</a>}
+                </div>
+              </article>
+            ) : (
               <article key={c.id} className="sheet day-card">
                 <CardBody card={c} />
                 <div className="actions">
                   <button className={`btn${pr.read[c.id] ? ' btn-primary' : ''}`} onClick={() => pr.toggleRead(c.id)} aria-pressed={!!pr.read[c.id]}>{pr.read[c.id] ? t('Read ✓') : t('Mark as read')}</button>
                   <button className={`btn${pr.saved.includes(c.id) ? ' btn-primary' : ''}`} onClick={() => pr.toggleSaved(c.id)} aria-pressed={pr.saved.includes(c.id)}>{pr.saved.includes(c.id) ? t('Saved') : t('Save')}</button>
+                </div>
+                <div className="card-done">
+                  <p>{t('Finished reading?')}</p>
+                  <button className="btn btn-primary" onClick={() => { if (!pr.read[c.id]) pr.toggleRead(c.id); setClosed((m) => ({ ...m, [c.id]: true })); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}>{t('Close card')}</button>
                 </div>
               </article>
             ))}
