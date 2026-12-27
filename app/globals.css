@@ -1016,3 +1016,70 @@ a.cr-l-in:hover{background:var(--g100)}
 @media (prefers-reduced-motion:no-preference){html:has(.classroom){scroll-behavior:smooth}}
 /* overflow-x:hidden on body makes it a scroll container, which stops position:sticky from working. clip prevents sideways overflow without that. */
 body:has(.classroom){overflow-x:clip}
+
+/* ===== Home, course overview and phone menu: flat, no icons, no tinted boxes ===== */
+.promise{grid-template-columns:1fr 1fr;gap:var(--space-4) var(--space-5);max-width:900px}
+.promise-lead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+@media (max-width:720px){.promise{grid-template-columns:1fr 1fr;gap:var(--space-3) var(--space-4)}.promise span{font-size:14px}}
+.home-search{padding-left:14px}
+.cat-pick .section-h{margin-bottom:var(--space-2)}.cat-select{max-width:360px}
+/* stats: four identical tiles, two per row */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0}
+.stat-tile{display:flex;flex-direction:column;gap:6px;padding:16px;background:transparent;border:1px solid var(--line2);border-radius:var(--radius-md);box-shadow:none;animation:none;transition:none}
+.stat-tile:hover{transform:none;box-shadow:none;border-color:var(--line2)}
+.stat-tile dt{font-size:14px;font-weight:500;color:var(--muted)}.stat-tile dd{margin:0}
+.stat-n{font-family:var(--heading);font-size:28px;font-weight:700;line-height:1.1;color:var(--text)}
+.stat-s{font-size:13.5px;color:var(--muted)}
+.stat-grid .skeleton{height:104px}
+@media (max-width:420px){.stat-tile{padding:14px}.stat-n{font-size:24px}}
+.badges{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.badges .badge{animation:none!important;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:var(--radius-md)}
+.badges .badge.earned{border-color:var(--line2);background:transparent;color:var(--text)}.badges .badge small{color:var(--muted)}
+/* course overview */
+.course-page.cp{max-width:1040px}
+.cp .lead{max-width:62ch}
+.cp-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:48px;margin-top:var(--space-5);align-items:start}
+.cp-main{grid-column:1;grid-row:1;min-width:0}
+.cp-side{grid-column:2;grid-row:1;position:sticky;top:84px;display:grid;gap:16px;padding:20px;border:1px solid var(--line2);border-radius:var(--radius-md)}
+.cp-prog p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.cp-side .btn{width:100%}
+.cp-facts{margin:0;border-top:1px solid var(--line)}
+.cp-facts div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.cp-facts dt{color:var(--muted)}.cp-facts dd{margin:0;font-weight:600;text-align:right}
+.cp-h{font-family:var(--heading);font-size:22px;margin:0 0 var(--space-3)}
+.cp-main section+section{margin-top:var(--space-6)}
+.plain-list{margin:0;padding-left:20px;display:grid;gap:8px}
+.cp-chapters{list-style:none;margin:0;padding:0;border-top:1px solid var(--line2)}
+.cp-ch{padding:22px 0;border-bottom:1px solid var(--line2)}
+.cp-ch-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px}
+.cp-ch h3{margin:0;font-size:19px}
+.cp-no{color:var(--muted);margin-right:2px;font-variant-numeric:tabular-nums}
+.cp-state{font-size:14px;color:var(--muted)}.cp-ch-completed .cp-state{color:var(--success)}
+.cp-desc{margin:6px 0 12px;color:var(--muted)}
+.cp-lessons{list-style:none;margin:0;padding:0}
+.cp-lessons li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.cp-lessons a{color:var(--text);text-underline-offset:3px}
+.cp-done{flex:none;font-size:13px;color:var(--muted)}
+.cp-note{margin:6px 0 0;font-size:14.5px;color:var(--muted)}
+.cp-ch-locked h3,.cp-ch-locked .cp-desc{color:var(--muted)}
+.cp-extra{margin-top:16px}.cp-extra h4{margin:0 0 4px;font-size:14px}
+@media (max-width:860px){.cp-grid{grid-template-columns:1fr;gap:28px}.cp-side{position:static;grid-column:1;grid-row:1}.cp-main{grid-column:1;grid-row:2}}
+/* phone menu: slides in from the right, full height */
+.drop-panel{top:0;right:0;bottom:0;left:auto;width:min(320px,86vw);max-height:none;height:100dvh;border:0;border-left:1px solid var(--line2);border-radius:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:0;opacity:1;transform:translateX(100%);transform-origin:center;transition:transform .25s ease,visibility 0s .25s}
+.drop-panel.open{transform:none;transition:transform .25s ease}
+.drop-title{margin:0;flex:none;height:60px;display:flex;align-items:center;padding:0 20px;font-size:17px;font-weight:700;border-bottom:1px solid var(--line)}
+.drop-acct{padding:16px 20px;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.drop-hello{margin:0;font-weight:600}
+.drop-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.drop-who{display:grid;gap:2px;color:var(--text);text-decoration:none}.drop-who b{font-size:17px}.drop-who span{font-size:14px;color:var(--muted)}
+.drop-nav{gap:0}
+.drop-nav a{min-height:54px;padding:0 20px;border-radius:0;border-bottom:1px solid var(--line);font-size:17px;font-weight:500}
+.drop-nav a:hover{background:var(--g100)}
+.drop-nav a[aria-current=page]{background:var(--g150);color:var(--text);font-weight:700}
+.drop-foot{margin-top:auto;padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:8px}
+.drop-panel .theme-row{padding:0 12px;border:1px solid var(--line2);box-shadow:none}
+@media (prefers-reduced-motion:reduce){.drop-panel{transition:none}}
+.drop-panel .theme-row svg,.drop-panel .lang-row svg{display:none}.drop-panel .lang-row .lang-btn{justify-content:flex-start;padding:0 12px}
+/* the header buttons are plain text links; the Sign up button keeps its fill so it stays readable */
+.site-top .top-right .btn.btn-signup{background:var(--interactive);border-color:var(--interactive);color:#fff;padding:0 14px}
+.site-top .top-right .btn.btn-signup:hover{background:var(--interactive-hover);border-color:var(--interactive-hover)}

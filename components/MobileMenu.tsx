@@ -10,7 +10,7 @@ import { useAuthModal } from './AuthModal';
 
 const links = [['/', 'Learn'], ['/cards', 'Daily Cards']] as const;
 
-// Phone menu: a dropdown that grows out of the menu button. The same button turns into an X and closes it.
+// Phone menu: a panel that slides in from the right, full height. The same button turns into an X and closes it.
 export default function MobileMenu() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
@@ -22,13 +22,7 @@ export default function MobileMenu() {
 
   const active = (href: string) => (href === '/' ? path === '/' || path.startsWith('/learn') : path.startsWith(href));
 
-  function toggle() {
-    if (!open) {
-      const r = btn.current?.getBoundingClientRect();
-      if (r) panel.current?.style.setProperty('--drop-top', `${Math.round(r.bottom + 8)}px`);
-    }
-    setOpen((o) => !o);
-  }
+  const toggle = () => setOpen((o) => !o);
 
   useEffect(() => { setOpen(false); }, [path]);
 
@@ -62,18 +56,33 @@ export default function MobileMenu() {
       </button>
       <div className={`side-backdrop${open ? ' open' : ''}`} onClick={() => setOpen(false)} aria-hidden="true" />
       <div id="side-menu" ref={panel} className={`drop-panel${open ? ' open' : ''}`} role="dialog" aria-label={t('Menu')} aria-hidden={!open} {...(!open ? { inert: true } : {})}>
+        <p className="drop-title">{t('Menu')}</p>
+        <div className="drop-acct">
+          {loaded && !account && (
+            <>
+              <p className="drop-hello">{t('Welcome to DailyCards')}</p>
+              <div className="drop-btns">
+                <button type="button" className="btn btn-primary" onClick={() => { setOpen(false); openAuth({ mode: 'register' }); }}>{t('Sign up')}</button>
+                <button type="button" className="btn" onClick={() => { setOpen(false); openAuth({ mode: 'login' }); }}>{t('Log in')}</button>
+              </div>
+            </>
+          )}
+          {loaded && account && (
+            <>
+              <Link className="drop-who" href={href}><b>{label}</b><span>{t('View profile')}</span></Link>
+              {account.guest && <Link className="btn" href="/login?mode=register">{t('Create account')}</Link>}
+            </>
+          )}
+        </div>
         <nav aria-label={t('Main')} className="drop-nav">
           {links.map(([h, l]) => (
             <Link key={h} href={h} aria-current={active(h) ? 'page' : undefined}>{t(l)}</Link>
           ))}
+          {loaded && account && <Link href="/profile" aria-current={path.startsWith('/profile') ? 'page' : undefined}>{t('Profile')}</Link>}
         </nav>
         <div className="drop-foot">
           <ThemeToggle withLabel className="theme-row" />
           <LangSwitch className="lang-row" />
-          {loaded && !account && <button type="button" className="btn btn-primary" onClick={() => { setOpen(false); openAuth({ mode: 'register' }); }}>{t('Sign up')}</button>}
-          {loaded && !account && <button type="button" className="btn" onClick={() => { setOpen(false); openAuth({ mode: 'login' }); }}>{t('Log in')}</button>}
-          {loaded && account && <Link className="btn btn-primary" href={href}>{label}</Link>}
-          {loaded && account?.guest && <Link className="btn" href="/login?mode=register">{t('Create account')}</Link>}
         </div>
       </div>
     </div>

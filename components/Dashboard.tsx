@@ -9,6 +9,7 @@ import ProgressBar from './ui/ProgressBar';
 import StatsPanel from './StatsPanel';
 import TypedHeadline from './TypedHeadline';
 import SiteFooter from './SiteFooter';
+import Select from './Select';
 import { streakFromRead, useProgress } from '@/lib/progress';
 
 const KEY = 'dailycards:techs:v1';
@@ -75,12 +76,11 @@ export default function Dashboard({ technologies, courses, categories, latest }:
         <TypedHeadline />
         <p>{account && !account.guest ? t('Welcome back, {name}. ', { name: account.name }) : ''}{t('Pick what you want to learn, then work through short lessons at your own pace.')}</p>
         <form className="home-search" role="search" onSubmit={(e) => { e.preventDefault(); toResults(); }}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.500-3.500" /></svg>
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search courses or topics')} aria-label={t('Search courses')} maxLength={80} />
           <button className="btn btn-primary">{t('Search')}</button>
         </form>
         <ul className="promise">
-          <li><b>{t('Free for everyone')}</b><span>{t('No payment, no paywall. Every published course is open.')}</span></li>
+          <li className="promise-lead"><b>{t('Free for everyone')}</b><span>{t('No payment, no paywall. Every published course is open.')}</span></li>
           <li><b>{t('At your own pace')}</b><span>{t('Short lessons you can pause and pick up again on any device.')}</span></li>
           <li><b>{t('Practise for real')}</b><span>{t('Write code in the Code Lab and test yourself with assessments.')}</span></li>
         </ul>
@@ -104,13 +104,13 @@ export default function Dashboard({ technologies, courses, categories, latest }:
       )}
 
       {usedCats.length > 1 && (
-        <section aria-labelledby="cats-h">
+        <section aria-labelledby="cats-h" className="cat-pick">
           <h2 id="cats-h" className="section-h">{t('Browse by category')}</h2>
-          <div className="cat-tiles" role="group" aria-label={t('Category')}>
-            <button className="cat-tile" aria-pressed={cat === 'all'} onClick={() => { setCat('all'); toResults(); }}><b>{t('All')}</b><span>{t(courses.length === 1 ? '{n} course' : '{n} courses', { n: courses.length })}</span></button>
-            {usedCats.map((c) => (
-              <button key={c} className="cat-tile" aria-pressed={cat === c} onClick={() => { setCat(c); toResults(); }}><b>{t(categories[c] ?? c)}</b><span>{t(countIn(c) === 1 ? '{n} course' : '{n} courses', { n: countIn(c) })}</span></button>
-            ))}
+          <div className="cat-select">
+            <Select value={cat} onChange={(e) => { setCat(e.target.value); toResults(); }} aria-label={t('Browse by category')}>
+              <option value="all">{`${t('All categories')} (${courses.length})`}</option>
+              {usedCats.map((c) => <option key={c} value={c}>{`${t(categories[c] ?? c)} (${countIn(c)})`}</option>)}
+            </Select>
           </div>
         </section>
       )}
