@@ -68,9 +68,7 @@ export default function ProfilePage() {
           <Link className="btn" href="/">Back to learning</Link>
         </section>
 
-        <StatsPanel full />
-
-        {account.guest ? (
+        {account.guest && (
           <section className="panel upsell">
             <h2>Keep your progress for good</h2>
             <p>A Free Learner can try everything without signing up, but progress lives only in this browser. A free account fixes that:</p>
@@ -80,7 +78,11 @@ export default function ProfilePage() {
               <Link className="btn" href="/login">I already have one</Link>
             </div>
           </section>
-        ) : (
+        )}
+
+        <StatsPanel full />
+
+        {!account.guest && (
           <section className="panel">
             <h2>Your details</h2>
             <form className="form" onSubmit={save}>

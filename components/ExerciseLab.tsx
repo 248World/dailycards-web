@@ -5,10 +5,10 @@ import { useState } from 'react';
 import CodeRunner, { type Check } from '@/components/CodeRunner';
 import { api } from '@/lib/client-account';
 
-type Props = { exerciseId: string; courseId: string; starter: string; checks: Check[]; hints: string[]; done: boolean; backHref: string };
+type Props = { exerciseId: string; courseId: string; starter: string; checks: Check[]; hints: string[]; done: boolean; backHref: string; next: { href: string; label: string; sub: string } };
 
 /** Runs the exercise in the sandbox and, when every test passes, asks the server to record it. Creates a free-player session if needed. */
-export default function ExerciseLab({ exerciseId, courseId, starter, checks, hints, done, backHref }: Props) {
+export default function ExerciseLab({ exerciseId, courseId, starter, checks, hints, done, backHref, next }: Props) {
   const router = useRouter();
   const [isDone, setDone] = useState(done);
   const [msg, setMsg] = useState('');
@@ -25,10 +25,13 @@ export default function ExerciseLab({ exerciseId, courseId, starter, checks, hin
 
   return (
     <>
-      {isDone && <p className="msg-ok" role="status">Exercise completed ✓</p>}
+      {isDone && <p className="msg-ok" role="status">Exercise completed</p>}
       <CodeRunner starter={starter} checks={checks} hints={hints} onPass={onPass} passed={isDone} solutionUrl={`/api/learn/exercise/solution?id=${encodeURIComponent(exerciseId)}`} storageKey={`dc:lab:${courseId}:${exerciseId}`} />
       {msg && <p className="msg-ok" role="status">{msg}</p>}
-      <p><Link className="btn" href={backHref}>Back to the course</Link></p>
+      <p className="lab-next">
+        {isDone && <Link className="btn btn-primary" href={next.href}>{next.label}: {next.sub}</Link>}
+        <Link className={isDone ? 'linkbtn' : 'btn'} href={backHref}>Back to the course</Link>
+      </p>
     </>
   );
 }

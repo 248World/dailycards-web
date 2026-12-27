@@ -6,10 +6,12 @@ import Classroom from '@/components/classroom/Classroom';
 import LessonDock from '@/components/classroom/LessonDock';
 import type { ClassroomData, OutlineChapter, PanelData } from '@/components/classroom/types';
 import LessonBody from '@/components/LessonBody';
+import LockedNotice from '@/components/LockedNotice';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
 import { lessonFacts, readingMinutes } from '@/lib/learn/markdown';
 import { courseProgress, lessonAccess } from '@/lib/learn/progress';
+import { stepAfterLesson } from '@/lib/learn/next-step';
 import { lessonPage } from '@/lib/learn/public';
 import { currentLearner } from '@/lib/learner-session';
 import { makeTicket } from '@/lib/learn/ticket';
@@ -44,9 +46,7 @@ export default async function LessonPage({ params }: P) {
         <main className="lesson">
           <meta name="robots" content="noindex" />
           <p className="crumbs"><Link href="/">Learn</Link> / <Link href={`/learn/${course.id}`}>{course.title}</Link></p>
-          <h1>This chapter is locked</h1>
-          <p className="lead">Finish the chapters before “{chapter.title}” to unlock it. Your progress is saved on your account.</p>
-          <Link className="btn btn-primary" href={`/learn/${course.id}`}>Back to the course</Link>
+          <LockedNotice courseId={course.id} lockedTitle={chapter.title} cp={await courseProgress(me?.id ?? null, courseId)} />
         </main>
       <SiteFooter />
       </>
@@ -58,14 +58,12 @@ export default async function LessonPage({ params }: P) {
   if (!cp || ci < 0) notFound();
   const cv = cp.chapters[ci];
   const done = !!cv.lessons.find((l) => l.id === lessonId)?.done;
-  // Offer "next" only where the learner can actually go, so the button never leads to a locked page.
-  const nextOpen = next && cp.chapters.find((c) => c.lessons.some((l) => l.id === next.id))?.state !== 'locked'
-    ? `/learn/${course.id}/${next.id}` : null;
-  const assessmentReady = !!cv.chapter.hasAssessment && cv.progress.lessonsDone >= cv.progress.lessonsTotal && cv.progress.exercisesDone >= cv.progress.exercisesTotal;
-  const nextAction = nextOpen && next ? { href: nextOpen, label: 'Next', sub: next.title }
-    : !next ? { href: `/learn/${course.id}`, label: 'Finish', sub: 'Back to the course overview' }
-    : assessmentReady && cv.assessmentPct === null ? { href: `/learn/${course.id}/assessment/${cv.chapter.id}`, label: 'Chapter complete', sub: 'Take the chapter assessment' }
-    : { href: `/learn/${course.id}`, label: 'Next chapter', sub: 'Finish this chapter to unlock it' };
+  // What to do after this lesson: the next lesson, then the chapter's required practice and assessment, then the next chapter.
+  const step = stepAfterLesson(cp, lessonId);
+  // A step that needs this lesson finished first (assessment, next chapter) points at the course page until it is.
+  const needsThis = !done && (step.kind === 'assessment' || step.label === 'Next chapter');
+  const nextAction = needsThis ? { href: `/learn/${course.id}`, label: step.label, sub: 'Mark this lesson complete first' } : { href: step.href, label: step.label, sub: step.sub };
+  const completeNext = step.kind === 'course' ? null : step.href;
 
   const data: ClassroomData = {
     courseId: course.id, courseTitle: course.title, tech: p.tech.name, lessonId, lessonTitle: lesson.title, chapterTitle: chapter.title,
@@ -94,7 +92,7 @@ export default async function LessonPage({ params }: P) {
     <Classroom
       data={data}
       panel={panel}
-      dock={<LessonDock ticket={sessionSecret() ? makeTicket(sessionSecret()!, lesson.id) : ''} lessonId={lesson.id} courseId={course.id} done={done} completeNext={nextOpen}
+      dock={<LessonDock ticket={sessionSecret() ? makeTicket(sessionSecret()!, lesson.id) : ''} lessonId={lesson.id} courseId={course.id} done={done} completeNext={completeNext}
         prev={prev ? { href: `/learn/${course.id}/${prev.id}`, title: prev.title } : null} next={nextAction} lessonsDone={cp.lessonsDone} lessonsTotal={cp.lessonsTotal} />}
     >
       <article className="cr-article">

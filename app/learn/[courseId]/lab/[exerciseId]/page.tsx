@@ -5,9 +5,11 @@ import { notFound } from 'next/navigation';
 import ExerciseLab from '@/components/ExerciseLab';
 import TerminalLab from '@/components/TerminalLab';
 import LessonBody from '@/components/LessonBody';
+import LockedNotice from '@/components/LockedNotice';
 import SiteHeader from '@/components/SiteHeader';
 import { exercises, forLearner } from '@/lib/learn/exercises';
 import { courseProgress, exerciseDone, terminalStep } from '@/lib/learn/progress';
+import { stepAfterExercise } from '@/lib/learn/next-step';
 import { courseOutline } from '@/lib/learn/public';
 import { currentLearner } from '@/lib/learner-session';
 
@@ -29,10 +31,11 @@ export default async function LabPage({ params }: P) {
     return (
       <>
         <SiteHeader />
-        <main className="wrap lesson-page"><h1>This exercise is locked</h1><p className="lead">Complete the previous chapter to unlock it.</p><Link className="btn btn-primary" href={`/learn/${courseId}`}>Back to the course</Link></main>
+        <main className="wrap lesson-page"><LockedNotice courseId={courseId} lockedTitle={ch.chapter.title} cp={cp} what="exercise" /></main>
       </>
     );
   }
+  const after = stepAfterExercise(cp, raw.id);
   const ex = forLearner(raw); // the solution never reaches the page
   const done = me ? await exerciseDone(me.id, ex.id) : false;
   const isTerminal = ex.kind === 'terminal';
@@ -46,11 +49,11 @@ export default async function LabPage({ params }: P) {
         <p className="meta">{ex.required ? 'Required practice' : 'Optional practice'} &middot; {isTerminal ? 'Guided terminal' : 'JavaScript, runs in your browser'}</p>
         <LessonBody body={ex.instructions} />
         {isTerminal ? (
-          <TerminalLab exerciseId={ex.id} tasks={ex.steps ?? []} startStep={startStep} backHref={`/learn/${courseId}`} solutionUrl={`/api/learn/exercise/solution?id=${encodeURIComponent(ex.id)}`} />
+          <TerminalLab exerciseId={ex.id} tasks={ex.steps ?? []} startStep={startStep} backHref={`/learn/${courseId}`} next={after} solutionUrl={`/api/learn/exercise/solution?id=${encodeURIComponent(ex.id)}`} />
         ) : (
           <ExerciseLab
             exerciseId={ex.id} courseId={courseId} starter={ex.starter} checks={ex.tests} hints={ex.hints}
-            done={done} backHref={`/learn/${courseId}`}
+            done={done} backHref={`/learn/${courseId}`} next={after}
           />
         )}
       </main>

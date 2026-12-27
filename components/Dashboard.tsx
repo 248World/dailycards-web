@@ -103,29 +103,29 @@ export default function Dashboard({ technologies, courses, categories, latest }:
         </section>
       )}
 
-      {usedCats.length > 1 && (
-        <section aria-labelledby="cats-h" className="cat-pick">
-          <h2 id="cats-h" className="section-h">{t('Browse by category')}</h2>
-          <div className="cat-select">
-            <Select value={cat} onChange={(e) => { setCat(e.target.value); toResults(); }} aria-label={t('Browse by category')}>
-              <option value="all">{`${t('All categories')} (${courses.length})`}</option>
-              {usedCats.map((c) => <option key={c} value={c}>{`${t(categories[c] ?? c)} (${countIn(c)})`}</option>)}
-            </Select>
-          </div>
-        </section>
-      )}
-
-      <section aria-labelledby="pick-h">
-        <h2 id="pick-h" className="section-h">{t('What do you want to learn?')}</h2>
-        <div className="filters" role="group" aria-label={t('Technologies')}>
-          {technologies.map((x) => (
-            <button key={x.id} className="chipbtn" aria-pressed={picked.includes(x.id)} onClick={() => toggle(x.id)}>{x.name}</button>
-          ))}
-        </div>
-      </section>
-
       <section aria-labelledby="courses-h" ref={results} style={{ scrollMarginTop: 80 }}>
         <h2 id="courses-h" className="section-h">{query ? t('Results for “{q}”', { q: q.trim() }) : t('Courses')}</h2>
+        <div className="filter-bar">
+          {usedCats.length > 1 && (
+            <div className="fb-field">
+              <span className="fb-label" id="cats-h">{t('Browse by category')}</span>
+              <div className="cat-select">
+                <Select value={cat} onChange={(e) => setCat(e.target.value)} aria-label={t('Browse by category')}>
+                  <option value="all">{`${t('All categories')} (${courses.length})`}</option>
+                  {usedCats.map((c) => <option key={c} value={c}>{`${t(categories[c] ?? c)} (${countIn(c)})`}</option>)}
+                </Select>
+              </div>
+            </div>
+          )}
+          <div className="fb-field">
+            <span className="fb-label" id="pick-h">{t('What do you want to learn?')}</span>
+            <div className="filters" role="group" aria-labelledby="pick-h">
+              {technologies.map((x) => (
+                <button key={x.id} className="chipbtn" aria-pressed={picked.includes(x.id)} onClick={() => toggle(x.id)}>{x.name}</button>
+              ))}
+            </div>
+          </div>
+        </div>
         {shown.length === 0 ? (
           <p className="empty">{query ? t('No courses match your search.') : t('No courses yet for this selection. More are on the way.')} {query && <button className="linkbtn" onClick={() => setQ('')}>{t('Clear search')}</button>}</p>
         ) : query ? (

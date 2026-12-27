@@ -6,10 +6,10 @@ import { api } from '@/lib/client-account';
 
 type Task = { task: string; hint?: string };
 type Line = { kind: 'cmd' | 'out' | 'err' | 'info'; text: string };
-type Props = { exerciseId: string; tasks: Task[]; startStep: number; backHref: string; solutionUrl: string };
+type Props = { exerciseId: string; tasks: Task[]; startStep: number; backHref: string; solutionUrl: string; next: { href: string; label: string; sub: string } };
 
 /** A guided terminal. Each command is sent to the server, which checks it against the current step. Nothing is run. */
-export default function TerminalLab({ exerciseId, tasks, startStep, backHref, solutionUrl }: Props) {
+export default function TerminalLab({ exerciseId, tasks, startStep, backHref, solutionUrl, next }: Props) {
   const router = useRouter();
   const total = tasks.length;
   const [step, setStep] = useState(Math.min(startStep, total));
@@ -104,7 +104,8 @@ export default function TerminalLab({ exerciseId, tasks, startStep, backHref, so
         {done && <button className="btn" onClick={restart}>Practise again</button>}
         {done && <button className="btn" onClick={showSolution}>Show the commands</button>}
         {!done && step > 0 && <button className="btn" onClick={restart}>Start over</button>}
-        <Link className="btn" href={backHref}>Back to the course</Link>
+        {done && <Link className="btn btn-primary" href={next.href}>{next.label}: {next.sub}</Link>}
+        <Link className={done ? 'linkbtn' : 'btn'} href={backHref}>Back to the course</Link>
       </div>
       {solution !== null && <pre className="lab-console">{solution}</pre>}
     </div>

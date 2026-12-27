@@ -8,6 +8,7 @@ import { I18nProvider } from '@/components/I18n';
 import { AuthModalProvider } from '@/components/AuthModal';
 import { asLang, LANG_COOKIE, translate } from '@/lib/i18n';
 import Preloader from '@/components/Preloader';
+import NavProgress from '@/components/NavProgress';
 import ScrollReveal from '@/components/ScrollReveal';
 import MagneticButtons from '@/components/MagneticButtons';
 
@@ -49,6 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <MagneticButtons />
         <SwRegister />
         <Tracker />
+        <NavProgress />
       </body>
     </html>
   );

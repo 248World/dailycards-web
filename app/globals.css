@@ -1083,3 +1083,35 @@ body:has(.classroom){overflow-x:clip}
 /* the header buttons are plain text links; the Sign up button keeps its fill so it stays readable */
 .site-top .top-right .btn.btn-signup{background:var(--interactive);border-color:var(--interactive);color:#fff;padding:0 14px}
 .site-top .top-right .btn.btn-signup:hover{background:var(--interactive-hover);border-color:var(--interactive-hover)}
+
+/* ===== UX pass: next steps, filters, pop-up choice, progress bar, 404 ===== */
+.locked-actions{display:flex;flex-wrap:wrap;gap:10px;margin:var(--space-4) 0 0}.locked-actions .btn{width:auto}
+.not-found{padding-top:var(--space-7);padding-bottom:var(--space-7);max-width:640px}
+.lesson>.plain-list,.lesson-page>.plain-list{margin-top:var(--space-3);max-width:60ch}
+.lab-next{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:12px 0 0}.lab-next .btn{width:auto}
+.lab-actions .btn{flex:1 1 140px}.lab-actions .btn-accent{flex:2 1 200px}
+@media (max-width:480px){.lab-actions .btn-accent{flex:1 1 100%}.lab-actions .btn{flex:1 1 calc(50% - 4px)}}
+/* home: filters sit with the courses */
+.filter-bar{display:grid;gap:var(--space-3);margin:0 0 var(--space-4)}
+.fb-field{display:grid;gap:6px;min-width:0}
+.fb-label{font-size:14px;font-weight:600;color:var(--muted)}
+.filter-bar .filters{padding:0}
+@media (min-width:721px){.filter-bar{grid-template-columns:minmax(220px,300px) minmax(0,1fr);align-items:start;gap:var(--space-5)}}
+@media (max-width:720px){.filter-bar .filters{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}.filter-bar .filters::-webkit-scrollbar{display:none}.filter-bar .chipbtn{flex:none;scroll-snap-align:start}}
+.cat-select{max-width:none}
+/* course pop-up: the choice comes first */
+.choose{display:grid;gap:10px;margin-top:var(--space-3)}
+.choose .btn{width:100%}.choose-note{margin:-2px 0 0;font-size:14px;color:var(--muted);text-align:center}
+.choose-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choose-back{margin:var(--space-2) 0 0}
+/* thin bar while a page loads */
+.navbar-progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:200;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.navbar-progress.on{opacity:1}
+.navbar-progress span{display:block;height:100%;background:var(--interactive);transform-origin:left;transition:transform .2s ease}
+@media (prefers-reduced-motion:reduce){.navbar-progress,.navbar-progress span{transition:none}}
+/* profile: achievements stay compact on phones */
+@media (max-width:560px){.badges{grid-template-columns:1fr 1fr;gap:8px}.badges .badge{padding:10px;font-size:14px}}
+/* phone lesson bar: the course name is too long to be useful, so show where you are in the course */
+@media (max-width:639px){.cr-crumbs{display:none}.cr-where{flex:1}.cr-where-l{display:inline}}
+.upsell{background:transparent;border:1px solid var(--line2)}
+.perks{list-style:disc;padding-left:20px}.perks li{padding-left:0}.perks li::before{display:none}
