@@ -79,11 +79,6 @@ export default function Dashboard({ technologies, courses, categories, latest }:
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search courses or topics')} aria-label={t('Search courses')} maxLength={80} />
           <button className="btn btn-primary">{t('Search')}</button>
         </form>
-        <ul className="promise">
-          <li className="promise-lead"><b>{t('Free for everyone')}</b><span>{t('No payment, no paywall. Every published course is open.')}</span></li>
-          <li><b>{t('At your own pace')}</b><span>{t('Short lessons you can pause and pick up again on any device.')}</span></li>
-          <li><b>{t('Practise for real')}</b><span>{t('Write code in the Code Lab and test yourself with assessments.')}</span></li>
-        </ul>
       </section>
 
       {account && going.length > 0 && <StatsPanel />}
