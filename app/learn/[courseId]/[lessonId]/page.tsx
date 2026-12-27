@@ -99,7 +99,7 @@ export default async function LessonPage({ params }: P) {
     >
       <article className="cr-article">
         <header className="cr-head">
-          <p className="cr-kicker">Chapter {ci + 1} &middot; Lesson {inChapter} of {cv.lessons.length}</p>
+          <p className="cr-kicker">Chapter {ci + 1}, lesson {inChapter} of {cv.lessons.length}</p>
           <h1>{lesson.title}</h1>
           {lesson.summary && <p className="cr-lead">{lesson.summary}</p>}
           <p className="cr-meta">
@@ -108,7 +108,7 @@ export default async function LessonPage({ params }: P) {
             {done && <span className="state state-completed">Completed</span>}
           </p>
         </header>
-        <div className="cr-card cr-content"><LessonBody body={lesson.body} /></div>
+        <div className="cr-content"><LessonBody body={lesson.body} /></div>
       </article>
     </Classroom>
   );

@@ -21,14 +21,14 @@ export default function LessonPanel({ p, lessonId, onNavigate }: { p: PanelData;
 
   return (
     <div className="cr-pan">
-      <section className="cr-card">
+      <section className="cr-sec">
         <h2 className="cr-h">This lesson</h2>
         <p className={`cr-status${p.done ? ' is-done' : ''}`} role="status">{p.done ? 'Completed' : 'Not completed yet'}</p>
         <p className="cr-sub">{p.chapterDone} of {p.chapterTotal} lessons done in this chapter</p>
       </section>
 
       {p.sections.length > 0 && (
-        <section className="cr-card">
+        <section className="cr-sec">
           <h2 className="cr-h">In this lesson</h2>
           <ol className="cr-toc">
             {p.sections.map((s) => (
@@ -41,21 +41,21 @@ export default function LessonPanel({ p, lessonId, onNavigate }: { p: PanelData;
       )}
 
       {p.objectives.length > 0 && (
-        <section className="cr-card">
+        <section className="cr-sec">
           <h2 className="cr-h">Chapter objectives</h2>
           <ul className="cr-list">{p.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
         </section>
       )}
 
       {p.concepts.length > 0 && (
-        <section className="cr-card">
+        <section className="cr-sec">
           <h2 className="cr-h">Important concepts</h2>
           <ul className="cr-list">{p.concepts.map((o) => <li key={o}>{o}</li>)}</ul>
         </section>
       )}
 
       {p.resources.length > 0 && (
-        <section className="cr-card">
+        <section className="cr-sec">
           <h2 className="cr-h">Resources</h2>
           <ul className="cr-list cr-res">{p.resources.map((r) => <li key={r.href}><a href={r.href} target="_blank" rel="noopener noreferrer">{r.text}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul>
         </section>

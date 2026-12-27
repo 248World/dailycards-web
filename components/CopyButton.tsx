@@ -1,6 +1,5 @@
 'use client';
 import { useRef, useState } from 'react';
-import Icon from './classroom/icons';
 
 /** Copies a code sample. Falls back to a hidden textarea where the clipboard API is unavailable (plain http, older browsers). */
 export default function CopyButton({ text }: { text: string }) {
@@ -23,7 +22,6 @@ export default function CopyButton({ text }: { text: string }) {
 
   return (
     <button type="button" className="cb-copy" onClick={copy} aria-label="Copy code">
-      <Icon n={state === 'ok' ? 'check' : 'copy'} size={14} />
       <span aria-live="polite">{state === 'ok' ? 'Copied' : state === 'fail' ? 'Press Ctrl+C' : 'Copy'}</span>
     </button>
   );

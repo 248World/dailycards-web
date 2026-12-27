@@ -31,7 +31,7 @@ export default function CompleteButton({ ticket = '', lessonId, courseId, done, 
   return (
     <div className={variant === 'dock' ? 'complete complete-dock' : 'complete'}>
       {isDone
-        ? <p className="msg-ok cr-done" role="status">{variant === 'dock' ? 'Completed ✓' : 'Lesson completed ✓'}</p>
+        ? <p className="msg-ok cr-done" role="status">{variant === 'dock' ? 'Completed' : 'Lesson completed'}</p>
         : <button className="btn btn-accent" onClick={complete} disabled={busy}>{variant === 'dock' ? (nextHref ? 'Mark complete & continue' : 'Mark as completed') : (nextHref ? 'Complete and continue' : 'Complete lesson')}</button>}
       {msg && <p className="msg-ok cr-msg" role="status">{msg}</p>}
       <span hidden data-course={courseId} />

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import ThemeToggle from '@/components/ThemeToggle';
 import CourseSidebar from './CourseSidebar';
 import LessonPanel from './LessonPanel';
-import Icon from './icons';
 import type { ClassroomData, PanelData } from './types';
 
 const PREFS = 'dc-cr';
@@ -90,7 +89,7 @@ export default function Classroom({ data, panel, dock, children }: { data: Class
       <header className="cr-top">
         {!focus && (
           <button type="button" className="cr-btn" onClick={toggleSide} aria-expanded={sideExpanded} aria-controls="cr-side" aria-label={sideExpanded ? 'Hide course menu' : 'Show course menu'}>
-            <Icon n="menu" />
+            Menu
           </button>
         )}
         <Link href="/" className="logo cr-logo" aria-label="DailyCards home"><span className="dot" aria-hidden="true" /><span className="cr-logo-t">DailyCards</span></Link>
@@ -102,13 +101,13 @@ export default function Classroom({ data, panel, dock, children }: { data: Class
         </nav>
         <p className="cr-where" aria-label={`Lesson ${data.lessonNo} of ${data.lessonCount}`}><b>{data.lessonNo}</b><span aria-hidden="true">/{data.lessonCount}</span><span className="cr-where-l"> lessons</span></p>
         <div className="cr-actions">
-          <Link className="cr-btn cr-btn-t" href={`/learn/${data.courseId}`}><Icon n="book" /><span>Course</span></Link>
-          <button type="button" className={`cr-btn cr-btn-t${focus ? ' is-on' : ''}`} onClick={() => { setFocus((v) => !v); setDrawer(null); }} aria-pressed={focus} title={focus ? 'Leave reading mode (Esc)' : 'Reading mode'}>
-            <Icon n={focus ? 'x' : 'focus'} /><span>{focus ? 'Exit reading mode' : 'Reading mode'}</span>
+          <Link className="cr-btn cr-hide-s" href={`/learn/${data.courseId}`}>Course</Link>
+          <button type="button" className={`cr-btn${focus ? ' is-on' : ''}`} onClick={() => { setFocus((v) => !v); setDrawer(null); }} aria-pressed={focus} title={focus ? 'Leave reading mode (Esc)' : 'Reading mode'}>
+            <span>{focus ? 'Exit reading mode' : <>Reading<span className="cr-hide-s"> mode</span></>}</span>
           </button>
           {!focus && (
             <button type="button" className="cr-btn" onClick={togglePanel} aria-expanded={panelExpanded} aria-controls="cr-panel" aria-label={panelExpanded ? 'Hide lesson details' : 'Show lesson details'}>
-              <Icon n="panel" />
+              Details
             </button>
           )}
           <ThemeToggle />
@@ -118,7 +117,7 @@ export default function Classroom({ data, panel, dock, children }: { data: Class
 
       <div className="cr-body">
         <aside id="cr-side" ref={sideRef} className="cr-side" aria-label="Course navigation" role={modal && drawer === 'side' ? 'dialog' : undefined} aria-modal={modal && drawer === 'side' ? true : undefined}>
-          {drawer === 'side' && <button type="button" className="cr-close" onClick={closeDrawer} aria-label="Close course menu"><Icon n="x" /></button>}
+          {drawer === 'side' && <button type="button" className="cr-close" onClick={closeDrawer} aria-label="Close course menu">Close</button>}
           <CourseSidebar data={data} onNavigate={navigated} />
         </aside>
         <main id="lesson-main" className="cr-main" tabIndex={-1}>
@@ -126,7 +125,7 @@ export default function Classroom({ data, panel, dock, children }: { data: Class
           {dock}
         </main>
         <aside id="cr-panel" ref={panelRef} className="cr-panel" aria-label="Lesson details" role={modal && drawer === 'panel' ? 'dialog' : undefined} aria-modal={modal && drawer === 'panel' ? true : undefined}>
-          {drawer === 'panel' && <button type="button" className="cr-close" onClick={closeDrawer} aria-label="Close lesson details"><Icon n="x" /></button>}
+          {drawer === 'panel' && <button type="button" className="cr-close" onClick={closeDrawer} aria-label="Close lesson details">Close</button>}
           <LessonPanel p={panel} lessonId={data.lessonId} onNavigate={navigated} />
         </aside>
       </div>

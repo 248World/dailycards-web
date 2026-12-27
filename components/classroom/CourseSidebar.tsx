@@ -2,19 +2,10 @@
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import ProgressBar from '@/components/ui/ProgressBar';
-import Icon from './icons';
 import type { ClassroomData, OutlineChapter } from './types';
 
 const KEY = 'dc-cr-open';
 const STATE_TEXT = { locked: 'Locked', available: 'Not started', in_progress: 'In progress', completed: 'Completed' } as const;
-
-function Mark({ c }: { c: OutlineChapter }) {
-  return (
-    <span className={`cr-mark cr-mark-${c.state}`} aria-hidden="true">
-      {c.state === 'completed' ? <Icon n="check" size={13} /> : c.state === 'locked' ? <Icon n="lock" size={12} /> : String(c.n).padStart(2, '0')}
-    </span>
-  );
-}
 
 /** The course outline: chapters expand and collapse, the lesson being read is marked, locked chapters show no lesson titles. */
 export default function CourseSidebar({ data, onNavigate }: { data: ClassroomData; onNavigate: () => void }) {
@@ -39,17 +30,14 @@ export default function CourseSidebar({ data, onNavigate }: { data: ClassroomDat
   return (
     <nav className="cr-nav" aria-label="Course contents" ref={nav}>
       <div className="cr-course">
-        <span className="cr-tile" aria-hidden="true">{data.tech.slice(0, 2)}</span>
-        <div>
-          <p className="cr-course-t">{data.courseTitle}</p>
-          <p className="cr-course-s">{data.tech}</p>
-        </div>
+        <p className="cr-course-s">{data.tech}</p>
+        <p className="cr-course-t">{data.courseTitle}</p>
       </div>
       <div className="cr-prog">
         <ProgressBar value={data.lessonsDone} max={data.lessonsTotal} label="Course progress" />
         <p>{data.lessonsDone} of {data.lessonsTotal} lessons &middot; {pct}%</p>
       </div>
-      <Link className="btn btn-sm cr-overview" href={`/learn/${data.courseId}`} onClick={onNavigate}><Icon n="book" size={16} />Course overview</Link>
+      <Link className="cr-overview" href={`/learn/${data.courseId}`} onClick={onNavigate}>Course overview</Link>
 
       <ol className="cr-chapters">
         {data.chapters.map((c) => {
@@ -58,41 +46,40 @@ export default function CourseSidebar({ data, onNavigate }: { data: ClassroomDat
           return (
             <li key={c.id} className={`cr-ch cr-ch-${c.state}${c.current ? ' is-current' : ''}`}>
               <button type="button" className="cr-ch-h" aria-expanded={isOpen} aria-controls={panelId} onClick={() => toggle(c.id)}>
-                <Mark c={c} />
+                <span className="cr-ch-no" aria-hidden="true">{c.n}.</span>
                 <span className="cr-ch-t">{c.title}<span className="sr-only"> ({STATE_TEXT[c.state]})</span></span>
-                <span className="cr-ch-n">{c.state === 'locked' ? '' : `${c.done}/${c.total}`}</span>
-                <span className={`cr-chev${isOpen ? ' is-open' : ''}`}><Icon n="chev" size={16} /></span>
+                <span className="cr-ch-n">{c.state === 'locked' ? 'Locked' : c.state === 'completed' ? 'Done' : `${c.done}/${c.total}`}</span>
               </button>
               {isOpen && (
                 <div id={panelId} className="cr-ch-b">
                   {c.state === 'locked' && <p className="cr-locked-note">Finish the chapter before this one to unlock {c.total} {c.total === 1 ? 'lesson' : 'lessons'}.</p>}
                   <ol className="cr-lessons">
                     {c.lessons.map((l, i) => l.title === null ? (
-                      <li key={l.id} className="cr-l is-locked"><span className="cr-l-in"><Icon n="lock" size={14} /><span>Lesson {i + 1}<span className="sr-only"> (locked)</span></span></span></li>
+                      <li key={l.id} className="cr-l is-locked"><span className="cr-l-in"><span>Lesson {i + 1}</span><span className="cr-l-tag">Locked</span></span></li>
                     ) : (
                       <li key={l.id} className={`cr-l${l.current ? ' is-current' : ''}${l.done ? ' is-done' : ''}`}>
                         <Link href={`/learn/${data.courseId}/${l.id}`} className="cr-l-in" aria-current={l.current ? 'page' : undefined} onClick={onNavigate}>
-                          <span className="cr-l-mark" aria-hidden="true">{l.done ? <Icon n="check" size={12} /> : l.current ? <Icon n="right" size={12} /> : null}</span>
-                          <span>{l.title}{l.done && <span className="sr-only"> (completed)</span>}</span>
+                          <span>{l.title}</span>
+                          {l.done && <span className="cr-l-tag">Done</span>}
                         </Link>
                       </li>
                     ))}
                     {c.exercises.map((x) => (
                       <li key={x.id} className={`cr-l cr-l-x${x.done ? ' is-done' : ''}`}>
                         <Link href={`/learn/${data.courseId}/lab/${x.id}`} className="cr-l-in" onClick={onNavigate}>
-                          <span className="cr-l-mark" aria-hidden="true">{x.done ? <Icon n="check" size={12} /> : <Icon n="code" size={12} />}</span>
-                          <span>{x.title}<span className="cr-l-tag">{x.required ? 'Practice' : 'Optional'}</span>{x.done && <span className="sr-only"> (completed)</span>}</span>
+                          <span>{x.title}<span className="cr-l-sub">{x.required ? 'Practice' : 'Optional practice'}</span></span>
+                          {x.done && <span className="cr-l-tag">Done</span>}
                         </Link>
                       </li>
                     ))}
                     {c.assessment && (
                       <li className={`cr-l cr-l-x${c.assessment.status === 'passed' ? ' is-done' : ''}`}>
                         {c.assessment.status === 'waiting' ? (
-                          <span className="cr-l-in is-wait"><span className="cr-l-mark" aria-hidden="true"><Icon n="flag" size={12} /></span><span>Chapter assessment<span className="cr-l-tag">Finish the lessons first</span></span></span>
+                          <span className="cr-l-in is-wait"><span>Chapter assessment<span className="cr-l-sub">Finish the lessons first</span></span></span>
                         ) : (
                           <Link href={c.assessment.href} className="cr-l-in" onClick={onNavigate}>
-                            <span className="cr-l-mark" aria-hidden="true">{c.assessment.status === 'passed' ? <Icon n="check" size={12} /> : <Icon n="flag" size={12} />}</span>
-                            <span>Chapter assessment<span className="cr-l-tag">{c.assessment.status === 'passed' ? `Passed ${c.assessment.pct ?? ''}%` : 'Ready'}</span></span>
+                            <span>Chapter assessment<span className="cr-l-sub">{c.assessment.status === 'passed' ? `Passed, ${c.assessment.pct ?? ''}%` : 'Ready to start'}</span></span>
+                            {c.assessment.status === 'passed' && <span className="cr-l-tag">Done</span>}
                           </Link>
                         )}
                       </li>
