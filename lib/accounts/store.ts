@@ -1,3 +1,4 @@
+import { deleteCertificates } from '../learn/certificates.ts';
 import { createHash, randomBytes } from 'crypto';
 import { Collection } from '../db/kv.ts';
 import { deleteAttempts } from '../learn/assessment.ts';
@@ -128,6 +129,7 @@ export async function deleteAccount(id: string) {
   if (a.googleId) await googleIds.del(a.googleId);
   await deleteProgress(id);
   await deleteAttempts(id);
+  await deleteCertificates(id);
   await accounts.del(id);
 }
 

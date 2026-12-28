@@ -1161,3 +1161,17 @@ body:has(.classroom){overflow-x:clip}
 /* hidden on html only (it passes to the viewport); body uses clip so it never becomes a scroll container and the sticky header keeps working */
 html{overflow-x:hidden}body{overflow-x:clip}
 .cr-show-s{display:none}@media (max-width:639px){.cr-show-s{display:inline}}
+
+/* certificate: plain, printable */
+.cert-page{padding-block:var(--space-6)}
+.cert-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:var(--space-4)}
+.cert{max-width:820px;margin:0 auto;padding:clamp(28px,6vw,64px);border:2px solid var(--text);background:var(--surface);text-align:center}
+.cert-brand{margin:0;font-family:'LogoFont',system-ui,sans-serif;font-size:30px;font-weight:400;color:var(--primary)}
+.cert-kicker{margin:8px 0 28px;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--muted)}
+.cert-line{margin:0;color:var(--muted)}
+.cert-name{margin:10px 0 14px;font-size:clamp(28px,6vw,44px);line-height:1.15;overflow-wrap:anywhere}
+.cert-course{margin:10px 0 24px;font-size:clamp(20px,4vw,28px);overflow-wrap:anywhere}
+.cert-date{margin:0 0 28px;font-weight:600}
+.cert-meta{margin:4px 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.cert-by{margin:24px 0 0;font-size:13px;color:var(--muted)}
+@media print{.site-top,footer,.cert-actions,.nav-progress{display:none!important}body{background:#fff}.cert{border-color:#000;color:#000;background:#fff;box-shadow:none}.cert *{color:#000!important}}

@@ -7,6 +7,8 @@ import SiteFooter from '@/components/SiteFooter';
 import ProgressBar from '@/components/ui/ProgressBar';
 import { courseProgress } from '@/lib/learn/progress';
 import { courseOutline } from '@/lib/learn/public';
+import CertificateButton from '@/components/CertificateButton';
+import { certificateFor } from '@/lib/learn/certificates';
 import { currentLearner } from '@/lib/learner-session';
 import { getT } from '@/lib/i18n-server';
 
@@ -28,6 +30,7 @@ export default async function CoursePage({ params }: P) {
   const [o, cp] = await Promise.all([courseOutline(id), courseProgress(me?.id ?? null, id)]);
   if (!o || !cp) notFound();
   const { course, tech } = o;
+  const cert = cp.completed && me && !me.guest ? await certificateFor(me.id, course.id) : null;
   const started = cp.lessonsDone > 0;
   const target = cp.next ?? cp.chapters[0]?.lessons[0] ?? null;
   const level = course.difficulty[0].toUpperCase() + course.difficulty.slice(1);
@@ -48,6 +51,9 @@ export default async function CoursePage({ params }: P) {
               </div>
             )}
             {target && !cp.completed && <Link className="btn btn-primary" href={`/learn/${course.id}/${target.id}`}>{started ? t('Continue learning') : t('Start course')}</Link>}
+            {cp.completed && (me && !me.guest
+              ? <CertificateButton courseId={course.id} code={cert?.id} />
+              : <p className="cp-note">{t('Course complete.')} <Link href={me ? '/profile' : '/login'}>{t('Create a free account')}</Link> {t('to get a certificate.')}</p>)}
             <dl className="cp-facts">
               <div><dt>{t('Level')}</dt><dd>{t(level)}</dd></div>
               <div><dt>{t('Time')}</dt><dd>{t('About {n} min', { n: course.minutes })}</dd></div>
