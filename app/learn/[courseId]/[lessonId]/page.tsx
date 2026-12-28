@@ -17,6 +17,7 @@ import { lessonPage } from '@/lib/learn/public';
 import { currentLearner } from '@/lib/learner-session';
 import { makeTicket } from '@/lib/learn/ticket';
 import { sessionSecret } from '@/lib/secret';
+import { getT } from '@/lib/i18n-server';
 
 // Rendered per request: whether a chapter is unlocked depends on who is asking.
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function LessonPage({ params }: P) {
   const { courseId, lessonId } = await params;
+  const { t } = await getT();
   const p = await lessonPage(lessonId);
   // The URL must match the lesson's real course, so a mismatched address never shows content.
   if (!p || p.course.id !== courseId) notFound();
@@ -46,7 +48,7 @@ export default async function LessonPage({ params }: P) {
         <SiteHeader />
         <main className="lesson">
           <meta name="robots" content="noindex" />
-          <p className="crumbs"><Link href="/">Learn</Link> / <Link href={`/learn/${course.id}`}>{course.title}</Link></p>
+          <p className="crumbs"><Link href="/">{t('Learn')}</Link> / <Link href={`/learn/${course.id}`}>{course.title}</Link></p>
           <LockedNotice courseId={course.id} lockedTitle={chapter.title} cp={await courseProgress(me?.id ?? null, courseId)} />
         </main>
       <SiteFooter />
@@ -87,13 +89,13 @@ export default async function LessonPage({ params }: P) {
     >
       <article className="cr-article">
         <header className="cr-head">
-          <p className="cr-kicker">Chapter {ci + 1}, lesson {inChapter} of {cv.lessons.length}</p>
+          <p className="cr-kicker">{t('Chapter {c}, lesson {l} of {n}', { c: ci + 1, l: inChapter, n: cv.lessons.length })}</p>
           <h1>{lesson.title}</h1>
           {lesson.summary && <p className="cr-lead">{lesson.summary}</p>}
           <p className="cr-meta">
-            <span>{readingMinutes(lesson.body)} min read</span>
-            <span>Lesson {p.index + 1} of {p.total}</span>
-            {done && <span className="state state-completed">Completed</span>}
+            <span>{t('{n} min read', { n: readingMinutes(lesson.body) })}</span>
+            <span>{t('Lesson {n} of {total}', { n: p.index + 1, total: p.total })}</span>
+            {done && <span className="state state-completed">{t('Completed')}</span>}
           </p>
         </header>
         <div className="cr-content"><LessonBody body={lesson.body} /></div>

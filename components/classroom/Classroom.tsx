@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import ThemeToggle from '@/components/ThemeToggle';
+import { useT } from '@/components/I18n';
 import CourseSidebar from './CourseSidebar';
 import LessonPanel from './LessonPanel';
 import type { ClassroomData, PanelData } from './types';
@@ -15,6 +16,7 @@ type Drawer = null | 'side' | 'panel';
  * Reading mode hides everything except the lesson and the lesson navigation.
  */
 export default function Classroom({ data, panel, dock, children }: { data: ClassroomData; panel?: PanelData; dock?: ReactNode; children: ReactNode }) {
+  const { t } = useT();
   const [sideOff, setSideOff] = useState(false);
   const [panelOffPref, setPanelOff] = useState(false);
   const noPanel = !panel;
@@ -87,31 +89,31 @@ export default function Classroom({ data, panel, dock, children }: { data: Class
 
   return (
     <div className={`classroom${noPanel ? ' no-panel' : ''}${focus ? ' is-focus' : ''}${sideOff ? ' side-off' : ''}${panelOff ? ' panel-off' : ''}`} data-drawer={drawer ?? ''}>
-      <a className="cr-skip" href="#lesson-main">Skip to the lesson</a>
+      <a className="cr-skip" href="#lesson-main">{t('Skip to the lesson')}</a>
       <header className="cr-top">
         {!focus && (
-          <button type="button" className="cr-btn" onClick={toggleSide} aria-expanded={sideExpanded} aria-controls="cr-side" aria-label={sideExpanded ? 'Hide course menu' : 'Show course menu'}>
-            Menu
+          <button type="button" className="cr-btn" onClick={toggleSide} aria-expanded={sideExpanded} aria-controls="cr-side" aria-label={sideExpanded ? t('Hide course menu') : t('Show course menu')}>
+            {t('Menu')}
           </button>
         )}
-        <Link href="/" className="logo cr-logo" aria-label="DailyCards home"><span className="dot" aria-hidden="true" /><span className="cr-logo-t">DailyCards</span></Link>
-        <nav className="cr-crumbs" aria-label="Breadcrumb">
+        <Link href="/" className="logo cr-logo" aria-label={t('DailyCards home')}><span className="dot" aria-hidden="true" /><span className="cr-logo-t">DailyCards</span></Link>
+        <nav className="cr-crumbs" aria-label={t('Breadcrumb')}>
           <ol>
             <li><Link href={`/learn/${data.courseId}`}>{data.courseTitle}</Link></li>
             <li className="cr-crumb-ch" aria-current="page"><span>{data.chapterTitle}</span></li>
           </ol>
         </nav>
         {data.whereLabel
-          ? <p className="cr-where"><b>{data.whereLabel}</b></p>
-          : <p className="cr-where" aria-label={`Lesson ${data.lessonNo} of ${data.lessonCount}`}><b>{data.lessonNo}</b><span aria-hidden="true">/{data.lessonCount}</span><span className="cr-where-l"> lessons</span></p>}
+          ? <p className="cr-where"><b>{t(data.whereLabel)}</b></p>
+          : <p className="cr-where" aria-label={t('Lesson {n} of {total}', { n: data.lessonNo, total: data.lessonCount })}><b>{data.lessonNo}</b><span aria-hidden="true">/{data.lessonCount}</span><span className="cr-where-l"> {t('lessons')}</span></p>}
         <div className="cr-actions">
-          <Link className="cr-btn cr-hide-s" href={`/learn/${data.courseId}`}>Course</Link>
-          <button type="button" className={`cr-btn${focus ? ' is-on' : ''}`} onClick={() => { setFocus((v) => !v); setDrawer(null); }} aria-pressed={focus} title={focus ? 'Leave reading mode (Esc)' : 'Reading mode'}>
-            <span>{focus ? 'Exit reading mode' : <>Reading<span className="cr-hide-s"> mode</span></>}</span>
+          <Link className="cr-btn cr-hide-s" href={`/learn/${data.courseId}`}>{t('Course')}</Link>
+          <button type="button" className={`cr-btn${focus ? ' is-on' : ''}`} onClick={() => { setFocus((v) => !v); setDrawer(null); }} aria-pressed={focus} title={focus ? t('Leave reading mode (Esc)') : t('Reading mode')}>
+            <span>{focus ? t('Exit reading mode') : <><span className="cr-hide-s">{t('Reading mode')}</span><span className="cr-show-s">{t('Reading')}</span></>}</span>
           </button>
           {!focus && !noPanel && (
-            <button type="button" className="cr-btn" onClick={togglePanel} aria-expanded={panelExpanded} aria-controls="cr-panel" aria-label={panelExpanded ? 'Hide lesson details' : 'Show lesson details'}>
-              Details
+            <button type="button" className="cr-btn" onClick={togglePanel} aria-expanded={panelExpanded} aria-controls="cr-panel" aria-label={panelExpanded ? t('Hide lesson details') : t('Show lesson details')}>
+              {t('Details')}
             </button>
           )}
           <ThemeToggle />
@@ -120,8 +122,8 @@ export default function Classroom({ data, panel, dock, children }: { data: Class
       <div className="cr-read" aria-hidden="true"><span style={{ transform: `scaleX(${read})` }} /></div>
 
       <div className="cr-body">
-        <aside id="cr-side" ref={sideRef} className="cr-side" aria-label="Course navigation" role={modal && drawer === 'side' ? 'dialog' : undefined} aria-modal={modal && drawer === 'side' ? true : undefined}>
-          {drawer === 'side' && <button type="button" className="cr-close" onClick={closeDrawer} aria-label="Close course menu">Close</button>}
+        <aside id="cr-side" ref={sideRef} className="cr-side" aria-label={t('Course navigation')} role={modal && drawer === 'side' ? 'dialog' : undefined} aria-modal={modal && drawer === 'side' ? true : undefined}>
+          {drawer === 'side' && <button type="button" className="cr-close" onClick={closeDrawer} aria-label={t('Close course menu')}>{t('Close')}</button>}
           <CourseSidebar data={data} onNavigate={navigated} />
         </aside>
         <main id="lesson-main" className="cr-main" tabIndex={-1}>
@@ -129,13 +131,13 @@ export default function Classroom({ data, panel, dock, children }: { data: Class
           {dock}
         </main>
         {panel && (
-        <aside id="cr-panel" ref={panelRef} className="cr-panel" aria-label="Lesson details" role={modal && drawer === 'panel' ? 'dialog' : undefined} aria-modal={modal && drawer === 'panel' ? true : undefined}>
-          {drawer === 'panel' && <button type="button" className="cr-close" onClick={closeDrawer} aria-label="Close lesson details">Close</button>}
+        <aside id="cr-panel" ref={panelRef} className="cr-panel" aria-label={t('Lesson details')} role={modal && drawer === 'panel' ? 'dialog' : undefined} aria-modal={modal && drawer === 'panel' ? true : undefined}>
+          {drawer === 'panel' && <button type="button" className="cr-close" onClick={closeDrawer} aria-label={t('Close lesson details')}>{t('Close')}</button>}
           <LessonPanel p={panel} lessonId={data.lessonId} onNavigate={navigated} />
         </aside>
         )}
       </div>
-      {drawer && <button type="button" className="cr-backdrop" onClick={closeDrawer} aria-label="Close" tabIndex={-1} />}
+      {drawer && <button type="button" className="cr-backdrop" onClick={closeDrawer} aria-label={t('Close')} tabIndex={-1} />}
     </div>
   );
 }

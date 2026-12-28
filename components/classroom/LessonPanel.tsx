@@ -1,9 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useT } from '@/components/I18n';
 import type { PanelData } from './types';
 
 /** Facts about this lesson, all taken from the lesson and chapter data. Groups with nothing to show are left out. */
 export default function LessonPanel({ p, lessonId, onNavigate }: { p: PanelData; lessonId: string; onNavigate: () => void }) {
+  const { t } = useT();
   const [active, setActive] = useState('');
 
   // Highlight the section being read.
@@ -22,14 +24,14 @@ export default function LessonPanel({ p, lessonId, onNavigate }: { p: PanelData;
   return (
     <div className="cr-pan">
       <section className="cr-sec">
-        <h2 className="cr-h">This lesson</h2>
-        <p className={`cr-status${p.done ? ' is-done' : ''}`} role="status">{p.done ? 'Completed' : 'Not completed yet'}</p>
-        <p className="cr-sub">{p.chapterDone} of {p.chapterTotal} lessons done in this chapter</p>
+        <h2 className="cr-h">{t('This lesson')}</h2>
+        <p className={`cr-status${p.done ? ' is-done' : ''}`} role="status">{p.done ? t('Completed') : t('Not completed yet')}</p>
+        <p className="cr-sub">{t('{done} of {total} lessons done in this chapter', { done: p.chapterDone, total: p.chapterTotal })}</p>
       </section>
 
       {p.sections.length > 0 && (
         <section className="cr-sec">
-          <h2 className="cr-h">In this lesson</h2>
+          <h2 className="cr-h">{t('In this lesson')}</h2>
           <ol className="cr-toc">
             {p.sections.map((s) => (
               <li key={s.id} className={s.level === 3 ? 'is-sub' : ''}>
@@ -42,22 +44,22 @@ export default function LessonPanel({ p, lessonId, onNavigate }: { p: PanelData;
 
       {p.objectives.length > 0 && (
         <section className="cr-sec">
-          <h2 className="cr-h">Chapter objectives</h2>
+          <h2 className="cr-h">{t('Chapter objectives')}</h2>
           <ul className="cr-list">{p.objectives.map((o) => <li key={o}>{o}</li>)}</ul>
         </section>
       )}
 
       {p.concepts.length > 0 && (
         <section className="cr-sec">
-          <h2 className="cr-h">Important concepts</h2>
+          <h2 className="cr-h">{t('Important concepts')}</h2>
           <ul className="cr-list">{p.concepts.map((o) => <li key={o}>{o}</li>)}</ul>
         </section>
       )}
 
       {p.resources.length > 0 && (
         <section className="cr-sec">
-          <h2 className="cr-h">Resources</h2>
-          <ul className="cr-list cr-res">{p.resources.map((r) => <li key={r.href}><a href={r.href} target="_blank" rel="noopener noreferrer">{r.text}<span className="sr-only"> (opens in a new tab)</span></a></li>)}</ul>
+          <h2 className="cr-h">{t('Resources')}</h2>
+          <ul className="cr-list cr-res">{p.resources.map((r) => <li key={r.href}><a href={r.href} target="_blank" rel="noopener noreferrer">{r.text}<span className="sr-only"> {t('(opens in a new tab)')}</span></a></li>)}</ul>
         </section>
       )}
     </div>

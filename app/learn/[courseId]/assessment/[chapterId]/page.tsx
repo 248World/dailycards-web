@@ -9,6 +9,7 @@ import { courseOutline } from '@/lib/learn/public';
 import { courseProgress } from '@/lib/learn/progress';
 import { PASS_MARK } from '@/lib/learn/rules';
 import { currentLearner } from '@/lib/learner-session';
+import { getT } from '@/lib/i18n-server';
 
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ courseId: string; chapterId: string }> };
@@ -17,6 +18,7 @@ export const metadata: Metadata = { title: 'Chapter assessment', robots: { index
 
 export default async function AssessmentPage({ params }: P) {
   const { courseId, chapterId } = await params;
+  const { t } = await getT();
   const o = await courseOutline(courseId);
   const ch = await chapters.get(chapterId);
   if (!o || !ch || ch.courseId !== courseId || ch.status !== 'published' || !ch.hasAssessment) notFound();
@@ -27,7 +29,7 @@ export default async function AssessmentPage({ params }: P) {
   const lessonsLeft = cv ? cv.progress.lessonsTotal - cv.progress.lessonsDone : 0;
   const practiceLeft = cv ? cv.progress.exercisesTotal - cv.progress.exercisesDone : 0;
   const passed = !!cv && cv.assessmentPct !== null;
-  const todo = [lessonsLeft > 0 ? `${lessonsLeft} ${lessonsLeft === 1 ? 'lesson' : 'lessons'}` : '', practiceLeft > 0 ? `${practiceLeft} required practice ${practiceLeft === 1 ? 'exercise' : 'exercises'}` : ''].filter(Boolean);
+  const todo = [lessonsLeft > 0 ? t(lessonsLeft === 1 ? '1 lesson' : '{n} lessons', { n: lessonsLeft }) : '', practiceLeft > 0 ? t(practiceLeft === 1 ? '1 required practice exercise' : '{n} required practice exercises', { n: practiceLeft }) : ''].filter(Boolean);
   return (
     <Classroom
       data={{
@@ -38,7 +40,7 @@ export default async function AssessmentPage({ params }: P) {
     >
       <div className="cr-article cr-wide assess">
         {!passed && todo.length > 0 && (
-          <p className="assess-pre" role="note"><b>Before you start.</b> You still have {todo.join(' and ')} left in this chapter. You can read the rules below, but the assessment is meant to come after them.</p>
+          <p className="assess-pre" role="note"><b>{t('Before you start.')}</b> {t('You still have {list} left in this chapter. You can read the rules below, but the assessment is meant to come after them.', { list: todo.join(t(' and ')) })}</p>
         )}
         <AssessmentRunner chapterId={ch.id} courseId={courseId} chapterTitle={ch.title} courseTitle={o.course.title} count={ch.questionCount ?? 5} passMark={ch.passMark ?? PASS_MARK} />
       </div>

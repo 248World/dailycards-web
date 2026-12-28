@@ -8,6 +8,7 @@ import ProgressBar from '@/components/ui/ProgressBar';
 import { courseProgress } from '@/lib/learn/progress';
 import { courseOutline } from '@/lib/learn/public';
 import { currentLearner } from '@/lib/learner-session';
+import { getT } from '@/lib/i18n-server';
 
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ courseId: string }> };
@@ -22,6 +23,7 @@ const STATE_LABEL = { locked: 'Locked', available: 'Not started', in_progress: '
 
 export default async function CoursePage({ params }: P) {
   const id = (await params).courseId;
+  const { t } = await getT();
   const me = await currentLearner({ headers: await headers() });
   const [o, cp] = await Promise.all([courseOutline(id), courseProgress(me?.id ?? null, id)]);
   if (!o || !cp) notFound();
@@ -33,73 +35,73 @@ export default async function CoursePage({ params }: P) {
     <>
       <SiteHeader />
       <main className="wrap course-page cp">
-        <p className="crumbs"><Link href="/">Learn</Link> / {tech.name}</p>
+        <p className="crumbs"><Link href="/">{t('Learn')}</Link> / {tech.name}</p>
         <h1>{course.title}</h1>
         <p className="lead">{course.description}</p>
 
         <div className="cp-grid">
-          <aside className="cp-side" aria-label="Course summary">
+          <aside className="cp-side" aria-label={t('Course summary')}>
             {started && (
               <div className="cp-prog">
-                <ProgressBar value={cp.lessonsDone} max={cp.lessonsTotal} label="Course progress" />
-                <p>{cp.lessonsDone} of {cp.lessonsTotal} lessons completed{cp.completed ? ' · Course complete' : ''}</p>
+                <ProgressBar value={cp.lessonsDone} max={cp.lessonsTotal} label={t('Course progress')} />
+                <p>{t('{done} of {total} lessons completed', { done: cp.lessonsDone, total: cp.lessonsTotal })}{cp.completed ? ' · ' + t('Course complete') : ''}</p>
               </div>
             )}
-            {target && !cp.completed && <Link className="btn btn-primary" href={`/learn/${course.id}/${target.id}`}>{started ? 'Continue learning' : 'Start course'}</Link>}
+            {target && !cp.completed && <Link className="btn btn-primary" href={`/learn/${course.id}/${target.id}`}>{started ? t('Continue learning') : t('Start course')}</Link>}
             <dl className="cp-facts">
-              <div><dt>Level</dt><dd>{level}</dd></div>
-              <div><dt>Time</dt><dd>About {course.minutes} min</dd></div>
-              <div><dt>Chapters</dt><dd>{cp.chapters.length}</dd></div>
-              <div><dt>Lessons</dt><dd>{cp.lessonsTotal}</dd></div>
+              <div><dt>{t('Level')}</dt><dd>{t(level)}</dd></div>
+              <div><dt>{t('Time')}</dt><dd>{t('About {n} min', { n: course.minutes })}</dd></div>
+              <div><dt>{t('Chapters')}</dt><dd>{cp.chapters.length}</dd></div>
+              <div><dt>{t('Lessons')}</dt><dd>{cp.lessonsTotal}</dd></div>
             </dl>
           </aside>
 
           <div className="cp-main">
             {course.objectives.length > 0 && (
               <section>
-                <h2 className="cp-h">What you will learn</h2>
+                <h2 className="cp-h">{t('What you will learn')}</h2>
                 <ul className="plain-list">{course.objectives.map((x) => <li key={x}>{x}</li>)}</ul>
               </section>
             )}
 
             <section>
-              <h2 className="cp-h">Chapters</h2>
+              <h2 className="cp-h">{t('Chapters')}</h2>
               <ol className="cp-chapters">
                 {cp.chapters.map(({ chapter, lessons, exercises, state, progress, assessmentPct }, i) => (
                   <li key={chapter.id} className={`cp-ch cp-ch-${state}`}>
                     <div className="cp-ch-head">
                       <h3><span className="cp-no">{i + 1}.</span> {chapter.title}</h3>
-                      <span className="cp-state">{STATE_LABEL[state]}{state !== 'locked' && ` · ${progress.lessonsDone} of ${progress.lessonsTotal} lessons`}</span>
+                      <span className="cp-state">{t(STATE_LABEL[state])}{state !== 'locked' && ' · ' + t('{done} of {total} lessons', { done: progress.lessonsDone, total: progress.lessonsTotal })}</span>
                     </div>
                     <p className="cp-desc">{chapter.description}</p>
                     {state === 'locked'
-                      ? <p className="cp-note">Complete the previous chapter to unlock this one.</p>
+                      ? <p className="cp-note">{t('Complete the previous chapter to unlock this one.')}</p>
                       : (
                         <ol className="cp-lessons">
                           {lessons.map((l) => (
-                            <li key={l.id}><Link href={`/learn/${course.id}/${l.id}`}>{l.title}</Link>{l.done && <span className="cp-done">Done</span>}</li>
+                            <li key={l.id}><Link href={`/learn/${course.id}/${l.id}`}>{l.title}</Link>{l.done && <span className="cp-done">{t('Done')}</span>}</li>
                           ))}
                         </ol>
                       )}
                     {state !== 'locked' && exercises.length > 0 && (
                       <div className="cp-extra">
-                        <h4>Practice</h4>
+                        <h4>{t('Practice')}</h4>
                         <ul className="cp-lessons">
                           {exercises.map((x) => (
-                            <li key={x.id}><Link href={`/learn/${course.id}/lab/${x.id}`}>{x.title}</Link><span className="cp-done">{x.done ? 'Done' : x.required ? 'Required' : 'Optional'}</span></li>
+                            <li key={x.id}><Link href={`/learn/${course.id}/lab/${x.id}`}>{x.title}</Link><span className="cp-done">{x.done ? t('Done') : x.required ? t('Required') : t('Optional')}</span></li>
                           ))}
                         </ul>
                       </div>
                     )}
                     {state !== 'locked' && chapter.hasAssessment && (
                       <div className="cp-extra">
-                        <h4>Assessment</h4>
-                        {assessmentPct !== null && <p className="cp-note">Passed with {assessmentPct}%.</p>}
+                        <h4>{t('Assessment')}</h4>
+                        {assessmentPct !== null && <p className="cp-note">{t('Passed with {pct}%.', { pct: assessmentPct })}</p>}
                         {progress.lessonsDone < progress.lessonsTotal
-                          ? <p className="cp-note">Finish every lesson to unlock the chapter assessment.</p>
+                          ? <p className="cp-note">{t('Finish every lesson to unlock the chapter assessment.')}</p>
                           : progress.exercisesDone < progress.exercisesTotal
-                            ? <p className="cp-note">Complete the required practice exercises to unlock the chapter assessment.</p>
-                            : <Link className={assessmentPct !== null ? 'btn btn-sm' : 'btn btn-sm btn-accent'} href={`/learn/${course.id}/assessment/${chapter.id}`}>{assessmentPct !== null ? 'Practise again' : 'Start assessment'}</Link>}
+                            ? <p className="cp-note">{t('Complete the required practice exercises to unlock the chapter assessment.')}</p>
+                            : <Link className={assessmentPct !== null ? 'btn btn-sm' : 'btn btn-sm btn-accent'} href={`/learn/${course.id}/assessment/${chapter.id}`}>{assessmentPct !== null ? t('Practise again') : t('Start assessment')}</Link>}
                       </div>
                     )}
                   </li>

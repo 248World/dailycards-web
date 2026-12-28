@@ -13,6 +13,7 @@ import { courseProgress, exerciseDone, terminalStep } from '@/lib/learn/progress
 import { stepAfterExercise } from '@/lib/learn/next-step';
 import { courseOutline } from '@/lib/learn/public';
 import { currentLearner } from '@/lib/learner-session';
+import { getT } from '@/lib/i18n-server';
 
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ courseId: string; exerciseId: string }> };
@@ -21,6 +22,7 @@ export const metadata: Metadata = { title: 'Practice', robots: { index: false, f
 
 export default async function LabPage({ params }: P) {
   const { courseId, exerciseId } = await params;
+  const { t } = await getT();
   const o = await courseOutline(courseId);
   const raw = await exercises.get(exerciseId);
   if (!o || !raw || raw.status !== 'published' || !o.outline.some((x) => x.chapter.id === raw.chapterId)) notFound();
@@ -53,7 +55,7 @@ export default async function LabPage({ params }: P) {
         <header className="cr-head">
           <p className="cr-kicker">{ch.chapter.title}</p>
           <h1>{ex.title}</h1>
-          <p className="cr-meta"><span>{ex.required ? 'Required practice' : 'Optional practice'}</span><span>{isTerminal ? 'Guided terminal' : 'JavaScript, runs in your browser'}</span>{done && <span className="state state-completed">Completed</span>}</p>
+          <p className="cr-meta"><span>{ex.required ? t('Required practice') : t('Optional practice')}</span><span>{isTerminal ? t('Guided terminal') : t('JavaScript, runs in your browser')}</span>{done && <span className="state state-completed">{t('Completed')}</span>}</p>
         </header>
         <div className="cr-content"><LessonBody body={ex.instructions} /></div>
         {isTerminal ? (

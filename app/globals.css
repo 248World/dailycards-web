@@ -1160,3 +1160,4 @@ body:has(.classroom){overflow-x:clip}
 .assess-pre{margin:0 0 var(--space-4);padding:12px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);color:var(--muted);font-size:15px}.assess-pre b{color:var(--text)}
 /* hidden on html only (it passes to the viewport); body uses clip so it never becomes a scroll container and the sticky header keeps working */
 html{overflow-x:hidden}body{overflow-x:clip}
+.cr-show-s{display:none}@media (max-width:639px){.cr-show-s{display:inline}}
