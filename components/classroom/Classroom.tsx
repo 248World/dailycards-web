@@ -14,9 +14,11 @@ type Drawer = null | 'side' | 'panel';
  * From 1100px up both side columns sit beside the lesson and can be collapsed. Below that they become drawers.
  * Reading mode hides everything except the lesson and the lesson navigation.
  */
-export default function Classroom({ data, panel, dock, children }: { data: ClassroomData; panel: PanelData; dock: ReactNode; children: ReactNode }) {
+export default function Classroom({ data, panel, dock, children }: { data: ClassroomData; panel?: PanelData; dock?: ReactNode; children: ReactNode }) {
   const [sideOff, setSideOff] = useState(false);
-  const [panelOff, setPanelOff] = useState(false);
+  const [panelOffPref, setPanelOff] = useState(false);
+  const noPanel = !panel;
+  const panelOff = noPanel || panelOffPref;
   const [focus, setFocus] = useState(false);
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [wide, setWide] = useState(true);
@@ -30,7 +32,7 @@ export default function Classroom({ data, panel, dock, children }: { data: Class
     try { const s = JSON.parse(localStorage.getItem(PREFS) || '{}'); setSideOff(!!s.side); setPanelOff(!!s.panel); setFocus(!!s.focus); } catch { /* defaults */ }
     loaded.current = true;
   }, []);
-  useEffect(() => { if (loaded.current) try { localStorage.setItem(PREFS, JSON.stringify({ side: sideOff, panel: panelOff, focus })); } catch { /* ignore */ } }, [sideOff, panelOff, focus]);
+  useEffect(() => { if (loaded.current) try { localStorage.setItem(PREFS, JSON.stringify({ side: sideOff, panel: panelOffPref, focus })); } catch { /* ignore */ } }, [sideOff, panelOffPref, focus]);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width:1100px)');
@@ -84,7 +86,7 @@ export default function Classroom({ data, panel, dock, children }: { data: Class
   const modal = !wide && drawer;
 
   return (
-    <div className={`classroom${focus ? ' is-focus' : ''}${sideOff ? ' side-off' : ''}${panelOff ? ' panel-off' : ''}`} data-drawer={drawer ?? ''}>
+    <div className={`classroom${noPanel ? ' no-panel' : ''}${focus ? ' is-focus' : ''}${sideOff ? ' side-off' : ''}${panelOff ? ' panel-off' : ''}`} data-drawer={drawer ?? ''}>
       <a className="cr-skip" href="#lesson-main">Skip to the lesson</a>
       <header className="cr-top">
         {!focus && (
@@ -99,13 +101,15 @@ export default function Classroom({ data, panel, dock, children }: { data: Class
             <li className="cr-crumb-ch" aria-current="page"><span>{data.chapterTitle}</span></li>
           </ol>
         </nav>
-        <p className="cr-where" aria-label={`Lesson ${data.lessonNo} of ${data.lessonCount}`}><b>{data.lessonNo}</b><span aria-hidden="true">/{data.lessonCount}</span><span className="cr-where-l"> lessons</span></p>
+        {data.whereLabel
+          ? <p className="cr-where"><b>{data.whereLabel}</b></p>
+          : <p className="cr-where" aria-label={`Lesson ${data.lessonNo} of ${data.lessonCount}`}><b>{data.lessonNo}</b><span aria-hidden="true">/{data.lessonCount}</span><span className="cr-where-l"> lessons</span></p>}
         <div className="cr-actions">
           <Link className="cr-btn cr-hide-s" href={`/learn/${data.courseId}`}>Course</Link>
           <button type="button" className={`cr-btn${focus ? ' is-on' : ''}`} onClick={() => { setFocus((v) => !v); setDrawer(null); }} aria-pressed={focus} title={focus ? 'Leave reading mode (Esc)' : 'Reading mode'}>
             <span>{focus ? 'Exit reading mode' : <>Reading<span className="cr-hide-s"> mode</span></>}</span>
           </button>
-          {!focus && (
+          {!focus && !noPanel && (
             <button type="button" className="cr-btn" onClick={togglePanel} aria-expanded={panelExpanded} aria-controls="cr-panel" aria-label={panelExpanded ? 'Hide lesson details' : 'Show lesson details'}>
               Details
             </button>
@@ -124,10 +128,12 @@ export default function Classroom({ data, panel, dock, children }: { data: Class
           {children}
           {dock}
         </main>
+        {panel && (
         <aside id="cr-panel" ref={panelRef} className="cr-panel" aria-label="Lesson details" role={modal && drawer === 'panel' ? 'dialog' : undefined} aria-modal={modal && drawer === 'panel' ? true : undefined}>
           {drawer === 'panel' && <button type="button" className="cr-close" onClick={closeDrawer} aria-label="Close lesson details">Close</button>}
           <LessonPanel p={panel} lessonId={data.lessonId} onNavigate={navigated} />
         </aside>
+        )}
       </div>
       {drawer && <button type="button" className="cr-backdrop" onClick={closeDrawer} aria-label="Close" tabIndex={-1} />}
     </div>

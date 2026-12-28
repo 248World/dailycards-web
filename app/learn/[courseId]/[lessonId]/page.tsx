@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Classroom from '@/components/classroom/Classroom';
 import LessonDock from '@/components/classroom/LessonDock';
-import type { ClassroomData, OutlineChapter, PanelData } from '@/components/classroom/types';
+import type { ClassroomData, PanelData } from '@/components/classroom/types';
 import LessonBody from '@/components/LessonBody';
 import LockedNotice from '@/components/LockedNotice';
 import SiteHeader from '@/components/SiteHeader';
 import SiteFooter from '@/components/SiteFooter';
+import { outlineChapters } from '@/lib/learn/classroom-data';
 import { lessonFacts, readingMinutes } from '@/lib/learn/markdown';
 import { courseProgress, lessonAccess } from '@/lib/learn/progress';
 import { stepAfterLesson } from '@/lib/learn/next-step';
@@ -68,18 +69,7 @@ export default async function LessonPage({ params }: P) {
   const data: ClassroomData = {
     courseId: course.id, courseTitle: course.title, tech: p.tech.name, lessonId, lessonTitle: lesson.title, chapterTitle: chapter.title,
     lessonsDone: cp.lessonsDone, lessonsTotal: cp.lessonsTotal, lessonNo: p.index + 1, lessonCount: p.total,
-    chapters: cp.chapters.map((c, i): OutlineChapter => {
-      const ready = !!c.chapter.hasAssessment && c.progress.lessonsDone >= c.progress.lessonsTotal && c.progress.exercisesDone >= c.progress.exercisesTotal;
-      return {
-        id: c.chapter.id, title: c.chapter.title, n: i + 1, state: c.state, current: i === ci,
-        done: c.lessons.filter((l) => l.done).length, total: c.lessons.length,
-        // A locked chapter sends no lesson titles and no practice, only how many lessons it has.
-        lessons: c.lessons.map((l) => ({ id: l.id, title: c.state === 'locked' ? null : l.title, done: c.state === 'locked' ? false : l.done, current: l.id === lessonId })),
-        exercises: c.state === 'locked' ? [] : c.exercises,
-        assessment: c.state === 'locked' || !c.chapter.hasAssessment ? null
-          : { status: c.assessmentPct !== null ? 'passed' : ready ? 'ready' : 'waiting', pct: c.assessmentPct, href: `/learn/${course.id}/assessment/${c.chapter.id}` },
-      };
-    }),
+    chapters: outlineChapters(cp, course.id, chapter.id, lessonId),
   };
   const facts = lessonFacts(lesson.body);
   const panel: PanelData = {

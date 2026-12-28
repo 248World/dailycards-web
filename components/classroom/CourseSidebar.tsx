@@ -22,7 +22,7 @@ export default function CourseSidebar({ data, onNavigate }: { data: ClassroomDat
   }, [data.courseId, current]);
 
   useEffect(() => { try { sessionStorage.setItem(`${KEY}:${data.courseId}`, JSON.stringify([...open])); } catch { /* ignore */ } }, [open, data.courseId]);
-  useEffect(() => { nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' }); }, [data.lessonId]);
+  useEffect(() => { nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' }); }, [data.lessonId, data.activeId]);
 
   const toggle = (id: string) => setOpen((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const pct = data.lessonsTotal ? Math.round((data.lessonsDone / data.lessonsTotal) * 100) : 0;
@@ -65,19 +65,19 @@ export default function CourseSidebar({ data, onNavigate }: { data: ClassroomDat
                       </li>
                     ))}
                     {c.exercises.map((x) => (
-                      <li key={x.id} className={`cr-l cr-l-x${x.done ? ' is-done' : ''}`}>
-                        <Link href={`/learn/${data.courseId}/lab/${x.id}`} className="cr-l-in" onClick={onNavigate}>
+                      <li key={x.id} className={`cr-l cr-l-x${x.done ? ' is-done' : ''}${data.kind === 'exercise' && data.activeId === x.id ? ' is-current' : ''}`}>
+                        <Link href={`/learn/${data.courseId}/lab/${x.id}`} className="cr-l-in" aria-current={data.kind === 'exercise' && data.activeId === x.id ? 'page' : undefined} onClick={onNavigate}>
                           <span>{x.title}<span className="cr-l-sub">{x.required ? 'Practice' : 'Optional practice'}</span></span>
                           {x.done && <span className="cr-l-tag">Done</span>}
                         </Link>
                       </li>
                     ))}
                     {c.assessment && (
-                      <li className={`cr-l cr-l-x${c.assessment.status === 'passed' ? ' is-done' : ''}`}>
+                      <li className={`cr-l cr-l-x${c.assessment.status === 'passed' ? ' is-done' : ''}${data.kind === 'assessment' && data.activeId === c.id ? ' is-current' : ''}`}>
                         {c.assessment.status === 'waiting' ? (
                           <span className="cr-l-in is-wait"><span>Chapter assessment<span className="cr-l-sub">Finish the lessons first</span></span></span>
                         ) : (
-                          <Link href={c.assessment.href} className="cr-l-in" onClick={onNavigate}>
+                          <Link href={c.assessment.href} className="cr-l-in" aria-current={data.kind === 'assessment' && data.activeId === c.id ? 'page' : undefined} onClick={onNavigate}>
                             <span>Chapter assessment<span className="cr-l-sub">{c.assessment.status === 'passed' ? `Passed, ${c.assessment.pct ?? ''}%` : 'Ready to start'}</span></span>
                             {c.assessment.status === 'passed' && <span className="cr-l-tag">Done</span>}
                           </Link>

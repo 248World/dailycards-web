@@ -10,6 +10,8 @@ export type OutlineChapter = {
 export type ClassroomData = {
   courseId: string; courseTitle: string; tech: string; lessonId: string; lessonTitle: string; chapterTitle: string;
   lessonsDone: number; lessonsTotal: number; lessonNo: number; lessonCount: number; chapters: OutlineChapter[];
+  // Practice and assessment pages reuse the workspace without the lesson details column.
+  kind?: 'lesson' | 'exercise' | 'assessment'; activeId?: string; whereLabel?: string;
 };
 export type PanelData = {
   done: boolean; chapterDone: number; chapterTotal: number; objectives: string[];

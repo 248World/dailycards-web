@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ExerciseLab from '@/components/ExerciseLab';
 import TerminalLab from '@/components/TerminalLab';
 import LessonBody from '@/components/LessonBody';
 import LockedNotice from '@/components/LockedNotice';
+import Classroom from '@/components/classroom/Classroom';
 import SiteHeader from '@/components/SiteHeader';
+import { outlineChapters } from '@/lib/learn/classroom-data';
 import { exercises, forLearner } from '@/lib/learn/exercises';
 import { courseProgress, exerciseDone, terminalStep } from '@/lib/learn/progress';
 import { stepAfterExercise } from '@/lib/learn/next-step';
@@ -41,13 +42,20 @@ export default async function LabPage({ params }: P) {
   const isTerminal = ex.kind === 'terminal';
   const startStep = isTerminal && me ? await terminalStep(me.id, ex.id) : 0;
   return (
-    <>
-      <SiteHeader />
-      <main className="wrap lesson-page lab-page">
-        <p className="crumbs"><Link href="/">Learn</Link> / <Link href={`/learn/${courseId}`}>{o.course.title}</Link> / {ch.chapter.title}</p>
-        <h1>{ex.title}</h1>
-        <p className="meta">{ex.required ? 'Required practice' : 'Optional practice'} &middot; {isTerminal ? 'Guided terminal' : 'JavaScript, runs in your browser'}</p>
-        <LessonBody body={ex.instructions} />
+    <Classroom
+      data={{
+        courseId, courseTitle: o.course.title, tech: o.tech.name, lessonId: '', lessonTitle: ex.title, chapterTitle: ch.chapter.title,
+        lessonsDone: cp.lessonsDone, lessonsTotal: cp.lessonsTotal, lessonNo: 0, lessonCount: cp.lessonsTotal,
+        chapters: outlineChapters(cp, courseId, raw.chapterId, null), kind: 'exercise', activeId: ex.id, whereLabel: 'Practice',
+      }}
+    >
+      <article className="cr-article cr-wide lab-page">
+        <header className="cr-head">
+          <p className="cr-kicker">{ch.chapter.title}</p>
+          <h1>{ex.title}</h1>
+          <p className="cr-meta"><span>{ex.required ? 'Required practice' : 'Optional practice'}</span><span>{isTerminal ? 'Guided terminal' : 'JavaScript, runs in your browser'}</span>{done && <span className="state state-completed">Completed</span>}</p>
+        </header>
+        <div className="cr-content"><LessonBody body={ex.instructions} /></div>
         {isTerminal ? (
           <TerminalLab exerciseId={ex.id} tasks={ex.steps ?? []} startStep={startStep} backHref={`/learn/${courseId}`} next={after} solutionUrl={`/api/learn/exercise/solution?id=${encodeURIComponent(ex.id)}`} />
         ) : (
@@ -56,7 +64,7 @@ export default async function LabPage({ params }: P) {
             done={done} backHref={`/learn/${courseId}`} next={after}
           />
         )}
-      </main>
-    </>
+      </article>
+    </Classroom>
   );
 }

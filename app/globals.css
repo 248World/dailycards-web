@@ -1149,3 +1149,12 @@ body:has(.classroom){overflow-x:clip}
 .card-done{margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--line2);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .card-done p{margin:0;color:var(--muted)}
 .card-closed .cc-title{margin:0 0 4px;font-weight:700;font-size:18px}
+
+/* practice and assessment inside the workspace: no details column, a little more room for the editor */
+.classroom.no-panel{--cr-panel-w:0px}
+.classroom.no-panel .cr-body{grid-template-columns:var(--cr-side-w) minmax(0,1fr)}
+@media (max-width:1099px){.classroom.no-panel .cr-body{grid-template-columns:minmax(0,1fr)}}
+.cr-article.cr-wide{max-width:860px}
+.cr-article.assess{min-height:0;margin:0 auto;max-width:720px}
+.cr-article .assess-card{max-width:none}
+.assess-pre{margin:0 0 var(--space-4);padding:12px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);color:var(--muted);font-size:15px}.assess-pre b{color:var(--text)}
