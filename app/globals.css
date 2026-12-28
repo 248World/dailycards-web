@@ -35,7 +35,7 @@
 }
 *{box-sizing:border-box}
 html{scrollbar-gutter:stable}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{letter-spacing:-.015em;text-wrap:balance}
 p,li{text-wrap:pretty}
 code,kbd,pre,samp,.lab-code,.term-box{font-family:var(--mono);font-variant-ligatures:none;font-feature-settings:"zero" 1;font-variant-numeric:slashed-zero}
@@ -1158,3 +1158,5 @@ body:has(.classroom){overflow-x:clip}
 .cr-article.assess{min-height:0;margin:0 auto;max-width:720px}
 .cr-article .assess-card{max-width:none}
 .assess-pre{margin:0 0 var(--space-4);padding:12px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);color:var(--muted);font-size:15px}.assess-pre b{color:var(--text)}
+/* hidden on html only (it passes to the viewport); body uses clip so it never becomes a scroll container and the sticky header keeps working */
+html{overflow-x:hidden}body{overflow-x:clip}
