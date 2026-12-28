@@ -6,23 +6,36 @@ import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
 import { certificateByCode } from '@/lib/learn/certificates';
 import { getT } from '@/lib/i18n-server';
+import { translate } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
-type P = { params: Promise<{ code: string }> };
+type P = { params: Promise<{ code: string }>; searchParams: Promise<{ lang?: string }> };
 export const metadata: Metadata = { title: 'Certificate of completion', robots: { index: false, follow: false } };
 
 // Public on purpose: the code is the proof, so anyone given it can confirm the certificate is real. It shows only the name, course and date.
-export default async function CertificatePage({ params }: P) {
+export default async function CertificatePage({ params, searchParams }: P) {
   const code = (await params).code.toUpperCase();
   const c = await certificateByCode(code);
   if (!c) notFound();
-  const { t, lang } = await getT();
+  const { t: ui, lang: siteLang } = await getT();
+  // The certificate has its own language, chosen with the links above it, so a learner can print it in English or French whatever the site is set to.
+  const asked = (await searchParams).lang;
+  const lang = asked === 'fr' || asked === 'en' ? asked : siteLang;
+  const t = (k: string) => translate(lang, k);
   const date = new Date(c.issuedAt).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <>
       <SiteHeader />
       <main className="wrap cert-page">
-        <div className="cert-actions"><PrintButton /><Link className="btn" href={`/learn/${c.courseId}`}>{t('Back to the course')}</Link></div>
+        <div className="cert-actions">
+          <PrintButton />
+          <Link className="btn" href={`/learn/${c.courseId}`}>{ui('Back to the course')}</Link>
+          <span className="cert-lang" role="group" aria-label={ui('Certificate language')}>
+            <span className="muted">{ui('Certificate language')}:</span>
+            <Link href={`/certificate/${c.id}?lang=en`} hrefLang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>English</Link>
+            <Link href={`/certificate/${c.id}?lang=fr`} hrefLang="fr" lang="fr" aria-current={lang === 'fr' ? 'true' : undefined}>Français</Link>
+          </span>
+        </div>
         <article className="cert" aria-label={t('Certificate of completion')}>
           <p className="cert-brand">DailyCards</p>
           <p className="cert-kicker">{t('Certificate of completion')}</p>

@@ -7,6 +7,7 @@ export const asLang = (v: unknown): Lang => (v === 'fr' ? 'fr' : 'en');
 
 const fr: Record<string, string> = {
   // certificate
+  'Certificate language': 'Langue du certificat',
   'Could not create the certificate. Try again.': 'Impossible de créer le certificat. Réessayez.', 'View your certificate': 'Voir votre certificat', 'Print or save as PDF': 'Imprimer ou enregistrer en PDF',
   'Certificate of completion': 'Certificat de réussite', 'This certifies that': 'Ceci certifie que', 'has completed the course': 'a terminé le cours', 'Certificate code': 'Code du certificat', 'Check this certificate at': 'Vérifier ce certificat sur',
   'Powered by Varnex Solutions': 'Propulsé par Varnex Solutions', 'Course complete.': 'Cours terminé.', 'Create a free account': 'Créer un compte gratuit', 'to get a certificate.': 'pour obtenir un certificat.',

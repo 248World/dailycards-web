@@ -1175,3 +1175,7 @@ html{overflow-x:hidden}body{overflow-x:clip}
 .cert-meta{margin:4px 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .cert-by{margin:24px 0 0;font-size:13px;color:var(--muted)}
 @media print{.site-top,footer,.cert-actions,.nav-progress{display:none!important}body{background:#fff}.cert{border-color:#000;color:#000;background:#fff;box-shadow:none}.cert *{color:#000!important}}
+.cert-lang{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:14px}
+.cert-lang a{padding:6px 10px;border:1px solid var(--line2);border-radius:8px;color:var(--text);text-decoration:none}
+.cert-lang a[aria-current=true]{background:var(--g150);font-weight:600}
+@media (max-width:560px){.cert-lang{margin-left:0;flex-wrap:wrap}}
