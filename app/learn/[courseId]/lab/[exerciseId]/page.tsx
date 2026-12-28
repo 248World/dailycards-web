@@ -14,6 +14,7 @@ import { stepAfterExercise } from '@/lib/learn/next-step';
 import { courseOutline } from '@/lib/learn/public';
 import { currentLearner } from '@/lib/learner-session';
 import { getT } from '@/lib/i18n-server';
+import { localizerFor } from '@/lib/learn/localize';
 
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ courseId: string; exerciseId: string }> };
@@ -22,12 +23,14 @@ export const metadata: Metadata = { title: 'Practice', robots: { index: false, f
 
 export default async function LabPage({ params }: P) {
   const { courseId, exerciseId } = await params;
-  const { t } = await getT();
+  const { t, lang } = await getT();
+  const L = await localizerFor(lang);
   const o = await courseOutline(courseId);
-  const raw = await exercises.get(exerciseId);
+  const stored = await exercises.get(exerciseId);
+  const raw = stored && L.exercise(stored);
   if (!o || !raw || raw.status !== 'published' || !o.outline.some((x) => x.chapter.id === raw.chapterId)) notFound();
   const me = await currentLearner({ headers: await headers() });
-  const cp = await courseProgress(me?.id ?? null, courseId);
+  const cp = await courseProgress(me?.id ?? null, courseId).then((x) => (x ? L.progress(x) : x));
   const ch = cp?.chapters.find((c) => c.chapter.id === raw.chapterId);
   if (!cp || !ch) notFound();
   if (ch.state === 'locked') {
@@ -46,7 +49,7 @@ export default async function LabPage({ params }: P) {
   return (
     <Classroom
       data={{
-        courseId, courseTitle: o.course.title, tech: o.tech.name, lessonId: '', lessonTitle: ex.title, chapterTitle: ch.chapter.title,
+        courseId, courseTitle: L.course(o.course).title, tech: o.tech.name, lessonId: '', lessonTitle: ex.title, chapterTitle: ch.chapter.title,
         lessonsDone: cp.lessonsDone, lessonsTotal: cp.lessonsTotal, lessonNo: 0, lessonCount: cp.lessonsTotal,
         chapters: outlineChapters(cp, courseId, raw.chapterId, null), kind: 'exercise', activeId: ex.id, whereLabel: 'Practice',
       }}

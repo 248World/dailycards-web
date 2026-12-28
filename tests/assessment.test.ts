@@ -224,3 +224,16 @@ test('admin statistics aggregate attempts without personal data', async () => {
   assert.deepEqual(st, [{ chapterId: 'js-intro', attempts: 2, passRate: 50, avgPct: 50 }]);
   assert.ok(!JSON.stringify(st).includes('ann'));
 });
+
+test('a localized assessment shows translated questions, and marking and answers are unchanged', async () => {
+  await finishLessons('ann');
+  const fr = (q: Question): Question => ({ ...q, prompt: `FR ${q.prompt}`, explanation: `FR ${q.explanation}`, options: q.options.map((o) => ({ ...o, text: `FR ${o.text}` })) });
+  const start = await startAssessment('ann', 'js-intro', rng, fr);
+  assert.ok(start.ok); if (!start.ok) throw new Error();
+  assert.ok(start.questions.every((q) => q.prompt.startsWith('FR ') && q.options.every((o) => o.text.startsWith('FR '))));
+  const bank = await questions.all();
+  const ans = Object.fromEntries(start.questions.map((q) => [q.id, bank.find((b) => b.id === q.id)!.correct]));
+  const r = await submitAssessment('ann', start.attemptId, ans);
+  assert.ok(r.ok && r.passed && r.pct === 100);
+  if (r.ok) assert.ok(r.review.every((x) => x.explanation.startsWith('FR ')));
+});

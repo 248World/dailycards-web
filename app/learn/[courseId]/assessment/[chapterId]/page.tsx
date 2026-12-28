@@ -10,6 +10,7 @@ import { courseProgress } from '@/lib/learn/progress';
 import { PASS_MARK } from '@/lib/learn/rules';
 import { currentLearner } from '@/lib/learner-session';
 import { getT } from '@/lib/i18n-server';
+import { localizerFor } from '@/lib/learn/localize';
 
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ courseId: string; chapterId: string }> };
@@ -18,13 +19,16 @@ export const metadata: Metadata = { title: 'Chapter assessment', robots: { index
 
 export default async function AssessmentPage({ params }: P) {
   const { courseId, chapterId } = await params;
-  const { t } = await getT();
+  const { t, lang } = await getT();
+  const L = await localizerFor(lang);
   const o = await courseOutline(courseId);
-  const ch = await chapters.get(chapterId);
+  const stored = await chapters.get(chapterId);
+  const ch = stored && L.chapter(stored);
   if (!o || !ch || ch.courseId !== courseId || ch.status !== 'published' || !ch.hasAssessment) notFound();
   const me = await currentLearner({ headers: await headers() });
-  const cp = await courseProgress(me?.id ?? null, courseId);
-  if (!cp) notFound();
+  const cp0 = await courseProgress(me?.id ?? null, courseId);
+  if (!cp0) notFound();
+  const cp = L.progress(cp0);
   const cv = cp.chapters.find((c) => c.chapter.id === ch.id);
   const lessonsLeft = cv ? cv.progress.lessonsTotal - cv.progress.lessonsDone : 0;
   const practiceLeft = cv ? cv.progress.exercisesTotal - cv.progress.exercisesDone : 0;
@@ -33,7 +37,7 @@ export default async function AssessmentPage({ params }: P) {
   return (
     <Classroom
       data={{
-        courseId, courseTitle: o.course.title, tech: o.tech.name, lessonId: '', lessonTitle: 'Chapter assessment', chapterTitle: ch.title,
+        courseId, courseTitle: L.course(o.course).title, tech: o.tech.name, lessonId: '', lessonTitle: 'Chapter assessment', chapterTitle: ch.title,
         lessonsDone: cp.lessonsDone, lessonsTotal: cp.lessonsTotal, lessonNo: 0, lessonCount: cp.lessonsTotal,
         chapters: outlineChapters(cp, courseId, ch.id, null), kind: 'assessment', activeId: ch.id, whereLabel: 'Assessment',
       }}

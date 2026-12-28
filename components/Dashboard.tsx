@@ -14,11 +14,12 @@ import { streakFromRead, useProgress } from '@/lib/progress';
 
 const KEY = 'dailycards:techs:v1';
 
-export default function Dashboard({ technologies, courses, categories, latest }: {
-  technologies: Technology[]; courses: Course[]; categories: Record<string, string>; latest: { id: string; title: string } | null;
+export default function Dashboard({ technologies, courses: english, fr, categories, latest }: {
+  technologies: Technology[]; courses: Course[]; fr: Record<string, { title: string; description: string }>; categories: Record<string, string>; latest: { id: string; title: string } | null;
 }) {
   const { account, loaded } = useAccount();
-  const { t } = useT();
+  const { t, lang } = useT();
+  const courses = useMemo(() => (lang === 'fr' ? english.map((c) => ({ ...c, ...(fr[c.id] ?? {}) })) : english), [english, fr, lang]);
   const { openAuth } = useAuthModal();
   const [q, setQ] = useState('');
   const results = useRef<HTMLElement>(null);

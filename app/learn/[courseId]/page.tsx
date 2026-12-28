@@ -11,6 +11,7 @@ import CertificateButton from '@/components/CertificateButton';
 import { certificateFor } from '@/lib/learn/certificates';
 import { currentLearner } from '@/lib/learner-session';
 import { getT } from '@/lib/i18n-server';
+import { localizerFor } from '@/lib/learn/localize';
 
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ courseId: string }> };
@@ -25,11 +26,14 @@ const STATE_LABEL = { locked: 'Locked', available: 'Not started', in_progress: '
 
 export default async function CoursePage({ params }: P) {
   const id = (await params).courseId;
-  const { t } = await getT();
+  const { t, lang } = await getT();
+  const L = await localizerFor(lang);
   const me = await currentLearner({ headers: await headers() });
-  const [o, cp] = await Promise.all([courseOutline(id), courseProgress(me?.id ?? null, id)]);
-  if (!o || !cp) notFound();
-  const { course, tech } = o;
+  const [o, cp0] = await Promise.all([courseOutline(id), courseProgress(me?.id ?? null, id)]);
+  if (!o || !cp0) notFound();
+  const cp = L.progress(cp0);
+  const { tech } = o;
+  const course = L.course(o.course);
   const cert = cp.completed && me && !me.guest ? await certificateFor(me.id, course.id) : null;
   const started = cp.lessonsDone > 0;
   const target = cp.next ?? cp.chapters[0]?.lessons[0] ?? null;

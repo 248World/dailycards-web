@@ -37,7 +37,8 @@ export type StartResult =
   | { ok: true; attemptId: string; number: number; passMark: number; questions: ClientQuestion[]; resumed: boolean }
   | { ok: false; error: 'no_assessment' | 'locked' | 'lessons_incomplete' | 'exercises_incomplete' | 'bank_low' };
 
-export async function startAssessment(accountId: string, chapterId: string, rng: Rng = Math.random): Promise<StartResult> {
+/** `localize` shows the drawn questions in the learner's language. Which questions are drawn, and the answers, never depend on it. */
+export async function startAssessment(accountId: string, chapterId: string, rng: Rng = Math.random, localize: (q: Question) => Question = (q) => q): Promise<StartResult> {
   const ch = await chapters.get(chapterId);
   if (!ch || ch.status !== 'published' || !ch.hasAssessment) return { ok: false, error: 'no_assessment' };
   const cp = await courseProgress(accountId, ch.courseId);
@@ -70,7 +71,7 @@ export async function startAssessment(accountId: string, chapterId: string, rng:
 
   const seen: Record<string, number> = {};
   for (const a of all) for (const id of a.questionIds) seen[id] = (seen[id] ?? 0) + 1;
-  const picked = selectQuestions(bank, seen, n, rng);
+  const picked = selectQuestions(bank, seen, n, rng).map(localize);
   const attempt: Attempt = {
     id: 'a_' + randomBytes(12).toString('hex'), accountId, chapterId, courseId: ch.courseId, number: all.length + 1,
     questionIds: picked.map((q) => q.id), startedAt: new Date(now).toISOString(), status: 'in_progress',

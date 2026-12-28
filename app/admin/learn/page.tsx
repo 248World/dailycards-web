@@ -2,6 +2,7 @@
 
 import { useAdminBase } from '@/lib/admin-base';
 import { OverviewPanel, TrafficPanel, UsersPanel } from '@/components/admin/panels';
+import TranslationsPanel from '@/components/admin/TranslationsPanel';
 import Select from '@/components/Select';
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
@@ -11,8 +12,8 @@ import type { Chapter, Course, Lesson, Technology } from '@/lib/learn/types';
 import { CATEGORIES, CATEGORY_LABEL } from '@/lib/learn/validate';
 
 type Kind = 'courses' | 'chapters' | 'lessons' | 'technologies' | 'questions' | 'exercises';
-type Tab = Kind | 'assessments' | 'ai' | 'activity' | 'analytics' | 'users' | 'traffic';
-const DATALESS = new Set(['activity', 'analytics', 'assessments', 'ai', 'users', 'traffic']);
+type Tab = Kind | 'assessments' | 'ai' | 'translations' | 'activity' | 'analytics' | 'users' | 'traffic';
+const DATALESS = new Set(['translations', 'activity', 'analytics', 'assessments', 'ai', 'users', 'traffic']);
 type Stat = { chapterId: string; title: string; approved: number; needed: number; ready: boolean; attempts: number; passRate: number | null; avgPct: number | null };
 type Item = Record<string, any>;
 type Audit = { at: string; by: string; action: string; target: string };
@@ -122,7 +123,7 @@ export default function AdminLearn() {
   const canEdit = (it: Item) => admin || (it.status !== 'published' && it.status !== 'approved' && it.status !== 'retired');
   const groups: [string, [Tab, string][]][] = [
     ...(admin ? [['Insights', [['analytics', 'Overview'], ['users', 'Users'], ['traffic', 'Visitors & Traffic']]] as [string, [Tab, string][]]] : []),
-    ['Content', [['courses', 'Courses'], ['chapters', 'Chapters'], ['lessons', 'Lessons'], ['assessments', 'Assessments'], ['questions', 'Question Banks'], ['exercises', 'Code Lab Exercises'], ['ai', 'AI Content Manager'], ['technologies', 'Technologies']]],
+    ['Content', [['courses', 'Courses'], ['chapters', 'Chapters'], ['lessons', 'Lessons'], ['assessments', 'Assessments'], ['questions', 'Question Banks'], ['exercises', 'Code Lab Exercises'], ['ai', 'AI Content Manager'], ['translations', 'French translations'], ['technologies', 'Technologies']]],
     ...(admin ? [['System', [['activity', 'Activity log']]] as [string, [Tab, string][]]] : []),
   ];
   const titleOf = Object.fromEntries(groups.flatMap(([, t]) => t)) as Record<string, string>;
@@ -194,6 +195,8 @@ export default function AdminLearn() {
               ))}</tbody></table>
           )}
         </div>
+      ) : tab === 'translations' ? (
+        <TranslationsPanel admin={admin} />
       ) : tab === 'analytics' ? (
         <OverviewPanel />
       ) : tab === 'users' ? (

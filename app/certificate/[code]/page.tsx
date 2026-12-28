@@ -7,6 +7,7 @@ import SiteHeader from '@/components/SiteHeader';
 import { certificateByCode } from '@/lib/learn/certificates';
 import { getT } from '@/lib/i18n-server';
 import { translate } from '@/lib/i18n';
+import { localizerFor } from '@/lib/learn/localize';
 
 export const dynamic = 'force-dynamic';
 type P = { params: Promise<{ code: string }>; searchParams: Promise<{ lang?: string }> };
@@ -22,6 +23,10 @@ export default async function CertificatePage({ params, searchParams }: P) {
   const asked = (await searchParams).lang;
   const lang = asked === 'fr' || asked === 'en' ? asked : siteLang;
   const t = (k: string) => translate(lang, k);
+  // The course title is shown in the certificate's language when an approved translation exists.
+  const { courses } = await import('@/lib/learn/repo');
+  const live = await courses.get(c.courseId);
+  const courseTitle = live && live.title === c.courseTitle ? (await localizerFor(lang)).course(live).title : c.courseTitle;
   const date = new Date(c.issuedAt).toLocaleDateString(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <>
@@ -42,7 +47,7 @@ export default async function CertificatePage({ params, searchParams }: P) {
           <p className="cert-line">{t('This certifies that')}</p>
           <h1 className="cert-name">{c.name}</h1>
           <p className="cert-line">{t('has completed the course')}</p>
-          <h2 className="cert-course">{c.courseTitle}</h2>
+          <h2 className="cert-course">{courseTitle}</h2>
           <p className="cert-date">{date}</p>
           <p className="cert-meta">{t('Certificate code')}: <b>{c.id}</b></p>
           <p className="cert-meta">{t('Check this certificate at')} /certificate/{c.id}</p>

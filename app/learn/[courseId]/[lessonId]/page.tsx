@@ -18,6 +18,7 @@ import { currentLearner } from '@/lib/learner-session';
 import { makeTicket } from '@/lib/learn/ticket';
 import { sessionSecret } from '@/lib/secret';
 import { getT } from '@/lib/i18n-server';
+import { localizerFor } from '@/lib/learn/localize';
 
 // Rendered per request: whether a chapter is unlocked depends on who is asking.
 export const dynamic = 'force-dynamic';
@@ -25,7 +26,9 @@ type P = { params: Promise<{ courseId: string; lessonId: string }> };
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { courseId, lessonId } = await params;
-  const p = await lessonPage(lessonId);
+  const L = await localizerFor((await getT()).lang);
+  const raw = await lessonPage(lessonId);
+  const p = raw && L.page(raw);
   if (!p || p.course.id !== courseId) return { title: 'Lesson not found', robots: { index: false } };
   const title = `${p.lesson.title} | ${p.course.title}`, description = p.lesson.summary || p.course.description;
   return { title, description, alternates: { canonical: `/learn/${p.course.id}/${p.lesson.id}` }, openGraph: { images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'DailyCards by Varnex Solutions: Learn and apply each day.' }], title, description, type: 'article' }, twitter: { card: 'summary_large_image', images: ['/opengraph-image'], title, description } };
@@ -33,8 +36,10 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 
 export default async function LessonPage({ params }: P) {
   const { courseId, lessonId } = await params;
-  const { t } = await getT();
-  const p = await lessonPage(lessonId);
+  const { t, lang } = await getT();
+  const L = await localizerFor(lang);
+  const rawPage = await lessonPage(lessonId);
+  const p = rawPage && L.page(rawPage);
   // The URL must match the lesson's real course, so a mismatched address never shows content.
   if (!p || p.course.id !== courseId) notFound();
   const me = await currentLearner({ headers: await headers() });
@@ -49,14 +54,14 @@ export default async function LessonPage({ params }: P) {
         <main className="lesson">
           <meta name="robots" content="noindex" />
           <p className="crumbs"><Link href="/">{t('Learn')}</Link> / <Link href={`/learn/${course.id}`}>{course.title}</Link></p>
-          <LockedNotice courseId={course.id} lockedTitle={chapter.title} cp={await courseProgress(me?.id ?? null, courseId)} />
+          <LockedNotice courseId={course.id} lockedTitle={chapter.title} cp={await courseProgress(me?.id ?? null, courseId).then((x) => (x ? L.progress(x) : x))} />
         </main>
       <SiteFooter />
       </>
     );
   }
 
-  const cp = await courseProgress(me?.id ?? null, courseId);
+  const cp = await courseProgress(me?.id ?? null, courseId).then((x) => (x ? L.progress(x) : x));
   const ci = cp?.chapters.findIndex((c) => c.lessons.some((l) => l.id === lessonId)) ?? -1;
   if (!cp || ci < 0) notFound();
   const cv = cp.chapters[ci];

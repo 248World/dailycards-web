@@ -4,7 +4,7 @@ import { matchCommand } from './terminal.ts';
 import { catalog, courseOutline, lessonPage } from './public.ts';
 import { chapters as chapterStore } from './repo.ts';
 import { chapterStates, isChapterComplete, type ChapterProgress, type ChapterState } from './rules.ts';
-import type { Chapter, Course, Lesson } from './types.ts';
+import type { Chapter, Course, Exercise, Lesson } from './types.ts';
 
 // One Redis hash per learner, so reading someone's progress never touches anyone else's data.
 // Writes are single-field and idempotent (hsetnx), so repeated or simultaneous requests cannot corrupt or double-count anything.
@@ -158,8 +158,9 @@ export async function terminalStep(accountId: string, exerciseId: string): Promi
  * and the accepted answers never reach the browser. Nothing is executed: the command is only compared with patterns.
  * Finishing the last step records the exercise as complete, and that record rests on the server's own check.
  */
-export async function terminalAdvance(accountId: string, exerciseId: string, command: string, reset = false): Promise<TerminalResult> {
-  const ex = await exercises.get(exerciseId);
+export async function terminalAdvance(accountId: string, exerciseId: string, command: string, reset = false, localize: (e: Exercise) => Exercise = (e) => e): Promise<TerminalResult> {
+  const stored = await exercises.get(exerciseId);
+  const ex = stored && localize(stored);
   if (!ex || ex.status !== 'published' || ex.kind !== 'terminal' || !ex.steps?.length) return { ok: false, error: 'not_found' };
   const loc = await locateChapter(ex.chapterId);
   if (!loc) return { ok: false, error: 'not_found' };

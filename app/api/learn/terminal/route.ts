@@ -4,6 +4,8 @@ import { MAX_COMMAND } from '@/lib/learn/terminal';
 import { terminalAdvance } from '@/lib/learn/progress';
 import { err, jsonBody, limited, tooMany } from '@/lib/learner-api';
 import { currentLearner } from '@/lib/learner-session';
+import { getT } from '@/lib/i18n-server';
+import { localizerFor } from '@/lib/learn/localize';
 
 // One command of a guided terminal exercise. The server decides whether it is right; the answers never leave the server.
 export async function POST(req: Request) {
@@ -15,7 +17,8 @@ export async function POST(req: Request) {
   const command = typeof body.command === 'string' ? body.command : '';
   if (command.length > MAX_COMMAND * 2) return err('That command is too long.', 400);
   await ensureLearnSeed();
-  const r = await terminalAdvance(me.id, String(body.exerciseId ?? ''), command, body.reset === true);
+  const L = await localizerFor((await getT()).lang);
+  const r = await terminalAdvance(me.id, String(body.exerciseId ?? ''), command, body.reset === true, (e) => L.exercise(e) as typeof e);
   if (!r.ok) return err(r.error === 'locked' ? 'Finish the earlier chapters first.' : 'Exercise not found.', r.error === 'locked' ? 403 : 404);
   return NextResponse.json(r);
 }
