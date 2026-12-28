@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { SANDBOX_HTML } from '@/lib/learn/sandbox';
 
 export type Check = { name: string; check: string };
 export type RunResult = { timeout?: boolean; error?: string; logs: string[]; results: { ok: boolean; msg?: string }[] };
@@ -80,7 +79,7 @@ export default function CodeRunner({ starter, checks, hints = [], onPass, passed
 
   return (
     <div className="lab">
-      <iframe ref={frame} title="Code sandbox" sandbox="allow-scripts" srcDoc={SANDBOX_HTML} className="lab-frame" aria-hidden="true" tabIndex={-1} />
+      <iframe ref={frame} title="Code sandbox" sandbox="allow-scripts" src="/sandbox" className="lab-frame" aria-hidden="true" tabIndex={-1} />
       <label className="lab-label" htmlFor="lab-code">Your code</label>
       <textarea
         id="lab-code" className="lab-code" value={code} rows={14} spellCheck={false} autoCapitalize="off" autoCorrect="off"
