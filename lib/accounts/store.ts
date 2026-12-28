@@ -112,6 +112,15 @@ export async function updateProfile(id: string, patch: { name?: unknown; techs?:
   return next;
 }
 
+/** Suspends or restores a registered account. A suspended account cannot sign in and its open sessions stop working at once (see currentLearner). Guests are never suspended. */
+export async function setSuspended(id: string, suspended: boolean): Promise<Account | null> {
+  const a = await accounts.get(id);
+  if (!a || a.guest) return null;
+  const next = { ...a, suspended };
+  await accounts.put(next);
+  return next;
+}
+
 export async function deleteAccount(id: string) {
   const a = await accounts.get(id);
   if (!a) return;

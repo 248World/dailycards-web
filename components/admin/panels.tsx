@@ -138,6 +138,17 @@ function UserDetail({ id, back }: { id: string; back: () => void }) {
   const [err, setErr] = useState('');
   const load = useCallback(() => { get(`/api/manage/learn/users/${encodeURIComponent(id)}`).then((r) => (r.ok ? setD(r) : setErr(r.error || 'Could not load.'))); }, [id]);
   useEffect(load, [load]);
+  const [busy, setBusy] = useState(false);
+  async function setSuspended(suspended: boolean) {
+    const name = d?.account.name || 'this user';
+    if (suspended && !window.confirm(`Suspend ${name}? They will be signed out and cannot sign in until restored. Their progress is kept.`)) return;
+    setBusy(true); setErr('');
+    const r = await fetch(`/api/manage/learn/users/${encodeURIComponent(id)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ suspended }) });
+    const j = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (!r.ok) return setErr(j.error || 'Could not update the account.');
+    load();
+  }
   const List = ({ rows, empty }: { rows: { title: string; at: string }[]; empty: string }) => rows.length === 0 ? <p className="muted">{empty}</p> : <ul className="audit">{rows.slice(0, 50).map((r, i) => <li key={i}><time dateTime={r.at}>{date(r.at)}</time> {r.title}</li>)}{rows.length > 50 && <li className="muted">and {rows.length - 50} more</li>}</ul>;
   return (
     <>
@@ -147,6 +158,12 @@ function UserDetail({ id, back }: { id: string; back: () => void }) {
         <>
           <h3 style={{ marginTop: 16 }}>{d.account.name || 'Unnamed'} <span className={`pill-status ${d.account.status === 'active' ? 'published' : ''}`}>{d.account.status}</span></h3>
           <p className="muted" style={{ marginTop: 0 }}>{d.account.email} · registered {date(d.account.createdAt)} · last active {ago(d.lastActive)}</p>
+          <p style={{ margin: '0 0 12px' }}>
+            {d.account.status === 'suspended'
+              ? <button className="btn btn-sm" disabled={busy} onClick={() => setSuspended(false)}>Restore access</button>
+              : <button className="btn btn-sm" disabled={busy} onClick={() => setSuspended(true)}>Suspend account</button>}
+            <span className="muted" style={{ marginLeft: 10, fontSize: 13 }}>{d.account.status === 'suspended' ? 'This learner cannot sign in. Their progress is kept.' : 'Signs the learner out and blocks sign-in until restored. Progress is kept.'}</span>
+          </p>
           <div className="an-tiles">
             <Tile v={d.xp} label={`XP · level ${d.level}`} /><Tile v={d.streak.current} label={`Day streak (best ${d.streak.best})`} /><Tile v={d.lessons.length} label="Lessons completed" /><Tile v={d.chapters.length} label="Chapters completed" />
           </div>

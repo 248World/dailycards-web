@@ -63,3 +63,6 @@ export async function cached<T>(key: string, ttlMs: number, build: () => Promise
   await cache.put({ id: key, at: now, data });
   return data;
 }
+
+/** Drops one cached result so the next request rebuilds it. */
+export const dropCached = (key: string) => cache.del(key);
