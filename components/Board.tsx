@@ -6,6 +6,7 @@ import Select from './Select';
 import { useT } from './I18n';
 import { Card } from '@/lib/types';
 import CardBody from './CardBody';
+import type { FrCard } from '@/lib/fr-cards';
 import SiteFooter from './SiteFooter';
 import GlideGroup from './GlideGroup';
 import { streakFromRead, useProgress } from '@/lib/progress';
@@ -13,8 +14,12 @@ import { streakFromRead, useProgress } from '@/lib/progress';
 const fmtL = (d: string, loc: string) =>
   new Date(d + 'T00:00:00Z').toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-export default function Board({ cards }: { cards: Card[] }) {
+/** Lays the French text over a card. Lists keep the English numbering and tone; only the words change. */
+const inFrench = (c: Card, f?: FrCard): Card => (f ? { ...c, ...f, items: c.items && f.items ? c.items.map((it, i) => ({ ...it, ...f.items![i] })) : c.items } : c);
+
+export default function Board({ cards: english, fr = {} }: { cards: Card[]; fr?: Record<string, FrCard> }) {
   const { t, lang } = useT();
+  const cards = useMemo(() => (lang === 'fr' ? english.map((c) => inFrench(c, fr[c.id])) : english), [english, fr, lang]);
   const fmt = (d: string) => fmtL(d, lang === 'fr' ? 'fr-FR' : 'en-GB');
   // Cards arrive newest first. The page opens on the latest card only; earlier days are chosen by the reader.
   const latestDay = cards[0]?.publishOn ?? '';
@@ -31,8 +36,9 @@ export default function Board({ cards }: { cards: Card[] }) {
   const dayCards = cards.filter((c) => c.publishOn === day);
   const days = useMemo(() => Array.from(new Set(cards.map((c) => c.publishOn))), [cards]);
   const decks = useMemo(() => ['All', ...Array.from(new Set(cards.map((c) => c.deck)))], [cards]);
+  const activeDeck = decks.includes(deck) ? deck : 'All';
   const earlier = cards.filter((c) => c.publishOn !== day);
-  const byDeck = deck === 'All' ? earlier : earlier.filter((c) => c.deck === deck);
+  const byDeck = activeDeck === 'All' ? earlier : earlier.filter((c) => c.deck === activeDeck);
   const shown = view === 'unread' ? byDeck.filter((c) => !pr.read[c.id]) : view === 'saved' ? byDeck.filter((c) => pr.saved.includes(c.id)) : byDeck;
 
   const pick = (d: string) => { setDay(d); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
@@ -107,7 +113,7 @@ export default function Board({ cards }: { cards: Card[] }) {
                 </GlideGroup>
                 {decks.length > 2 && (
                   <GlideGroup className="filters" role="group" aria-label={t('Filter by deck')}>
-                    {decks.map((d) => <button key={d} className="chipbtn" aria-pressed={deck === d} onClick={() => setDeck(d)}>{d}</button>)}
+                    {decks.map((d) => <button key={d} className="chipbtn" aria-pressed={activeDeck === d} onClick={() => setDeck(d)}>{d === 'All' ? t('All') : d}</button>)}
                   </GlideGroup>
                 )}
                 <div className="grid">

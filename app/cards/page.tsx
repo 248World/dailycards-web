@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Board from '@/components/Board';
 import SiteHeader from '@/components/SiteHeader';
+import { frenchCards } from '@/lib/fr-cards';
 import { publishedCards } from '@/lib/store';
 
 export const revalidate = 60;
@@ -11,7 +12,7 @@ export default async function CardsPage() {
   return (
     <>
       <SiteHeader />
-      <Board cards={cards} />
+      <Board cards={cards} fr={frenchCards(cards)} />
     </>
   );
 }

@@ -15,7 +15,7 @@ import { streakFromRead, useProgress } from '@/lib/progress';
 const KEY = 'dailycards:techs:v1';
 
 export default function Dashboard({ technologies, courses: english, fr, categories, latest }: {
-  technologies: Technology[]; courses: Course[]; fr: Record<string, { title: string; description: string }>; categories: Record<string, string>; latest: { id: string; title: string } | null;
+  technologies: Technology[]; courses: Course[]; fr: Record<string, { title: string; description: string }>; categories: Record<string, string>; latest: { id: string; title: string; fr?: string } | null;
 }) {
   const { account, loaded } = useAccount();
   const { t, lang } = useT();
@@ -146,7 +146,7 @@ export default function Dashboard({ technologies, courses: english, fr, categori
         <section className="today" aria-labelledby="today-h">
           <div>
             <h2 id="today-h" className="section-h" style={{ margin: 0 }}>{t('Today’s card')}</h2>
-            <p className="muted" style={{ margin: '4px 0 0' }}>{latest.title}{pr.ready && streak.current > 0 ? ` \u00b7 ${t('{n} day streak', { n: streak.current })}` : ''}</p>
+            <p className="muted" style={{ margin: '4px 0 0' }}>{lang === 'fr' && latest.fr ? latest.fr : latest.title}{pr.ready && streak.current > 0 ? ` \u00b7 ${t('{n} day streak', { n: streak.current })}` : ''}</p>
           </div>
           <Link className="btn btn-primary" href="/cards">{t('Read today’s card')}</Link>
         </section>

@@ -47,3 +47,13 @@ test('the title of a newly unlocked chapter is returned in French when French is
   assert.equal((await withLocalUnlocked({ unlockedChapter: ch.title }, 'en')).unlockedChapter, ch.title);
   assert.equal((await withLocalUnlocked({ ok: true }, 'fr')).ok, true);
 });
+
+test('built-in cards have French that applies only while the English is unchanged', async () => {
+  const { frenchCards } = await import('../lib/fr-cards.ts');
+  const { SEED } = await import('../lib/seed.ts');
+  const fr = frenchCards(SEED);
+  assert.equal(Object.keys(fr).length, SEED.length);
+  for (const c of SEED) assert.equal(fr[c.id].items?.length, c.items?.length);
+  const edited = { ...SEED[0], title: 'Edited by an admin' };
+  assert.equal(frenchCards([edited])[edited.id], undefined);
+});

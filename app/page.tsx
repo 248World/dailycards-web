@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Dashboard from '@/components/Dashboard';
 import SiteHeader from '@/components/SiteHeader';
 import { catalog } from '@/lib/learn/public';
+import { frenchCards } from '@/lib/fr-cards';
 import { localizerFor } from '@/lib/learn/localize';
 import { CATEGORY_LABEL } from '@/lib/learn/validate';
 import { publishedCards } from '@/lib/store';
@@ -17,7 +18,7 @@ export default async function Home() {
   return (
     <>
       <SiteHeader />
-      <Dashboard technologies={technologies} courses={courses} fr={fr} categories={CATEGORY_LABEL} latest={cards[0] ? { id: cards[0].id, title: cards[0].title } : null} />
+      <Dashboard technologies={technologies} courses={courses} fr={fr} categories={CATEGORY_LABEL} latest={cards[0] ? { id: cards[0].id, title: cards[0].title, fr: frenchCards([cards[0]])[cards[0].id]?.title } : null} />
     </>
   );
 }
