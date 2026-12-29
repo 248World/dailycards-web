@@ -97,3 +97,11 @@ test('the sandbox page is locked down', () => {
   assert.match(SANDBOX_HTML, /e\.source !== parent/);
   assert.doesNotMatch(SANDBOX_HTML, /allow-same-origin/);
 });
+
+test('python exercises keep their language, and anything else is treated as javascript', () => {
+  const base = { id: 'py-x', chapterId: 'c1', title: 'T', instructions: 'Do it', starter: 'x = 1', solution: 'x = 2', tests: [{ name: 'n', check: 'assert x == 2' }], status: 'draft' };
+  const py = parseExercise({ ...base, language: 'python' });
+  const other = parseExercise({ ...base, language: 'ruby' });
+  assert.ok('value' in py ? py.value.language === 'python' : (py as any).language === 'python');
+  assert.ok('value' in other ? other.value.language === 'javascript' : (other as any).language === 'javascript');
+});

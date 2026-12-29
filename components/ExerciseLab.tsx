@@ -6,10 +6,10 @@ import CodeRunner, { type Check } from '@/components/CodeRunner';
 import { api } from '@/lib/client-account';
 import { useT } from './I18n';
 
-type Props = { exerciseId: string; courseId: string; starter: string; checks: Check[]; hints: string[]; done: boolean; backHref: string; next: { href: string; label: string; sub: string } };
+type Props = { exerciseId: string; courseId: string; language?: 'javascript' | 'python'; starter: string; checks: Check[]; hints: string[]; done: boolean; backHref: string; next: { href: string; label: string; sub: string } };
 
 /** Runs the exercise in the sandbox and, when every test passes, asks the server to record it. Creates a free-player session if needed. */
-export default function ExerciseLab({ exerciseId, courseId, starter, checks, hints, done, backHref, next }: Props) {
+export default function ExerciseLab({ exerciseId, courseId, language, starter, checks, hints, done, backHref, next }: Props) {
   const router = useRouter();
   const { t } = useT();
   const [isDone, setDone] = useState(done);
@@ -28,7 +28,7 @@ export default function ExerciseLab({ exerciseId, courseId, starter, checks, hin
   return (
     <>
       {isDone && <p className="msg-ok" role="status">{t('Exercise completed')}</p>}
-      <CodeRunner starter={starter} checks={checks} hints={hints} onPass={onPass} passed={isDone} solutionUrl={`/api/learn/exercise/solution?id=${encodeURIComponent(exerciseId)}`} storageKey={`dc:lab:${courseId}:${exerciseId}`} />
+      <CodeRunner language={language} starter={starter} checks={checks} hints={hints} onPass={onPass} passed={isDone} solutionUrl={`/api/learn/exercise/solution?id=${encodeURIComponent(exerciseId)}`} storageKey={`dc:lab:${courseId}:${exerciseId}`} />
       {msg && <p className="msg-ok" role="status">{msg}</p>}
       <p className="lab-next">
         {isDone && <Link className="btn btn-primary" href={next.href}>{t('{label}: {title}', { label: t(next.label), title: t(next.sub) })}</Link>}

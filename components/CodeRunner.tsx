@@ -6,6 +6,7 @@ export type Check = { name: string; check: string };
 export type RunResult = { timeout?: boolean; error?: string; logs: string[]; results: { ok: boolean; msg?: string }[] };
 
 type Props = {
+  language?: 'javascript' | 'python';
   starter: string; checks: Check[]; hints?: string[];
   /** Called when every test passes. */
   onPass?: () => void;
@@ -16,8 +17,20 @@ type Props = {
   storageKey?: string;
 };
 
+type PyAssets = { mjs: string; asm: string; wasm: ArrayBuffer; zip: ArrayBuffer; lock: string };
+let pyAssets: Promise<PyAssets> | null = null;
+/** Downloads the Python engine from this site once per page visit. It is handed to the sandbox in memory because the sandbox has no network. */
+function loadPyAssets(): Promise<PyAssets> {
+  if (!pyAssets) {
+    const get = async (f: string, buf: boolean) => { const r = await fetch(`/pyodide/${f}`); if (!r.ok) throw new Error('Could not download Python.'); return buf ? r.arrayBuffer() : r.text(); };
+    pyAssets = Promise.all([get('pyodide.mjs', false), get('pyodide.asm.mjs', false), get('pyodide.asm.wasm', true), get('python_stdlib.zip', true), get('pyodide-lock.json', false)])
+      .then(([mjs, asm, wasm, zip, lock]) => ({ mjs, asm, wasm, zip, lock }) as PyAssets).catch((e) => { pyAssets = null; throw e; });
+  }
+  return pyAssets;
+}
+
 /** Editor + sandboxed runner. Learner code runs only inside a sandboxed iframe's worker; see lib/learn/sandbox.ts. */
-export default function CodeRunner({ starter, checks, hints = [], onPass, passed = false, solutionUrl, storageKey }: Props) {
+export default function CodeRunner({ language = 'javascript', starter, checks, hints = [], onPass, passed = false, solutionUrl, storageKey }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const { t } = useT();
   const nonce = useRef('');
@@ -29,6 +42,8 @@ export default function CodeRunner({ starter, checks, hints = [], onPass, passed
   const [shownHints, setShownHints] = useState(0);
   const [solution, setSolution] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
+  const py = language === 'python';
+  const [pyState, setPyState] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
     if (!storageKey) return;
@@ -40,6 +55,8 @@ export default function CodeRunner({ starter, checks, hints = [], onPass, passed
       if (e.source !== frame.current?.contentWindow) return; // only our own sandbox may talk to us
       const d = e.data as { type?: string; nonce?: string } & Partial<RunResult>;
       if (d?.type === 'ready') return setReady(true);
+      if (d?.type === 'pyready') return setPyState('ready');
+      if (d?.type === 'pyfail') { setPyState('error'); setMsg(t((d as { error?: string }).error || 'Python could not start.')); return; }
       if (d?.type === 'result' && d.nonce === nonce.current && pending.current) {
         const cb = pending.current; pending.current = null;
         cb({ timeout: d.timeout, error: d.error, logs: Array.isArray(d.logs) ? d.logs.map(String) : [], results: Array.isArray(d.results) ? d.results : [] });
@@ -64,10 +81,19 @@ export default function CodeRunner({ starter, checks, hints = [], onPass, passed
     nonce.current = Math.random().toString(36).slice(2);
     pending.current = (r) => {
       setBusy(false); setRes(r);
+      if (py && r.timeout) setPyState('loading'); // the sandbox restarts Python after a stuck run
       if (!r.timeout && !r.error && checks.length > 0 && checks.every((_, i) => r.results[i]?.ok)) onPass?.();
     };
-    win.postMessage({ type: 'run', nonce: nonce.current, code, checks }, '*');
+    win.postMessage({ type: 'run', lang: language, nonce: nonce.current, code, checks }, '*');
   }
+
+  // Python: once the sandbox is up, fetch the engine and hand it over. This happens once; later exercises reuse it.
+  useEffect(() => {
+    if (!py || !ready) return;
+    let live = true;
+    loadPyAssets().then((a) => { if (live) frame.current?.contentWindow?.postMessage({ type: 'pyinit', assets: a }, '*'); }).catch(() => { if (live) { setPyState('error'); setMsg(t('Could not download Python. Check your connection and reload the page.')); } });
+    return () => { live = false; };
+  }, [py, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function showSolution() {
     if (!solutionUrl) return;
@@ -99,7 +125,7 @@ export default function CodeRunner({ starter, checks, hints = [], onPass, passed
         }}
       />
       <div className="lab-actions">
-        <button className="btn btn-accent" onClick={run} disabled={!ready || busy}>{busy ? t('Running…') : t('Run tests')}</button>
+        <button className="btn btn-accent" onClick={run} disabled={!(py ? ready && pyState === 'ready' : ready) || busy}>{busy ? t('Running…') : py && pyState === 'loading' ? t('Loading Python…') : t('Run tests')}</button>
         <button className="btn" onClick={() => { edit(starter); setRes(null); }}>{t('Reset code')}</button>
         {shownHints < hints.length && <button className="btn" onClick={() => setShownHints((n) => n + 1)}>{t('Show a hint')}</button>}
         {solutionUrl && passed && <button className="btn" onClick={showSolution}>{t('Show the solution')}</button>}
@@ -109,7 +135,7 @@ export default function CodeRunner({ starter, checks, hints = [], onPass, passed
 
       {res && (
         <div className="lab-out" role="status" aria-live="polite">
-          {res.timeout && <p className="msg-error">{t('Your code took longer than 3 seconds and was stopped. Check for a loop that never ends.')}</p>}
+          {res.timeout && <p className="msg-error">{t('Your code took longer than {n} seconds and was stopped. Check for a loop that never ends.', { n: py ? 6 : 3 })}</p>}
           {res.error && <p className="msg-error">{res.error}</p>}
           {res.logs.length > 0 && (<><h3>{t('Console output')}</h3><pre className="lab-console">{res.logs.join('\n')}</pre></>)}
           {!res.timeout && (

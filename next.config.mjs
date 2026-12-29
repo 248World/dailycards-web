@@ -26,6 +26,8 @@ export default {
       { source: '/:path((?!sandbox$).*)', headers: [...headers, ...(prod ? [{ key: 'Content-Security-Policy', value: csp }] : [])] },
       // The code runner is only ever framed by this site.
       { source: '/sandbox', headers: headers.filter((h) => h.key !== 'X-Frame-Options') },
+      // The Python engine files never change for a given release, so browsers may keep them.
+      { source: '/pyodide/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
       // Never cache admin or API responses in shared caches.
       { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
     ];

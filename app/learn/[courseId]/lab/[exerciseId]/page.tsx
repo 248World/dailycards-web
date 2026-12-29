@@ -58,14 +58,14 @@ export default async function LabPage({ params }: P) {
         <header className="cr-head">
           <p className="cr-kicker">{ch.chapter.title}</p>
           <h1>{ex.title}</h1>
-          <p className="cr-meta"><span>{ex.required ? t('Required practice') : t('Optional practice')}</span><span>{isTerminal ? t('Guided terminal') : t('JavaScript, runs in your browser')}</span>{done && <span className="state state-completed">{t('Completed')}</span>}</p>
+          <p className="cr-meta"><span>{ex.required ? t('Required practice') : t('Optional practice')}</span><span>{isTerminal ? t('Guided terminal') : ex.language === 'python' ? t('Python, runs in your browser') : t('JavaScript, runs in your browser')}</span>{done && <span className="state state-completed">{t('Completed')}</span>}</p>
         </header>
         <div className="cr-content"><LessonBody body={ex.instructions} /></div>
         {isTerminal ? (
           <TerminalLab exerciseId={ex.id} tasks={ex.steps ?? []} startStep={startStep} backHref={`/learn/${courseId}`} next={after} solutionUrl={`/api/learn/exercise/solution?id=${encodeURIComponent(ex.id)}`} />
         ) : (
           <ExerciseLab
-            exerciseId={ex.id} courseId={courseId} starter={ex.starter} checks={ex.tests} hints={ex.hints}
+            exerciseId={ex.id} courseId={courseId} language={ex.language} starter={ex.starter} checks={ex.tests} hints={ex.hints}
             done={done} backHref={`/learn/${courseId}`} next={after}
           />
         )}

@@ -88,7 +88,7 @@ export type Exercise = {
   id: string; chapterId: string; title: string;
   /** Instructions in the same restricted Markdown as lessons. */
   instructions: string;
-  language: 'javascript';
+  language: 'javascript' | 'python';
   starter: string;
   /** Reference solution. Never sent to a learner until they have completed the exercise. */
   solution: string;

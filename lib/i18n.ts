@@ -6,6 +6,13 @@ export const LANG_COOKIE = 'dc_lang';
 export const asLang = (v: unknown): Lang => (v === 'fr' ? 'fr' : 'en');
 
 const fr: Record<string, string> = {
+  'Python, runs in your browser': 'Python, s’exécute dans votre navigateur',
+  'Loading Python…': 'Chargement de Python…',
+  'Python could not start.': 'Python n’a pas pu démarrer.',
+  'Could not download Python. Check your connection and reload the page.': 'Impossible de télécharger Python. Vérifiez votre connexion et rechargez la page.',
+  'Your code took longer than {n} seconds and was stopped. Check for a loop that never ends.': 'Votre code a pris plus de {n} secondes et a été arrêté. Vérifiez s’il y a une boucle qui ne se termine jamais.',
+  'This browser cannot run Python here.': 'Ce navigateur ne peut pas exécuter Python ici.',
+  'Python is not ready yet.': 'Python n’est pas encore prêt.',
   'Bad request.': 'Requête incorrecte.',
   'Complete the exercise first to see the solution.': 'Terminez d’abord l’exercice pour voir la solution.',
   'Course not found.': 'Cours introuvable.',

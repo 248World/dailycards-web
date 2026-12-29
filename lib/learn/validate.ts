@@ -114,7 +114,7 @@ export function parseExercise(r: unknown): R<Exercise> {
   if (st === 'published' && kind === 'code' && tests.length === 0) return 'Add at least one test before publishing.';
   if (st === 'published' && kind === 'terminal' && steps.length === 0) return 'Add at least one step before publishing.';
   return {
-    id, chapterId, title, instructions: code(r.instructions, 4000), language: 'javascript', starter: code(r.starter, 4000), solution: code(r.solution, 4000),
+    id, chapterId, title, instructions: code(r.instructions, 4000), language: r.language === 'python' ? ('python' as const) : ('javascript' as const), starter: code(r.starter, 4000), solution: code(r.solution, 4000),
     hints: list(r.hints, 5, 300), tests, ...(kind === 'terminal' ? { kind: 'terminal' as const, steps } : {}), required: r.required !== false, order: int(r.order, 0, 9999, 100), status: st,
   };
 }
