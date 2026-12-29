@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import Select from '../Select';
+import { LiveBadge, TimeChart, useLive } from './charts';
 
 async function get(url: string) {
   const r = await fetch(url, { cache: 'no-store' });
@@ -34,24 +35,25 @@ function Bars({ rows, label }: { rows: { key: string; value: number; tip?: strin
 
 function HBars({ rows, empty = 'No data yet.' }: { rows: { label: string; count: number }[]; empty?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
+  const total = Math.max(1, rows.reduce((t, r) => t + r.count, 0));
   if (!rows.length) return <p className="muted">{empty}</p>;
   return (
     <ul className="hbars">
-      {rows.map((r) => <li key={r.label}><span className="hb-label">{r.label}</span><span className="hb-track"><span style={{ width: `${(r.count / max) * 100}%` }} /></span><span className="hb-n">{n(r.count)}</span></li>)}
+      {rows.map((r) => <li key={r.label}><span className="hb-label">{r.label}</span><span className="hb-track"><span style={{ width: `${(r.count / max) * 100}%` }} /></span><span className="hb-n">{n(r.count)} <span className="hb-pct">{Math.round((r.count / total) * 100)}%</span></span></li>)}
     </ul>
   );
 }
 
 export function OverviewPanel() {
-  const [a, setA] = useState<any>(null);
-  const [t, setT] = useState<any>(null);
-  const [err, setErr] = useState('');
-  useEffect(() => { get('/api/manage/learn/analytics').then((r) => (r.ok ? setA(r) : setErr(r.error || 'Could not load.'))); get('/api/manage/learn/traffic').then((r) => r.ok && setT(r)); }, []);
-  if (err) return <p className="msg-error">{err}</p>;
+  const A = useLive<any>('/api/manage/learn/analytics');
+  const T = useLive<any>('/api/manage/learn/traffic');
+  const a = A.data, t = T.data;
+  if (A.err && !a) return <p className="msg-error">{A.err}</p>;
   if (!a) return <p className="muted">Loading…</p>;
   const pass = a.assessments.submitted ? Math.round((a.assessments.passed / a.assessments.submitted) * 100) : null;
   return (
     <>
+      <LiveBadge at={A.at} paused={A.paused} setPaused={(b) => { A.setPaused(b); T.setPaused(b); }} err={A.err} />
       <div className="an-tiles">
         <Tile v={a.learners.registered} label="Registered users" /><Tile v={a.learners.newWeek} label="New this week" hint={`${a.learners.newMonth} in the last 30 days`} />
         <Tile v={t ? t.totals.uniqueVisitors : '—'} label="Visitors, 30 days" hint="Unique visitors per day, added up" /><Tile v={a.learners.guests} label="Guest learners" />
@@ -61,9 +63,9 @@ export function OverviewPanel() {
         <Tile v={a.completions.exercises} label="Coding exercises done" />
       </div>
       <div className="an-grid">
-        <section><h3>Registrations, last 14 days</h3><Bars label="Registrations per day" rows={a.signups.map((d: any) => ({ key: d.day, value: d.count }))} /></section>
-        <section><h3>Learning activity, last 14 days</h3><Bars label="Active learners per day" rows={a.perDay.map((d: any) => ({ key: d.day, value: d.active, tip: `${d.day}: ${d.active} active, ${d.lessons} lessons` }))} /></section>
-        <section><h3>Visitors, last 30 days</h3>{t ? <Bars label="Visitors per day" rows={t.daily.map((d: any) => ({ key: d.day, value: d.visitors }))} /> : <p className="muted">No visitor data yet.</p>}</section>
+        <section><h3>Registrations, last 14 days</h3><TimeChart kind="bars" label="Registrations per day" rows={a.signups.map((d: any) => ({ key: d.day, value: d.count, tip: `${d.day}: ${d.count} new` }))} /></section>
+        <section><h3>Learning activity, last 14 days</h3><TimeChart label="Active learners per day" rows={a.perDay.map((d: any) => ({ key: d.day, value: d.active, tip: `${d.day}: ${d.active} active, ${d.lessons} lessons` }))} /></section>
+        <section><h3>Visitors, last 30 days</h3>{t ? <TimeChart label="Visitors per day" rows={t.daily.map((d: any) => ({ key: d.day, value: d.visitors, tip: `${d.day}: ${d.visitors} visitors, ${d.views} views` }))} /> : <p className="muted">No visitor data yet.</p>}</section>
         <section><h3>Course engagement</h3>
           {a.perCourse.length === 0 ? <p className="muted">No learning activity yet.</p> : <HBars rows={a.perCourse.map((c: any) => ({ label: `${c.courseId} · ${c.lessonsDone} lessons`, count: c.learners }))} />}
           <p className="muted" style={{ fontSize: 13 }}>Learners who started each course.</p>
@@ -72,7 +74,7 @@ export function OverviewPanel() {
           {a.assessments.submitted === 0 ? <p className="muted">No assessments submitted yet.</p> : <HBars rows={[{ label: 'Passed', count: a.assessments.passed }, { label: 'Not passed', count: a.assessments.submitted - a.assessments.passed }]} />}
         </section>
       </div>
-      <p className="muted" style={{ fontSize: 13 }}>Counts only. Learner figures refresh every few minutes (as of {a.at.slice(0, 16).replace('T', ' ')} UTC).</p>
+      <p className="muted" style={{ fontSize: 13 }}>Counts only, no personal details. Figures reload by themselves while this page is open and visible.</p>
     </>
   );
 }
@@ -182,14 +184,14 @@ function UserDetail({ id, back }: { id: string; back: () => void }) {
 }
 
 export function TrafficPanel() {
-  const [t, setT] = useState<any>(null);
-  const [err, setErr] = useState('');
-  useEffect(() => { get('/api/manage/learn/traffic').then((r) => (r.ok ? setT(r) : setErr(r.error || 'Could not load.'))); }, []);
-  if (err) return <p className="msg-error">{err}</p>;
+  const L = useLive<any>('/api/manage/learn/traffic');
+  const t = L.data;
+  if (L.err && !t) return <p className="msg-error">{L.err}</p>;
   if (!t) return <p className="muted">Loading…</p>;
   const empty = t.totals.pageViews === 0;
   return (
     <>
+      <LiveBadge at={L.at} paused={L.paused} setPaused={L.setPaused} err={L.err} />
       <p className="muted" style={{ marginTop: 0 }}>Live, anonymous counts{t.since ? ` since ${t.since}` : ''}. This is real data from this site, not a demonstration. Last 30 days unless stated.</p>
       <div className="an-tiles">
         <Tile v={t.totals.uniqueVisitors} label="Unique visitors" hint="Unique visitors per day, added up" /><Tile v={t.totals.pageViews} label="Page views" />
@@ -198,7 +200,8 @@ export function TrafficPanel() {
       </div>
       {empty && <p className="muted">No visits recorded yet. Counts appear as people use the site. Visitors who send Do Not Track or Global Privacy Control are not counted.</p>}
       <div className="an-grid">
-        <section><h3>Daily visitors</h3><Bars label="Visitors per day" rows={t.daily.map((d: any) => ({ key: d.day, value: d.visitors, tip: `${d.day}: ${d.visitors} visitors, ${d.views} views` }))} /></section>
+        <section><h3>Daily visitors</h3><TimeChart label="Visitors per day" rows={t.daily.map((d: any) => ({ key: d.day, value: d.visitors, tip: `${d.day}: ${d.visitors} visitors, ${d.views} views` }))} /></section>
+        <section><h3>Daily page views</h3><TimeChart kind="bars" label="Page views per day" rows={t.daily.map((d: any) => ({ key: d.day, value: d.views, tip: `${d.day}: ${d.views} views` }))} /></section>
         <section><h3>Weekly and monthly</h3>
           <table className="an-table"><thead><tr><th>Period</th><th>Visitors</th><th>Views</th></tr></thead><tbody>
             {t.weekly.slice(-4).map((w: any) => <tr key={w.from}><td>Week of {w.from}</td><td>{n(w.visitors)}</td><td>{n(w.views)}</td></tr>)}

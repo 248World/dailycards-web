@@ -10,5 +10,5 @@ export async function GET(req: Request) {
   const me = await currentUser(req);
   if (!me) return NextResponse.json({ error: 'Sign in first.' }, { status: 401 });
   if (me.role !== 'admin') return NextResponse.json({ error: 'Admins only.' }, { status: 403 });
-  return NextResponse.json(await cached('traffic', 2 * 60_000, () => readTraffic(defaultStore())));
+  return NextResponse.json(await cached('traffic', 10_000, () => readTraffic(defaultStore())));
 }
