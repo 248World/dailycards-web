@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { useT } from './I18n';
 
 export type Check = { name: string; check: string };
 export type RunResult = { timeout?: boolean; error?: string; logs: string[]; results: { ok: boolean; msg?: string }[] };
@@ -18,6 +19,7 @@ type Props = {
 /** Editor + sandboxed runner. Learner code runs only inside a sandboxed iframe's worker; see lib/learn/sandbox.ts. */
 export default function CodeRunner({ starter, checks, hints = [], onPass, passed = false, solutionUrl, storageKey }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
+  const { t } = useT();
   const nonce = useRef('');
   const pending = useRef<((r: RunResult) => void) | null>(null);
   const [ready, setReady] = useState(false);
@@ -71,7 +73,7 @@ export default function CodeRunner({ starter, checks, hints = [], onPass, passed
     if (!solutionUrl) return;
     const r = await fetch(solutionUrl);
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) return setMsg(j.error || 'Could not load the solution.');
+    if (!r.ok) return setMsg(t(j.error || 'Could not load the solution.'));
     setSolution(j.solution);
   }
 
@@ -79,8 +81,8 @@ export default function CodeRunner({ starter, checks, hints = [], onPass, passed
 
   return (
     <div className="lab">
-      <iframe ref={frame} title="Code sandbox" sandbox="allow-scripts" src="/sandbox" className="lab-frame" aria-hidden="true" tabIndex={-1} />
-      <label className="lab-label" htmlFor="lab-code">Your code</label>
+      <iframe ref={frame} title={t('Code sandbox')} sandbox="allow-scripts" src="/sandbox" className="lab-frame" aria-hidden="true" tabIndex={-1} />
+      <label className="lab-label" htmlFor="lab-code">{t('Your code')}</label>
       <textarea
         id="lab-code" className="lab-code" value={code} rows={14} spellCheck={false} autoCapitalize="off" autoCorrect="off"
         onChange={(e) => edit(e.target.value)}
@@ -97,40 +99,40 @@ export default function CodeRunner({ starter, checks, hints = [], onPass, passed
         }}
       />
       <div className="lab-actions">
-        <button className="btn btn-accent" onClick={run} disabled={!ready || busy}>{busy ? 'Running…' : 'Run tests'}</button>
-        <button className="btn" onClick={() => { edit(starter); setRes(null); }}>Reset code</button>
-        {shownHints < hints.length && <button className="btn" onClick={() => setShownHints((n) => n + 1)}>Show a hint</button>}
-        {solutionUrl && passed && <button className="btn" onClick={showSolution}>Show the solution</button>}
+        <button className="btn btn-accent" onClick={run} disabled={!ready || busy}>{busy ? t('Running…') : t('Run tests')}</button>
+        <button className="btn" onClick={() => { edit(starter); setRes(null); }}>{t('Reset code')}</button>
+        {shownHints < hints.length && <button className="btn" onClick={() => setShownHints((n) => n + 1)}>{t('Show a hint')}</button>}
+        {solutionUrl && passed && <button className="btn" onClick={showSolution}>{t('Show the solution')}</button>}
       </div>
       {msg && <p className="msg-error" role="alert">{msg}</p>}
-      {hints.slice(0, shownHints).map((h, i) => <p key={i} className="lab-hint"><strong>Hint {i + 1}:</strong> {h}</p>)}
+      {hints.slice(0, shownHints).map((h, i) => <p key={i} className="lab-hint"><strong>{t('Hint {n}:', { n: i + 1 })}</strong> {h}</p>)}
 
       {res && (
         <div className="lab-out" role="status" aria-live="polite">
-          {res.timeout && <p className="msg-error">Your code took longer than 3 seconds and was stopped. Check for a loop that never ends.</p>}
+          {res.timeout && <p className="msg-error">{t('Your code took longer than 3 seconds and was stopped. Check for a loop that never ends.')}</p>}
           {res.error && <p className="msg-error">{res.error}</p>}
-          {res.logs.length > 0 && (<><h3>Console output</h3><pre className="lab-console">{res.logs.join('\n')}</pre></>)}
+          {res.logs.length > 0 && (<><h3>{t('Console output')}</h3><pre className="lab-console">{res.logs.join('\n')}</pre></>)}
           {!res.timeout && (
             <>
-              <h3>Tests</h3>
+              <h3>{t('Tests')}</h3>
               <ul className="lab-tests">
                 {checks.map((c, i) => {
                   const r = res.results[i];
                   return (
                     <li key={i} className={r?.ok ? 'ok' : 'bad'}>
-                      <span aria-hidden="true">{r?.ok ? '✓' : '✗'}</span> {c.name}
+                      <span aria-hidden="true">{r?.ok ? '✓' : '✗'}</span> {t(c.name)}
                       {r && !r.ok && r.msg ? <span className="lab-why"> — {r.msg}</span> : null}
-                      {!r ? <span className="lab-why"> — did not run</span> : null}
+                      {!r ? <span className="lab-why"> — {t('did not run')}</span> : null}
                     </li>
                   );
                 })}
               </ul>
-              {allOk && <p className="msg-ok">All tests passed.</p>}
+              {allOk && <p className="msg-ok">{t('All tests passed.')}</p>}
             </>
           )}
         </div>
       )}
-      {solution !== null && (<><h3>Reference solution</h3><pre className="lab-console">{solution}</pre></>)}
+      {solution !== null && (<><h3>{t('Reference solution')}</h3><pre className="lab-console">{solution}</pre></>)}
     </div>
   );
 }

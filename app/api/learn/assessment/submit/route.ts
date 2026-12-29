@@ -1,4 +1,7 @@
+import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { LANG_COOKIE } from '@/lib/i18n';
+import { withLocalUnlocked } from '@/lib/learn/localize';
 import { submitAssessment } from '@/lib/learn/assessment';
 import { err, jsonBody, limited, tooMany } from '@/lib/learner-api';
 import { currentLearner } from '@/lib/learner-session';
@@ -15,5 +18,5 @@ export async function POST(req: Request) {
     const map = { not_found: ['Attempt not found.', 404], already_submitted: ['This attempt was already submitted.', 409], expired: ['This attempt expired. Start a new one.', 410] } as const;
     return err(map[r.error][0], map[r.error][1]);
   }
-  return NextResponse.json(r);
+  return NextResponse.json(await withLocalUnlocked(r, (await cookies()).get(LANG_COOKIE)?.value ?? 'en'));
 }

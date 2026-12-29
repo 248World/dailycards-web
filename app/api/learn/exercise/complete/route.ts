@@ -1,4 +1,7 @@
+import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { LANG_COOKIE } from '@/lib/i18n';
+import { withLocalUnlocked } from '@/lib/learn/localize';
 import { completeExercise } from '@/lib/learn/progress';
 import { ensureLearnSeed } from '@/lib/learn/seed';
 import { err, jsonBody, limited, tooMany } from '@/lib/learner-api';
@@ -15,5 +18,5 @@ export async function POST(req: Request) {
   await ensureLearnSeed();
   const r = await completeExercise(me.id, String(body.exerciseId ?? ''));
   if (!r.ok) return err(r.error === 'locked' ? 'Finish the earlier chapters first.' : 'Exercise not found.', r.error === 'locked' ? 403 : 404);
-  return NextResponse.json(r);
+  return NextResponse.json(await withLocalUnlocked(r, (await cookies()).get(LANG_COOKIE)?.value ?? 'en'));
 }

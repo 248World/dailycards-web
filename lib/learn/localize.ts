@@ -1,5 +1,7 @@
+import { ensureLearnSeed } from './seed.ts';
 import { cache } from 'react';
 import type { CourseProgress } from './progress.ts';
+import { chapters } from './repo.ts';
 import type { Chapter, Course, Exercise, Lesson, Question } from './types.ts';
 import { applyTranslation, isTLang, translationId, translations, type TLang, type Translation } from './translations.ts';
 
@@ -26,6 +28,7 @@ const identity: Localizer = {
 /** English content for English (or any language without translations); approved French content, where it exists, for French. */
 export async function localizerFor(lang: string): Promise<Localizer> {
   if (!isTLang(lang)) return identity;
+  await ensureLearnSeed();
   const map = await approved(lang);
   const at = (kind: Parameters<typeof translationId>[0], id: string): Translation | undefined => map.get(translationId(kind, id, lang));
   const L: Localizer = {
@@ -44,4 +47,13 @@ export async function localizerFor(lang: string): Promise<Localizer> {
     }),
   };
   return L;
+}
+
+/** Results that name a chapter that just unlocked carry its English title; this swaps in the reader's language where an approved translation exists. */
+export async function withLocalUnlocked<T extends object>(r: T, lang: string): Promise<T> {
+  const u = (r as { unlockedChapter?: string | null }).unlockedChapter;
+  if (!u || !isTLang(lang)) return r;
+  const L = await localizerFor(lang);
+  const ch = (await chapters.all()).find((c) => c.title === u);
+  return ch ? { ...r, unlockedChapter: L.chapter(ch).title } : r;
 }

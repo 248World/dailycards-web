@@ -1,4 +1,7 @@
+import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { LANG_COOKIE } from '@/lib/i18n';
+import { withLocalUnlocked } from '@/lib/learn/localize';
 import { completeLesson } from '@/lib/learn/progress';
 import { err, jsonBody, limited, tooMany } from '@/lib/learner-api';
 import { currentLearner } from '@/lib/learner-session';
@@ -17,5 +20,5 @@ export async function POST(req: Request) {
   const engaged = !secret || ticketShowsReading(secret, body.ticket, lessonId); // no ticket, or too quick: progress yes, XP no
   const r = await completeLesson(me.id, lessonId, engaged);
   if (!r.ok) return err(r.error === 'locked' ? 'Finish the earlier chapters first.' : 'Lesson not found.', r.error === 'locked' ? 403 : 404);
-  return NextResponse.json(r);
+  return NextResponse.json(await withLocalUnlocked(r, (await cookies()).get(LANG_COOKIE)?.value ?? 'en'));
 }

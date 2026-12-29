@@ -46,7 +46,7 @@ export default async function AssessmentPage({ params }: P) {
         {!passed && todo.length > 0 && (
           <p className="assess-pre" role="note"><b>{t('Before you start.')}</b> {t('You still have {list} left in this chapter. You can read the rules below, but the assessment is meant to come after them.', { list: todo.join(t(' and ')) })}</p>
         )}
-        <AssessmentRunner chapterId={ch.id} courseId={courseId} chapterTitle={ch.title} courseTitle={o.course.title} count={ch.questionCount ?? 5} passMark={ch.passMark ?? PASS_MARK} />
+        <AssessmentRunner chapterId={ch.id} courseId={courseId} chapterTitle={ch.title} courseTitle={L.course(o.course).title} count={ch.questionCount ?? 5} passMark={ch.passMark ?? PASS_MARK} />
       </div>
     </Classroom>
   );

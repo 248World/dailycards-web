@@ -1,4 +1,7 @@
+import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { LANG_COOKIE } from '@/lib/i18n';
+import { withLocalUnlocked } from '@/lib/learn/localize';
 import { ensureLearnSeed } from '@/lib/learn/seed';
 import { MAX_COMMAND } from '@/lib/learn/terminal';
 import { terminalAdvance } from '@/lib/learn/progress';
@@ -20,5 +23,5 @@ export async function POST(req: Request) {
   const L = await localizerFor((await getT()).lang);
   const r = await terminalAdvance(me.id, String(body.exerciseId ?? ''), command, body.reset === true, (e) => L.exercise(e) as typeof e);
   if (!r.ok) return err(r.error === 'locked' ? 'Finish the earlier chapters first.' : 'Exercise not found.', r.error === 'locked' ? 403 : 404);
-  return NextResponse.json(r);
+  return NextResponse.json(await withLocalUnlocked(r, (await cookies()).get(LANG_COOKIE)?.value ?? 'en'));
 }
