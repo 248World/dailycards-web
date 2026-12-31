@@ -97,6 +97,13 @@ export default function AdminLearn() {
     setEditing(tab === 'questions' ? { ...r.item, options: r.item.options.map((o: Item) => o.text) } : r.item); setIsNew(false); load();
   }
 
+  async function publishCourse() {
+    if (!editing || !confirm(`Publish "${editing.title}" with all its chapters, lessons and exercises? Learners will see it straight away.`)) return;
+    const r = await call('/api/manage/learn/publish-course', 'POST', { courseId: editing.id });
+    setMsg(r.ok ? `Published. ${r.changed} items are now live.` : r.error || 'Could not publish.');
+    if (r.ok) { setEditing({ ...editing, status: 'published' }); load(); }
+  }
+
   async function remove(it: Item) {
     if (DATALESS.has(tab) || !confirm(`Delete "${it.title ?? it.name ?? it.prompt ?? it.id}" permanently?`)) return;
     const r = await call(`/api/manage/learn/${tab}?id=${encodeURIComponent(it.id)}`, 'DELETE');
@@ -417,6 +424,7 @@ export default function AdminLearn() {
                 </label>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button className="btn btn-primary" disabled={!canEdit(editing)}>Save</button>
+                  {admin && !isNew && tab === 'courses' && editing.status !== 'published' && <button type="button" className="btn btn-accent" onClick={publishCourse}>Publish this course and everything in it</button>}
                   {admin && !isNew && <button type="button" className="btn danger" onClick={() => remove(editing)}>Delete</button>}
                 </div>
               </form>
