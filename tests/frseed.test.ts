@@ -57,3 +57,25 @@ test('built-in cards have French that applies only while the English is unchange
   const edited = { ...SEED[0], title: 'Edited by an admin' };
   assert.equal(frenchCards([edited])[edited.id], undefined);
 });
+
+test('every Python course item has French that passes the editor checks and is seeded as approved', async () => {
+  const { FR_PYTHON } = await import('../lib/learn/fr-content-python.ts');
+  const { PYTHON_COURSES } = await import('../lib/learn/python-courses-data.ts');
+  const { parseChapter, parseCourse, parseExercise, parseLesson, parseQuestion } = await import('../lib/learn/validate.ts');
+  const ok = (r: any) => { assert.notEqual(typeof r, 'string', String(r)); return r; };
+  let n = 0;
+  for (const c of PYTHON_COURSES) {
+    const course = ok(parseCourse(c.course));
+    const items: [TKind, any][] = [['course', course], ...c.chapters.map((x: any): [TKind, any] => ['chapter', ok(parseChapter({ ...x, courseId: course.id }))]),
+      ...c.lessons.map((x: any): [TKind, any] => ['lesson', ok(parseLesson(x))]), ...c.exercises.map((x: any): [TKind, any] => ['exercise', ok(parseExercise({ ...x, language: 'python' }))]),
+      ...c.questions.map((x: any): [TKind, any] => ['question', ok(parseQuestion({ ...x, status: 'approved' }))])];
+    for (const [kind, e] of items) {
+      const f = FR_PYTHON[`${kind}:${e.id}`]; assert.ok(f, `missing French for ${kind}:${e.id}`);
+      assert.equal(typeof checkFields(kind, sourceOf(kind, e), f), 'object', `${kind}:${e.id}`); n++;
+    }
+  }
+  assert.ok(n >= 170);
+  await ensureLearnSeed(); await ensureFrenchSeed();
+  const t = await translations.get(translationId('lesson', 'pyb-what-is-python', 'fr'));
+  assert.equal(t?.status, 'approved');
+});
