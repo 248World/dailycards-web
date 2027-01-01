@@ -23,9 +23,9 @@ export default {
   async headers() {
     return [
       // Every page except the code runner gets the full set, including the CSP and clickjacking protection.
-      { source: '/:path((?!sandbox$).*)', headers: [...headers, ...(prod ? [{ key: 'Content-Security-Policy', value: csp }] : [])] },
+      { source: '/:path((?!sandbox$|preview$).*)', headers: [...headers, ...(prod ? [{ key: 'Content-Security-Policy', value: csp }] : [])] },
       // The code runner is only ever framed by this site.
-      { source: '/sandbox', headers: headers.filter((h) => h.key !== 'X-Frame-Options') },
+      { source: '/:path(sandbox|preview)', headers: headers.filter((h) => h.key !== 'X-Frame-Options') },
       // The Python engine files never change for a given release, so browsers may keep them.
       { source: '/pyodide/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }] },
       // Never cache admin or API responses in shared caches.

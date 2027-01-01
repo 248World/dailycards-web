@@ -6,7 +6,7 @@ import CodeRunner, { type Check } from '@/components/CodeRunner';
 import { api } from '@/lib/client-account';
 import { useT } from './I18n';
 
-type Props = { exerciseId: string; courseId: string; language?: 'javascript' | 'python'; starter: string; checks: Check[]; hints: string[]; done: boolean; backHref: string; next: { href: string; label: string; sub: string } };
+type Props = { exerciseId: string; courseId: string; language?: 'javascript' | 'python' | 'web'; starter: string; checks: Check[]; hints: string[]; done: boolean; backHref: string; next: { href: string; label: string; sub: string } };
 
 /** Runs the exercise in the sandbox and, when every test passes, asks the server to record it. Creates a free-player session if needed. */
 export default function ExerciseLab({ exerciseId, courseId, language, starter, checks, hints, done, backHref, next }: Props) {

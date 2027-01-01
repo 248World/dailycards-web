@@ -298,6 +298,9 @@ footer{border-top:1px solid var(--line);padding:22px 0;font-size:14px;color:var(
   background: var(--code-bg); color: var(--code-text); border: 1px solid var(--code-line); border-radius: var(--radius-md); padding: 14px; resize: vertical; tab-size: 2;
 }
 .lab-code:focus-visible { outline: 3px solid var(--highlight); outline-offset: 2px; }
+.lab-ph { font-size: 16px; margin: 16px 0 6px; }
+.lab-preview { display: block; width: 100%; box-sizing: border-box; height: 320px; border: 1px solid var(--line); border-radius: var(--radius-md); background: #fff; }
+.lab-preview-empty { display: flex; align-items: center; justify-content: center; margin: 0; color: var(--muted); background: var(--surface); }
 .lab-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
 .lab-hint { background: var(--highlight-tint); border: 1px solid var(--highlight); padding: 8px 12px; border-radius: 6px; }
 .lab-out h3 { font-size: 16px; margin: 16px 0 6px; }

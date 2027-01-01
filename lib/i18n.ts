@@ -6,6 +6,10 @@ export const LANG_COOKIE = 'dc_lang';
 export const asLang = (v: unknown): Lang => (v === 'fr' ? 'fr' : 'en');
 
 const fr: Record<string, string> = {
+  'Preview': 'Aperçu',
+  'Preview of your page': 'Aperçu de votre page',
+  'Press Run tests to see your page here.': 'Appuyez sur « Lancer les tests » pour voir votre page ici.',
+  'HTML, CSS and JavaScript, runs in your browser': 'HTML, CSS et JavaScript, s’exécute dans votre navigateur',
   'Python, runs in your browser': 'Python, s’exécute dans votre navigateur',
   'Loading Python…': 'Chargement de Python…',
   'Python could not start.': 'Python n’a pas pu démarrer.',

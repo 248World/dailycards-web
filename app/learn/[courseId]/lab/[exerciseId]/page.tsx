@@ -58,7 +58,7 @@ export default async function LabPage({ params }: P) {
         <header className="cr-head">
           <p className="cr-kicker">{ch.chapter.title}</p>
           <h1>{ex.title}</h1>
-          <p className="cr-meta"><span>{ex.required ? t('Required practice') : t('Optional practice')}</span><span>{isTerminal ? t('Guided terminal') : ex.language === 'python' ? t('Python, runs in your browser') : t('JavaScript, runs in your browser')}</span>{done && <span className="state state-completed">{t('Completed')}</span>}</p>
+          <p className="cr-meta"><span>{ex.required ? t('Required practice') : t('Optional practice')}</span><span>{isTerminal ? t('Guided terminal') : ex.language === 'python' ? t('Python, runs in your browser') : ex.language === 'web' ? t('HTML, CSS and JavaScript, runs in your browser') : t('JavaScript, runs in your browser')}</span>{done && <span className="state state-completed">{t('Completed')}</span>}</p>
         </header>
         <div className="cr-content"><LessonBody body={ex.instructions} /></div>
         {isTerminal ? (

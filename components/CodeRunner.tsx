@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from './I18n';
+import { webDoc } from '@/lib/learn/web-harness';
 
 export type Check = { name: string; check: string };
 export type RunResult = { timeout?: boolean; error?: string; logs: string[]; results: { ok: boolean; msg?: string }[] };
 
 type Props = {
-  language?: 'javascript' | 'python';
+  language?: 'javascript' | 'python' | 'web';
   starter: string; checks: Check[]; hints?: string[];
   /** Called when every test passes. */
   onPass?: () => void;
@@ -18,6 +19,7 @@ type Props = {
 };
 
 type PyAssets = { mjs: string; asm: string; wasm: ArrayBuffer; zip: ArrayBuffer; lock: string };
+const WEB_TIMEOUT_MS = 4000;
 let pyAssets: Promise<PyAssets> | null = null;
 /** Downloads the Python engine from this site once per page visit. It is handed to the sandbox in memory because the sandbox has no network. */
 function loadPyAssets(): Promise<PyAssets> {
@@ -43,6 +45,11 @@ export default function CodeRunner({ language = 'javascript', starter, checks, h
   const [solution, setSolution] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
   const py = language === 'python';
+  const web = language === 'web';
+  const prev = useRef<HTMLIFrameElement>(null);
+  const [doc, setDoc] = useState('');
+  const [pk, setPk] = useState(0);
+  const watchdog = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pyState, setPyState] = useState<'loading' | 'ready' | 'error'>('loading');
 
   useEffect(() => {
@@ -52,12 +59,17 @@ export default function CodeRunner({ language = 'javascript', starter, checks, h
 
   useEffect(() => {
     function onMsg(e: MessageEvent) {
-      if (e.source !== frame.current?.contentWindow) return; // only our own sandbox may talk to us
+      if (e.source !== frame.current?.contentWindow && e.source !== prev.current?.contentWindow) return; // only our own sandbox or preview may talk to us
       const d = e.data as { type?: string; nonce?: string } & Partial<RunResult>;
       if (d?.type === 'ready') return setReady(true);
       if (d?.type === 'pyready') return setPyState('ready');
       if (d?.type === 'pyfail') { setPyState('error'); setMsg(t((d as { error?: string }).error || 'Python could not start.')); return; }
+      if (d?.type === 'webloaded' && e.source === prev.current?.contentWindow && pending.current) {
+        prev.current?.contentWindow?.postMessage({ type: 'webtests', nonce: nonce.current, checks }, '*');
+        return;
+      }
       if (d?.type === 'result' && d.nonce === nonce.current && pending.current) {
+        if (watchdog.current) clearTimeout(watchdog.current);
         const cb = pending.current; pending.current = null;
         cb({ timeout: d.timeout, error: d.error, logs: Array.isArray(d.logs) ? d.logs.map(String) : [], results: Array.isArray(d.results) ? d.results : [] });
       }
@@ -74,7 +86,31 @@ export default function CodeRunner({ language = 'javascript', starter, checks, h
     if (storageKey) { try { localStorage.setItem(storageKey, v); } catch { /* ignore */ } }
   }
 
+  function runWeb() {
+    if (busy) return;
+    setBusy(true); setMsg('');
+    nonce.current = Math.random().toString(36).slice(2);
+    pending.current = (r) => {
+      setBusy(false); setRes(r);
+      if (!r.timeout && !r.error && checks.length > 0 && checks.every((_, i) => r.results[i]?.ok)) onPass?.();
+    };
+    // A page that never finishes (an endless loop in a script) is thrown away: a fresh, empty preview replaces it.
+    if (watchdog.current) clearTimeout(watchdog.current);
+    watchdog.current = setTimeout(() => {
+      const cb = pending.current; pending.current = null;
+      setDoc(''); setPk((k) => k + 1);
+      cb?.({ timeout: true, logs: [], results: [] });
+    }, WEB_TIMEOUT_MS);
+    setDoc(webDoc(code)); setPk((k) => k + 1);
+  }
+  // The preview shell has loaded: send it the learner's page. The page then says when it has finished loading, and the tests go in.
+  function onPreviewLoad() {
+    if (!doc) return;
+    prev.current?.contentWindow?.postMessage({ type: 'webdoc', html: doc }, '*');
+  }
+
   function run() {
+    if (web) return runWeb();
     const win = frame.current?.contentWindow;
     if (!win || busy) return;
     setBusy(true); setMsg('');
@@ -107,10 +143,10 @@ export default function CodeRunner({ language = 'javascript', starter, checks, h
 
   return (
     <div className="lab">
-      <iframe ref={frame} title={t('Code sandbox')} sandbox="allow-scripts" src="/sandbox" className="lab-frame" aria-hidden="true" tabIndex={-1} />
+      {!web && <iframe ref={frame} title={t('Code sandbox')} sandbox="allow-scripts" src="/sandbox" className="lab-frame" aria-hidden="true" tabIndex={-1} />}
       <label className="lab-label" htmlFor="lab-code">{t('Your code')}</label>
       <textarea
-        id="lab-code" className="lab-code" value={code} rows={14} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+        id="lab-code" className="lab-code" value={code} rows={web ? 18 : 14} spellCheck={false} autoCapitalize="off" autoCorrect="off"
         onChange={(e) => edit(e.target.value)}
         onKeyDown={(e) => {
           // Tab inserts spaces so the editor is usable. Press Escape first to let Tab leave the field (keyboard users).
@@ -125,17 +161,23 @@ export default function CodeRunner({ language = 'javascript', starter, checks, h
         }}
       />
       <div className="lab-actions">
-        <button className="btn btn-accent" onClick={run} disabled={!(py ? ready && pyState === 'ready' : ready) || busy}>{busy ? t('Running…') : py && pyState === 'loading' ? t('Loading Python…') : t('Run tests')}</button>
+        <button className="btn btn-accent" onClick={run} disabled={!(web ? true : py ? ready && pyState === 'ready' : ready) || busy}>{busy ? t('Running…') : py && pyState === 'loading' ? t('Loading Python…') : t('Run tests')}</button>
         <button className="btn" onClick={() => { edit(starter); setRes(null); }}>{t('Reset code')}</button>
         {shownHints < hints.length && <button className="btn" onClick={() => setShownHints((n) => n + 1)}>{t('Show a hint')}</button>}
         {solutionUrl && passed && <button className="btn" onClick={showSolution}>{t('Show the solution')}</button>}
       </div>
+      {web && (
+        <>
+          <h3 className="lab-ph">{t('Preview')}</h3>
+          {doc ? <iframe key={pk} ref={prev} title={t('Preview of your page')} sandbox="allow-scripts" src="/preview" onLoad={onPreviewLoad} className="lab-preview" /> : <p className="lab-preview lab-preview-empty">{t('Press Run tests to see your page here.')}</p>}
+        </>
+      )}
       {msg && <p className="msg-error" role="alert">{msg}</p>}
       {hints.slice(0, shownHints).map((h, i) => <p key={i} className="lab-hint"><strong>{t('Hint {n}:', { n: i + 1 })}</strong> {h}</p>)}
 
       {res && (
         <div className="lab-out" role="status" aria-live="polite">
-          {res.timeout && <p className="msg-error">{t('Your code took longer than {n} seconds and was stopped. Check for a loop that never ends.', { n: py ? 6 : 3 })}</p>}
+          {res.timeout && <p className="msg-error">{t('Your code took longer than {n} seconds and was stopped. Check for a loop that never ends.', { n: py ? 6 : web ? 4 : 3 })}</p>}
           {res.error && <p className="msg-error">{res.error}</p>}
           {res.logs.length > 0 && (<><h3>{t('Console output')}</h3><pre className="lab-console">{res.logs.join('\n')}</pre></>)}
           {!res.timeout && (
