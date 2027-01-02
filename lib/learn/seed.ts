@@ -6,6 +6,7 @@ import { chapters, courses, lessons, technologies } from './repo.ts';
 import { FLUTTER_CHAPTERS, FLUTTER_COURSE, FLUTTER_EXERCISES, FLUTTER_LESSONS, FLUTTER_TECH } from './flutter-seed.ts';
 import { ensureFrenchSeed } from './fr-seed.ts';
 import { ensurePythonSeed } from './python-seed.ts';
+import { ensureWebSeed } from './web-seed.ts';
 import type { Chapter, Course, Exercise, Lesson, Technology } from './types.ts';
 
 const SEEDED = 'dc:learn:seeded';
@@ -432,5 +433,6 @@ export async function ensureLearnSeed() {
   await exerciseSeed();
   await flutterSeed();
   await ensurePythonSeed();
+  await ensureWebSeed();
   await ensureFrenchSeed();
 }
