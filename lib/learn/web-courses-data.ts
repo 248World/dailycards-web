@@ -4028,5 +4028,2052 @@ export const WEB_COURSES: Record<string, any>[] = [
     "difficulty": "advanced"
    }
   ]
+ },
+ {
+  "course": {
+   "id": "web-advanced",
+   "techId": "javascript",
+   "title": "Full-Stack Web Development: React, Node and Production",
+   "description": "Build and ship a full-stack web application. By the end you will be able to structure a React front end with state, effects, context and reducers; design a REST API with Node and Express; model data in SQL and protect it with authentication, authorisation and security basics; test, audit and deploy the result; and present a complete Team Task Manager project. Before starting you should be comfortable with modern JavaScript, the DOM, fetch and async code, Git and npm (course: Interactive Web Apps). Real tools such as React, Node, Express and databases run on your own computer; the in-browser exercises test the pure logic at their core.",
+   "category": "web",
+   "difficulty": "advanced",
+   "objectives": [
+    "Build React interfaces with components, props, state, effects, context, reducers and custom hooks",
+    "Design a REST API in Node and Express with routing, middleware, validation and error handling",
+    "Model relational data, write safe parameterised SQL and understand migrations and ORMs",
+    "Implement authentication, authorisation and defences against XSS, CSRF and abuse",
+    "Test, measure, audit for accessibility and deploy a web application with CI and monitoring",
+    "Plan, build and present a full-stack Team Task Manager as a portfolio project"
+   ],
+   "minutes": 420,
+   "order": 22,
+   "status": "draft"
+  },
+  "chapters": [
+   {
+    "title": "Modern Frontend with React",
+    "description": "Learn how React thinks: components, props, state, effects, context, reducers and custom hooks. The graded exercises test the pure logic at the heart of a React app, and you run the real thing locally with Vite.",
+    "objectives": [
+     "Describe UI as components that turn props and state into JSX",
+     "Manage state with useState and useReducer and keep it minimal and immutable",
+     "Use useEffect correctly, including cleanup and dependency arrays",
+     "Share data with lifting state, context and custom hooks",
+     "Write reducers and selectors as pure functions and test them"
+    ],
+    "id": "webf-react",
+    "order": 1,
+    "hasAssessment": true,
+    "questionCount": 5,
+    "passMark": 80
+   },
+   {
+    "title": "Backend with Node.js and Express",
+    "description": "Understand HTTP, build a REST API with Express, and structure it with routes, middleware, validation and error handling. You will practise the logic as pure functions with mock request and response objects.",
+    "objectives": [
+     "Explain the HTTP request/response cycle, methods and status codes",
+     "Define routes, route parameters and middleware chains in Express",
+     "Design REST resources with consistent URLs, status codes and error bodies",
+     "Validate input and centralise error handling",
+     "Organise code into routes, controllers and services and configure it with environment variables"
+    ],
+    "id": "webf-node-express",
+    "order": 2,
+    "hasAssessment": true,
+    "questionCount": 5,
+    "passMark": 80
+   },
+   {
+    "title": "Databases, Authentication and Security",
+    "description": "Model relational data, write safe SQL, and protect an application with password hashing, sessions or tokens, authorisation and defences against XSS, CSRF and abuse. Exercises build a safe query builder, an HTML escaper, a token verifier, a permission checker and a rate limiter.",
+    "objectives": [
+     "Design tables, keys and relationships and write SELECT, INSERT and JOIN queries",
+     "Prevent SQL injection with parameterised queries and understand migrations and ORMs",
+     "Store passwords safely and compare sessions with signed tokens and cookies",
+     "Enforce authorisation with roles and ownership checks",
+     "Defend against XSS, CSRF and abuse with escaping, cookie flags, CORS policy and rate limits"
+    ],
+    "id": "webf-db-auth-security",
+    "order": 3,
+    "hasAssessment": true,
+    "questionCount": 5,
+    "passMark": 80
+   },
+   {
+    "title": "Testing, Performance, Accessibility and Deployment",
+    "description": "Prove your code works with tests and CI, make it fast and accessible, and get it running in production with containers, platforms, logging and monitoring. Exercises build a mini test runner, a TTL/LRU cache, an accessibility checker and a performance budget checker.",
+    "objectives": [
+     "Choose between unit, integration and end-to-end tests and design good test cases",
+     "Describe a CI pipeline in GitHub Actions and the basics of Docker",
+     "Explain caching headers, Core Web Vitals, bundle size and lazy loading",
+     "Audit a page for common accessibility problems",
+     "Deploy with environment configuration, logging and monitoring"
+    ],
+    "id": "webf-test-perf-deploy",
+    "order": 4,
+    "hasAssessment": true,
+    "questionCount": 5,
+    "passMark": 80
+   },
+   {
+    "title": "Major Project and Final Assessment",
+    "description": "Plan, build and present the Team Task Manager, a full-stack application. The graded exercise tests its runnable domain core, and the final assessment covers the whole course: passing it means you are ready for the next level (TypeScript, Next.js, cloud deployment and system design).",
+    "objectives": [
+     "Turn requirements into an architecture, API contract and database schema",
+     "Build a full-stack app checkpoint by checkpoint on your own computer",
+     "Implement task transitions, validation, permissions, filtering, sorting and pagination as pure functions",
+     "Present a project with a README, screenshots and a live link",
+     "Choose what to learn next: TypeScript, Next.js, cloud and system design"
+    ],
+    "id": "webf-major-project",
+    "order": 5,
+    "hasAssessment": true,
+    "questionCount": 12,
+    "passMark": 80
+   }
+  ],
+  "lessons": [
+   {
+    "id": "webf-react-components-state",
+    "chapterId": "webf-react",
+    "title": "Components, Props and State",
+    "order": 1,
+    "summary": "React describes the UI as a function of props and state, and you update state immutably so React can re-render.",
+    "body": "## Why React exists\n\nA settings page with a live preview, a badge count in the header, a list that filters as you type: in plain DOM code you must remember every place that depends on a piece of data and update each one by hand. Miss one and the screen lies. React flips the model: you describe **what the screen looks like for the current data**, and React works out the minimal DOM changes. That idea, UI as a function of state, is the whole library in one sentence.\n\n> Important: React, Vite and Node cannot run inside this lab. This chapter teaches the real tools in fenced code, shows how to run them in the section \"On your own computer\", and then the exercises test the plain JavaScript core (reducers, selectors, validation, immutable updates) that every React app is built on.\n\n## Components and JSX\n\nA component is a function that returns a description of UI. Names start with a capital letter so React can tell them from HTML tags.\n\n```jsx\nfunction Greeting({ name, excited = false }) {\n  return <p className=\"greeting\">Hello, {name}{excited ? '!' : '.'}</p>;\n}\n\nexport default function App() {\n  return (\n    <main>\n      <h1>Team board</h1>\n      <Greeting name=\"Ada\" excited />\n      <Greeting name=\"Grace\" />\n    </main>\n  );\n}\n```\n\n```text\nTeam board\nHello, Ada!\nHello, Grace.\n```\n\nJSX looks like HTML but it is JavaScript: a build tool turns each tag into a function call. The differences you will meet first:\n\n- Use `className` and `htmlFor` instead of `class` and `for`.\n- Anything in `{ }` is a JavaScript expression: variables, ternaries, function calls. Statements such as `if` are not allowed inside braces.\n- JSX **escapes** text by default, so `{userInput}` is safe against HTML injection. The escape hatch is named `dangerouslySetInnerHTML` for a reason.\n\n## Props flow down\n\n**Props** are the inputs to a component. They are read-only: a component never modifies its props. Data flows one way, from parent to child, and children talk back by calling functions passed as props.\n\n```jsx\nfunction Badge({ label, count }) {\n  return <span className=\"badge\">{label}: {count}</span>;\n}\n```\n\n## State: memory that triggers a re-render\n\n`useState` gives a component a value that survives re-renders plus a setter. Calling the setter schedules a new render with the new value.\n\n```jsx\nimport { useState } from 'react';\n\nfunction Counter() {\n  const [count, setCount] = useState(0);\n  return (\n    <button onClick={() => setCount(count + 1)}>\n      Clicked {count} times\n    </button>\n  );\n}\n```\n\nTwo rules trip everyone up. First, state is a **snapshot**: inside one render, `count` never changes, even after you call `setCount`. Second, when the new value depends on the old one, pass an updater function so it is always based on the latest value:\n\n```jsx\nsetCount(c => c + 1);\nsetCount(c => c + 1);   // together: +2, not +1\n```\n\n## Never mutate state\n\nReact decides whether to re-render by comparing references. If you mutate an array in place and pass the same array back, React sees \"no change\".\n\n```jsx\n// Wrong: same array reference, no re-render (and it breaks history/undo)\ntodos.push({ id: 4, text: 'Write tests' });\nsetTodos(todos);\n\n// Right: build new values\nsetTodos([...todos, { id: 4, text: 'Write tests' }]);                  // add\nsetTodos(todos.map(t => t.id === 4 ? { ...t, done: true } : t));       // update one\nsetTodos(todos.filter(t => t.id !== 4));                               // remove\n```\n\nThe same applies to objects: copy with spread (`{ ...user, name: 'Ada' }`), never assign to a field of the object held in state.\n\n## Lists and keys\n\nRender arrays with `map`, and give each item a **key** that is stable and unique among its siblings, usually a database id.\n\n```jsx\n<ul>\n  {todos.map(t => <li key={t.id}>{t.text}</li>)}\n</ul>\n```\n\n> Mistake: Using the array index as the key for a list that can be reordered, filtered or have items removed. React matches keys to component instances, so state such as a typed input value or a checkbox can jump to the wrong row. Use an id that belongs to the data.\n\n## Controlled forms\n\nA **controlled** input takes its value from state and reports changes through `onChange`, so React is the single source of truth.\n\n```jsx\nfunction SignupForm() {\n  const [email, setEmail] = useState('');\n  const valid = /^\\S+@\\S+\\.\\S+$/.test(email);      // derived, not stored\n  return (\n    <form onSubmit={e => { e.preventDefault(); if (valid) save(email); }}>\n      <label htmlFor=\"email\">Email</label>\n      <input id=\"email\" type=\"email\" value={email}\n             onChange={e => setEmail(e.target.value)} />\n      {!valid && email !== '' && <p role=\"alert\">Enter a valid email</p>}\n      <button disabled={!valid}>Join</button>\n    </form>\n  );\n}\n```\n\nNotice `valid` is computed during render, not stored in a second `useState`: two copies of the same fact eventually disagree.\n\n## On your own computer\n\n```bash\nnpm create vite@latest team-board -- --template react\ncd team-board\nnpm install\nnpm run dev\n```\n\nOpen the address Vite prints (usually `http://localhost:5173`) and edit `src/App.jsx`.\n\n## Recap\n\n- A component is a function from props and state to JSX; the screen is derived from data.\n- Props come in, are read-only and flow down; state is owned by one component and changes through its setter.\n- Update state immutably and use an updater function when the new value depends on the old.\n- Keys must be stable ids; controlled inputs keep state as the single source of truth.\n- Do not store what you can compute.\n"
+   },
+   {
+    "id": "webf-react-effects-context-hooks",
+    "chapterId": "webf-react",
+    "title": "Effects, Context, Reducers and Custom Hooks",
+    "order": 2,
+    "summary": "Use effects only to synchronise with the outside world, and use lifting state, context, reducers and custom hooks to organise shared logic.",
+    "body": "## When a component needs the outside world\n\nRendering must be a pure calculation. But real components also need to fetch data, set a document title, start a timer or subscribe to a WebSocket. These are **side effects**, and React gives them a home: `useEffect`, which runs after the screen has been painted.\n\n```jsx\nimport { useEffect, useState } from 'react';\n\nfunction UserCard({ userId }) {\n  const [user, setUser] = useState(null);\n  const [error, setError] = useState(null);\n\n  useEffect(() => {\n    const controller = new AbortController();\n    setUser(null);\n    setError(null);\n    fetch(`/api/users/${userId}`, { signal: controller.signal })\n      .then(res => (res.ok ? res.json() : Promise.reject(new Error(res.status))))\n      .then(setUser)\n      .catch(err => { if (err.name !== 'AbortError') setError(err); });\n    return () => controller.abort();        // cleanup\n  }, [userId]);                             // dependency array\n\n  if (error) return <p role=\"alert\">Could not load user.</p>;\n  if (!user) return <p>Loading...</p>;\n  return <h2>{user.name}</h2>;\n}\n```\n\nRead it slowly, because every part matters:\n\n- The effect runs after the first render and again whenever a value in the **dependency array** changes (here `userId`).\n- The function it returns is **cleanup**. React runs it before the next effect and when the component unmounts. Here it cancels a request that is no longer wanted, which prevents an old response from overwriting a newer one.\n- `[]` means \"run once on mount\". Omitting the array means \"run after every render\".\n\n## The pitfalls\n\n> Mistake: Forgetting a dependency, or lying about it. If the effect reads `userId` but the array is `[]`, it keeps using the first value forever (a stale closure). Let the linter rule `react-hooks/exhaustive-deps` guide you, and fix the code rather than silencing the rule.\n\n- **Infinite loops.** An effect that sets state which is in its own dependency array re-triggers itself. Objects and arrays created during render are new on every render, so `[options]` where `options = {}` inline will re-run every time.\n- **Effects for derived data.** If you write an effect whose only job is \"when `todos` changes, `setVisibleTodos(todos.filter(...))`\", delete it and compute `visibleTodos` during render. Effects are for synchronising with things outside React, not for shuffling your own state.\n- **Missing cleanup.** Every subscription, timer and listener you start needs a matching stop in the cleanup function, or you leak and double-fire.\n- In development, React Strict Mode deliberately runs effects twice on mount to expose missing cleanup. That is a feature.\n\n## Lifting state up\n\nWhen two siblings need the same data, move the state to their closest common parent and pass it down, along with setter callbacks.\n\n```jsx\nfunction Board() {\n  const [filter, setFilter] = useState('all');\n  return (\n    <>\n      <FilterBar value={filter} onChange={setFilter} />\n      <TaskList filter={filter} />\n    </>\n  );\n}\n```\n\n## Context for data many levels deep\n\nPassing a prop through five layers that do not use it is **prop drilling**. Context lets a provider make a value available to any descendant.\n\n```jsx\nimport { createContext, useContext, useState } from 'react';\n\nconst ThemeContext = createContext('light');\n\nfunction ThemeProvider({ children }) {\n  const [theme, setTheme] = useState('light');\n  return (\n    <ThemeContext.Provider value={{ theme, setTheme }}>\n      {children}\n    </ThemeContext.Provider>\n  );\n}\n\nfunction ThemeToggle() {\n  const { theme, setTheme } = useContext(ThemeContext);\n  return <button onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>{theme}</button>;\n}\n```\n\nContext suits slow-changing, app-wide values: the signed-in user, theme, locale. It is not a replacement for all state management, because every consumer re-renders when the value changes.\n\n## useReducer: many transitions, one place\n\nWhen state has several fields or many kinds of update, `useReducer` centralises the rules in a **reducer**: a pure function `(state, action) => newState`.\n\n```jsx\nfunction counterReducer(state, action) {\n  switch (action.type) {\n    case 'increment': return { ...state, count: state.count + 1 };\n    case 'reset':     return { ...state, count: 0 };\n    default:          return state;\n  }\n}\n\nfunction Counter() {\n  const [state, dispatch] = useReducer(counterReducer, { count: 0 });\n  return <button onClick={() => dispatch({ type: 'increment' })}>{state.count}</button>;\n}\n```\n\nThe big win is that the reducer is plain JavaScript with no React in it, so you can test every transition with ordinary function calls. That is exactly how this chapter's exercises work.\n\n## Custom hooks and composition\n\nA **custom hook** is a function whose name starts with `use` that calls other hooks, letting you reuse stateful logic without reusing UI.\n\n```jsx\nfunction useLocalStorage(key, initial) {\n  const [value, setValue] = useState(() => {\n    const raw = localStorage.getItem(key);\n    return raw === null ? initial : JSON.parse(raw);\n  });\n  useEffect(() => {\n    localStorage.setItem(key, JSON.stringify(value));\n  }, [key, value]);\n  return [value, setValue];\n}\n```\n\nFor UI reuse, prefer **composition**: components that accept `children` or other components as props, such as `<Card><TaskList /></Card>`, beat deep inheritance or huge configuration objects.\n\n## When not to use state\n\nAsk before adding state: can I compute it from props or other state? Does it change over time? Does a change need to update the screen? A value that never changes is a constant; a value you can derive is a variable inside the render; a value that changes but never affects what is drawn (a timer id) belongs in a `useRef`.\n\n## Recap\n\n- Effects synchronise with the outside world; list every value they use in the dependency array and clean up what you start.\n- Compute derived data in render, not in effects.\n- Lift state to the nearest common parent; use context for app-wide, rarely changing values.\n- Reducers make complex state transitions pure and testable; custom hooks share stateful logic.\n"
+   },
+   {
+    "id": "webf-react-mini-cart",
+    "chapterId": "webf-react",
+    "title": "Mini-project: A Shopping Cart Core",
+    "order": 3,
+    "summary": "Build the cart as a reducer plus selectors, then wire it to a small React UI.",
+    "body": "## Start with the logic, not the buttons\n\nA cart looks like a UI problem, but the risky parts are arithmetic and rules: adding the same product twice, removing an item at quantity zero, applying a discount without going negative. If those live in a pure reducer and pure selectors, you can verify them in seconds without rendering anything. The React layer then becomes a thin, boring shell. That is the order we will build in.\n\n## Step 1: design the state\n\nStore prices as **integer cents**. Floating point makes `0.1 + 0.2` equal `0.30000000000000004`, and money must never drift.\n\n```js\nconst initialCart = {\n  items: [\n    // { id: 'tee', name: 'T-shirt', price: 1500, qty: 2 }\n  ],\n};\n```\n\nStore only the facts (what was added and how many). Do **not** store the total; it is derived.\n\n## Step 2: the reducer\n\n```js\nfunction cartReducer(state, action) {\n  switch (action.type) {\n    case 'add': {\n      const found = state.items.find(i => i.id === action.item.id);\n      if (found) {\n        return {\n          ...state,\n          items: state.items.map(i =>\n            i.id === found.id ? { ...i, qty: i.qty + 1 } : i\n          ),\n        };\n      }\n      return { ...state, items: [...state.items, { ...action.item, qty: 1 }] };\n    }\n    case 'setQty':\n      if (action.qty <= 0) {\n        return { ...state, items: state.items.filter(i => i.id !== action.id) };\n      }\n      return {\n        ...state,\n        items: state.items.map(i => (i.id === action.id ? { ...i, qty: action.qty } : i)),\n      };\n    case 'remove':\n      return { ...state, items: state.items.filter(i => i.id !== action.id) };\n    case 'clear':\n      return { ...state, items: [] };\n    default:\n      return state;\n  }\n}\n```\n\nEvery branch builds new objects and arrays. Nothing is mutated, so React (and your tests) can compare old and new state by reference.\n\nTry it by hand:\n\n```js\nlet s = { items: [] };\ns = cartReducer(s, { type: 'add', item: { id: 'tee', name: 'T-shirt', price: 1500 } });\ns = cartReducer(s, { type: 'add', item: { id: 'tee', name: 'T-shirt', price: 1500 } });\ns = cartReducer(s, { type: 'add', item: { id: 'mug', name: 'Mug', price: 900 } });\nconsole.log(s.items.map(i => i.id + 'x' + i.qty));\n```\n\n```text\n[ 'teex2', 'mugx1' ]\n```\n\n## Step 3: selectors\n\nA **selector** is a pure function that reads state and returns a derived value. Keeping them separate from the reducer means the reducer stays small and every screen can reuse them.\n\n```js\nconst selectSubtotal = state =>\n  state.items.reduce((sum, i) => sum + i.price * i.qty, 0);\n\nconst selectItemCount = state =>\n  state.items.reduce((n, i) => n + i.qty, 0);\n\nfunction selectDiscount(state, code) {\n  const subtotal = selectSubtotal(state);\n  if (code === 'SAVE10') return Math.floor(subtotal * 0.1);\n  if (code === 'FIVEOFF') return subtotal >= 3000 ? 500 : 0;\n  return 0;\n}\n\nconst selectTotal = (state, code) => selectSubtotal(state) - selectDiscount(state, code);\n\nconst formatPrice = cents => '$' + (cents / 100).toFixed(2);\n```\n\nWith the cart above (2 tees at 1500 and one mug at 900) the subtotal is 3900, `SAVE10` gives 390 off, and the total is 3510.\n\n```js\nconsole.log(formatPrice(selectTotal(s, 'SAVE10')));\n```\n\n```text\n$35.10\n```\n\n## Step 4: wire it to React\n\n```jsx\nimport { useReducer, useState } from 'react';\n\nconst PRODUCTS = [\n  { id: 'tee', name: 'T-shirt', price: 1500 },\n  { id: 'mug', name: 'Mug', price: 900 },\n];\n\nexport default function Shop() {\n  const [cart, dispatch] = useReducer(cartReducer, { items: [] });\n  const [code, setCode] = useState('');\n\n  return (\n    <main>\n      <h1>Shop</h1>\n      {PRODUCTS.map(p => (\n        <button key={p.id} onClick={() => dispatch({ type: 'add', item: p })}>\n          Add {p.name} ({formatPrice(p.price)})\n        </button>\n      ))}\n\n      <h2>Cart ({selectItemCount(cart)})</h2>\n      <ul>\n        {cart.items.map(i => (\n          <li key={i.id}>\n            {i.name} x {i.qty}\n            <button onClick={() => dispatch({ type: 'setQty', id: i.id, qty: i.qty - 1 })}>-1</button>\n          </li>\n        ))}\n      </ul>\n\n      <label htmlFor=\"code\">Discount code</label>\n      <input id=\"code\" value={code} onChange={e => setCode(e.target.value.toUpperCase())} />\n      <p>Total: {formatPrice(selectTotal(cart, code))}</p>\n    </main>\n  );\n}\n```\n\nThere is no \"total\" state and no effect to keep it current. The total is recalculated each render from the facts. That is cheap for a cart and impossible to get out of sync.\n\n> Mistake: Mutating `item.qty += 1` inside the reducer because it \"works\". It may appear to work, then React skips a re-render, or Strict Mode (which calls reducers twice in development) double-counts. Keep reducers pure.\n\n## On your own computer\n\nCreate a Vite React project (`npm create vite@latest cart -- --template react`), put the reducer and selectors in `src/cart.js`, and the component in `src/App.jsx`. Add a second file `src/cart.test.js` and try Vitest later in chapter 4: the tests you write there look just like the ones graded in this lab.\n\n## Your turn\n\nThe challenge exercise asks you to write this cart core yourself, including the discount rules and the price formatter. Finish it, then extend the UI on your own computer with a \"remove\" button and a \"clear cart\" link.\n\n## Recap\n\n- Put rules in pure reducers and selectors; keep React as a thin view.\n- Store money in integer cents and format only at the edge.\n- Store facts, derive totals; never keep a computed value in state.\n- Immutable updates make changes cheap to detect and simple to test.\n"
+   },
+   {
+    "id": "webf-http-express-basics",
+    "chapterId": "webf-node-express",
+    "title": "HTTP, Routing and Middleware with Express",
+    "order": 1,
+    "summary": "An Express app is a chain of functions that turn an HTTP request into a response, matched by method and path.",
+    "body": "## The conversation behind every page\n\nWhen your React app calls `fetch('/api/notes')`, a **request** travels to a server and a **response** comes back. Everything a backend does, whether it is a blog, a bank or a chat service, is a variation on that one exchange. If you understand it well, frameworks stop being magic.\n\nA request has a **method** (what to do), a **path** (which resource), **headers** (metadata such as `Content-Type` and `Authorization`) and sometimes a **body**. A response has a **status code**, headers and usually a body.\n\n```text\nPOST /api/notes HTTP/1.1\nContent-Type: application/json\n\n{\"title\":\"Buy milk\"}\n\nHTTP/1.1 201 Created\nContent-Type: application/json\n\n{\"id\":7,\"title\":\"Buy milk\"}\n```\n\n- `GET` reads, `POST` creates, `PUT` replaces, `PATCH` changes part, `DELETE` removes.\n- `GET` must be **safe** (no side effects). `PUT` and `DELETE` are **idempotent**: repeating them leaves the same result. `POST` is not.\n- Status families: `2xx` success, `3xx` redirect, `4xx` the client made a mistake, `5xx` the server failed.\n\n## A first Express server\n\nNode runs JavaScript outside the browser, and Express is a small framework on top of Node's HTTP module.\n\n```js\nimport express from 'express';\n\nconst app = express();\napp.use(express.json());              // parse JSON request bodies\n\napp.get('/health', (req, res) => {\n  res.json({ status: 'ok' });\n});\n\napp.get('/api/notes/:id', (req, res) => {\n  res.json({ id: Number(req.params.id) });\n});\n\napp.listen(3000, () => console.log('listening on http://localhost:3000'));\n```\n\nRequesting `GET /api/notes/42` returns `{\"id\":42}`. The handler receives `req` (method, path, `req.params`, `req.query`, `req.body`, `req.headers`) and `res` (`res.status(404)`, `res.json(obj)`, `res.set(name, value)`, `res.end()`). Methods like `status` return `res`, so they chain: `res.status(201).json(note)`.\n\nThree places carry input, and it is worth being exact about which is which:\n\n- **Route params** identify the resource: `/notes/:id` gives `req.params.id` (always a string).\n- **Query string** filters or pages: `/notes?q=milk&page=2` gives `req.query.q`.\n- **Body** carries the data for create and update requests.\n\n## Middleware: the chain\n\nMiddleware are functions `(req, res, next)`. Express runs them in the order you register them. Each one can read or change `req`/`res`, end the response, or call `next()` to pass control on.\n\n```js\nfunction logger(req, res, next) {\n  console.log(req.method, req.path);\n  next();\n}\n\nfunction requireApiKey(req, res, next) {\n  if (req.headers['x-api-key'] !== process.env.API_KEY) {\n    return res.status(401).json({ error: 'Invalid API key' });\n  }\n  next();\n}\n\napp.use(logger);\napp.use('/api', requireApiKey);\n```\n\n```text\nGET /health\nGET /api/notes/42\n```\n\nOrder matters. `express.json()` must come before the routes that read `req.body`; a logger placed after a route that already responded never runs for it. A middleware that neither responds nor calls `next()` leaves the request hanging until the client times out.\n\n> Mistake: Calling `res.json()` and then also `next()` (or sending two responses). The second send throws \"Cannot set headers after they are sent\". Use `return res.json(...)` so the function stops.\n\n## Routing in detail\n\nA route is a method plus a path pattern plus one or more handlers. Segments starting with `:` are parameters. Group related routes in a router and mount it under a prefix:\n\n```js\nimport { Router } from 'express';\n\nconst notes = Router();\nnotes.get('/', listNotes);\nnotes.post('/', createNote);\nnotes.get('/:id', getNote);\n\napp.use('/api/notes', notes);\n```\n\nInside the router the path is relative, so `notes.get('/:id')` answers `GET /api/notes/:id`. Express checks routes top to bottom and uses the first match, so put specific paths (`/notes/stats`) before parameterised ones (`/notes/:id`), or `stats` is read as an id.\n\n## Why handlers as plain functions matter\n\nA handler only uses `req` and `res`. If you keep handlers free of global state and pass their dependencies in, you can call them in a test with a fake `req` and a fake `res` that records what was sent. No server, no port, no network. The exercises in this chapter do exactly that, including writing a small router and a middleware runner to see how the chain really works.\n\n## On your own computer\n\nYou need Node.js (an LTS version) installed.\n\n```bash\nmkdir notes-api && cd notes-api\nnpm init -y\nnpm pkg set type=module\nnpm install express\nnode server.js\n```\n\nThen in another terminal:\n\n```bash\ncurl -i http://localhost:3000/health\n```\n\nUse `node --watch server.js` to restart automatically when files change.\n\n## Recap\n\n- HTTP is method + path + headers + body in, status + headers + body out.\n- Express matches a route by method and path, and middleware runs in registration order.\n- Params identify, query filters, body carries data.\n- Always end the request exactly once: respond or call `next()`.\n"
+   },
+   {
+    "id": "webf-rest-validation-errors",
+    "chapterId": "webf-node-express",
+    "title": "REST Design, Validation and Error Handling",
+    "order": 2,
+    "summary": "Design predictable resource URLs and status codes, validate every input, and funnel errors through one handler.",
+    "body": "## Why conventions beat creativity\n\nA mobile team, a partner and your own React app will all call your API. If `/getAllNotes`, `/notes/create` and `/deleteNote?id=3` each follow a different pattern, every client has to learn every quirk. **REST** is a set of conventions that make an API guessable: resources are nouns, HTTP methods are the verbs, and status codes carry the outcome.\n\n## Resource design\n\nModel the nouns of your domain and let the method say what to do.\n\n```text\nGET    /api/notes            list (supports ?q=&page=&limit=)\nPOST   /api/notes            create\nGET    /api/notes/42         read one\nPUT    /api/notes/42         replace\nPATCH  /api/notes/42         partial update\nDELETE /api/notes/42         remove\nGET    /api/projects/7/tasks tasks that belong to project 7\n```\n\n- Use plural nouns and lowercase. Nest only one level (`/projects/7/tasks`); deeper nesting is painful.\n- Return the created or updated resource in the body so the client does not need a second call.\n- Version when you must break clients: `/api/v1/...`.\n- Never put secrets in URLs; they end up in logs.\n\n## Choosing status codes\n\n- `200 OK` for a successful read or update, `201 Created` after a POST that made something (optionally with a `Location` header), `204 No Content` for success with no body, such as DELETE.\n- `400 Bad Request` for malformed or invalid input, `401 Unauthorized` when the client is not authenticated, `403 Forbidden` when they are authenticated but not allowed, `404 Not Found`, `409 Conflict` for duplicates or version clashes, `422 Unprocessable Content` if you prefer it for semantic validation errors. Pick one convention and keep it.\n- `429 Too Many Requests` for rate limiting, `500 Internal Server Error` when it is your bug.\n\n> Mistake: Returning `200` with `{ \"error\": \"not found\" }`. Clients, proxies and monitoring tools read the status code first. A wrong status hides failures.\n\n## Validate at the boundary\n\nAnything from `req.body`, `req.query`, `req.params` or headers is **untrusted**. Validate it before it reaches your logic, and respond with a body the client can act on.\n\n```js\nfunction validateNote(body) {\n  const errors = {};\n  if (typeof body?.title !== 'string' || body.title.trim() === '') {\n    errors.title = 'Title is required';\n  } else if (body.title.trim().length > 100) {\n    errors.title = 'Title must be 100 characters or fewer';\n  }\n  if (body?.body !== undefined && typeof body.body !== 'string') {\n    errors.body = 'Body must be text';\n  }\n  return errors;\n}\n\nfunction createNote(req, res) {\n  const errors = validateNote(req.body);\n  if (Object.keys(errors).length > 0) {\n    return res.status(400).json({ errors });\n  }\n  // ...save, then\n  res.status(201).json(note);\n}\n```\n\n```text\nPOST {\"title\": \"   \"}  ->  400 {\"errors\":{\"title\":\"Title is required\"}}\n```\n\nCheck types, not just presence (a number where you expect a string can crash later code), trim strings, enforce maximum lengths, and whitelist the fields you accept instead of saving `req.body` wholesale. Libraries such as Zod or Joi express the same rules declaratively, but the thinking is identical.\n\nAlso validate the route parameter: `Number(req.params.id)` of `\"abc\"` is `NaN`, and should produce a `400`, not a database error.\n\n## Centralised error handling\n\nExpress recognises an **error-handling middleware** by its four parameters. Errors thrown in synchronous handlers, or passed to `next(err)`, skip ahead to it.\n\n```js\nclass HttpError extends Error {\n  constructor(status, message) {\n    super(message);\n    this.status = status;\n  }\n}\n\napp.get('/api/notes/:id', async (req, res, next) => {\n  try {\n    const note = await notesService.find(Number(req.params.id));\n    if (!note) throw new HttpError(404, 'Note not found');\n    res.json(note);\n  } catch (err) {\n    next(err);\n  }\n});\n\n// must be registered last\napp.use((err, req, res, next) => {\n  const status = err.status ?? 500;\n  if (status >= 500) console.error(err);          // log the detail\n  res.status(status).json({\n    error: status >= 500 ? 'Internal Server Error' : err.message,\n  });\n});\n```\n\nTwo important habits: never leak stack traces or database messages to clients, and always log the real error on the server. Also add a catch-all 404 handler before the error handler so unknown paths return JSON.\n\nIn Express 5 a rejected promise from an async handler is forwarded to the error handler automatically; in Express 4 you must catch and call `next(err)` yourself.\n\n## Structure that scales\n\nSeparate three layers so each can change independently and be tested alone:\n\n- **Routes** map method and path to a controller.\n- **Controllers** speak HTTP: read `req`, validate, call a service, choose the status code.\n- **Services** hold business rules and talk to storage; they know nothing about `req` or `res`.\n\n```text\nsrc/\n  app.js              builds the express app\n  server.js           starts listening\n  config.js           reads environment variables\n  routes/notes.js\n  controllers/notesController.js\n  services/notesService.js\n  middleware/errorHandler.js\n```\n\nSplitting `app.js` from `server.js` lets tests import the app without opening a port.\n\n## Configuration and environment variables\n\nThings that change between machines (port, database URL, secrets) come from the environment, never from committed code.\n\n```js\nexport const config = {\n  port: Number(process.env.PORT ?? 3000),\n  databaseUrl: process.env.DATABASE_URL,\n  nodeEnv: process.env.NODE_ENV ?? 'development',\n};\nif (!config.databaseUrl && config.nodeEnv === 'production') {\n  throw new Error('DATABASE_URL is required');\n}\n```\n\nLocally use a `.env` file (listed in `.gitignore`) with `node --env-file=.env server.js`; in production the platform injects the variables. Fail fast at start-up if a required one is missing.\n\n## Recap\n\n- Nouns in URLs, verbs as methods, honest status codes.\n- Validate and whitelist everything that arrives; answer with structured 400 bodies.\n- One error handler, four parameters, registered last.\n- Routes, controllers, services; config from the environment.\n"
+   },
+   {
+    "id": "webf-notes-api-mini",
+    "chapterId": "webf-node-express",
+    "title": "Mini-project: A Notes API",
+    "order": 3,
+    "summary": "Build a notes API as testable handler functions with a store and validation, then mount it in Express.",
+    "body": "## The plan\n\nYou will build a notes API with five endpoints, in the order that keeps risk low: the store first (plain data), then validation, then the handlers, and only then the Express wiring. The first three parts are ordinary functions, so you can test them without starting a server.\n\n```text\nGET    /api/notes?q=milk   list, optionally filtered by title\nPOST   /api/notes          create\nGET    /api/notes/:id      read one\nPUT    /api/notes/:id      replace\nDELETE /api/notes/:id      remove\n```\n\n## Step 1: the store\n\nAn in-memory store with the same interface a database layer would have. Later you swap the implementation and nothing above it changes.\n\n```js\nfunction createStore() {\n  let notes = [];\n  let nextId = 1;\n  return {\n    all: () => notes,\n    find: id => notes.find(n => n.id === id),\n    insert(data) {\n      const note = { id: nextId++, title: data.title, body: data.body ?? '' };\n      notes = [...notes, note];\n      return note;\n    },\n    replace(id, data) {\n      const old = notes.find(n => n.id === id);\n      if (!old) return undefined;\n      const note = { id, title: data.title, body: data.body ?? '' };\n      notes = notes.map(n => (n.id === id ? note : n));\n      return note;\n    },\n    remove(id) {\n      const before = notes.length;\n      notes = notes.filter(n => n.id !== id);\n      return notes.length < before;\n    },\n  };\n}\n```\n\nThe counter lives in a closure, so each store starts fresh. That makes tests independent.\n\n## Step 2: validation\n\nReuse `validateNote` from the previous lesson, and add an id parser so `\"abc\"` or `\"1.5\"` is rejected instead of becoming `NaN`.\n\n```js\nfunction parseId(raw) {\n  const n = Number(raw);\n  return Number.isInteger(n) && n > 0 ? n : null;\n}\n```\n\n## Step 3: handlers as pure-ish functions\n\nEach handler takes its dependencies, then returns `(req, res)`. It never touches globals.\n\n```js\nfunction createHandlers(store) {\n  return {\n    list(req, res) {\n      const q = String(req.query?.q ?? '').toLowerCase();\n      const found = store.all().filter(n => n.title.toLowerCase().includes(q));\n      res.status(200).json(found);\n    },\n    create(req, res) {\n      const errors = validateNote(req.body);\n      if (Object.keys(errors).length) return res.status(400).json({ errors });\n      res.status(201).json(store.insert({ ...req.body, title: req.body.title.trim() }));\n    },\n    get(req, res) {\n      const id = parseId(req.params.id);\n      if (id === null) return res.status(400).json({ error: 'Invalid id' });\n      const note = store.find(id);\n      if (!note) return res.status(404).json({ error: 'Note not found' });\n      res.status(200).json(note);\n    },\n    // update and remove follow the same pattern\n  };\n}\n```\n\nTo test a handler you need a fake `res`. Because `status` returns `res`, the chain `res.status(201).json(x)` works on a tiny recording object:\n\n```js\nfunction mockRes() {\n  const res = {\n    statusCode: 200,\n    body: undefined,\n    ended: false,\n    status(code) { res.statusCode = code; return res; },\n    json(obj) { res.body = obj; return res; },\n    end() { res.ended = true; return res; },\n  };\n  return res;\n}\n\nconst store = createStore();\nconst h = createHandlers(store);\nconst res = mockRes();\nh.create({ body: { title: ' Milk ' } }, res);\nconsole.log(res.statusCode, res.body);\n```\n\n```text\n201 { id: 1, title: 'Milk', body: '' }\n```\n\nEach test builds its own store and response, so tests cannot affect each other.\n\n## Step 4: wire to Express\n\n```js\nimport express from 'express';\n\nexport function buildApp() {\n  const app = express();\n  const h = createHandlers(createStore());\n  app.use(express.json());\n  app.get('/api/notes', h.list);\n  app.post('/api/notes', h.create);\n  app.get('/api/notes/:id', h.get);\n  app.put('/api/notes/:id', h.update);\n  app.delete('/api/notes/:id', h.remove);\n  app.use((req, res) => res.status(404).json({ error: 'Not found' }));\n  return app;\n}\n```\n\nTry it with curl:\n\n```bash\ncurl -i -X POST localhost:3000/api/notes \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"title\":\"Buy milk\"}'\ncurl -i 'localhost:3000/api/notes?q=milk'\n```\n\nThe first request returns `201 Created` with the new note; the second returns a one-element array.\n\n> Mistake: Saving `req.body` directly. A client could add `id`, `isAdmin` or other fields you never intended. Copy only the fields you whitelisted.\n\n## On your own computer\n\nPut the code in `src/`, start it with `node --watch src/server.js`, and explore it with curl or a REST client extension. When you reach chapter 4 you will test the app with Vitest and a library that makes requests to it in memory.\n\n## Your turn\n\nThe challenge exercise asks for `createNotesApi()` returning the store and the five handlers, using a `res` with `status`, `json` and `end` like the one above. Mind the edge cases: invalid ids, missing notes, and a `204` on delete.\n\n## Recap\n\n- Build from the inside out: data, rules, handlers, then the framework.\n- Handlers that receive `req` and `res` and nothing else are trivial to test.\n- A fresh store per test keeps tests independent.\n- Whitelist fields and validate ids as well as bodies.\n"
+   },
+   {
+    "id": "webf-sql-data-modelling",
+    "chapterId": "webf-db-auth-security",
+    "title": "Relational Data, SQL and Injection-Proof Queries",
+    "order": 1,
+    "summary": "Model data in related tables, query it with SQL, and always pass user input as parameters, never as pieces of the query text.",
+    "body": "## Why a database, and why relational\n\nFiles and in-memory arrays vanish on restart and break when two requests write at once. A database gives you durability, concurrent access and queries. A **relational** database (PostgreSQL, MySQL, SQLite) stores data in tables with rows and columns, and links tables using keys so that each fact lives in exactly one place.\n\nA task app has users, projects and tasks. A task belongs to one project and may be assigned to one user:\n\n```sql\nCREATE TABLE users (\n  id            SERIAL PRIMARY KEY,\n  email         TEXT NOT NULL UNIQUE,\n  password_hash TEXT NOT NULL,\n  role          TEXT NOT NULL DEFAULT 'member'\n);\n\nCREATE TABLE projects (\n  id       SERIAL PRIMARY KEY,\n  name     TEXT NOT NULL,\n  owner_id INTEGER NOT NULL REFERENCES users(id)\n);\n\nCREATE TABLE tasks (\n  id          SERIAL PRIMARY KEY,\n  project_id  INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,\n  assignee_id INTEGER REFERENCES users(id),\n  title       TEXT NOT NULL,\n  status      TEXT NOT NULL DEFAULT 'todo',\n  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n```\n\n- A **primary key** uniquely identifies a row. A **foreign key** (`REFERENCES`) points at another table's key and the database refuses values that do not exist.\n- `one-to-many` (project has many tasks) is a foreign key on the \"many\" side. `many-to-many` (tasks with many tags) needs a join table holding two foreign keys.\n- `NOT NULL`, `UNIQUE` and `CHECK` push your rules into the database, which is the last line of defence when application code has a bug.\n\n## The four queries you use daily\n\n```sql\nINSERT INTO tasks (project_id, title) VALUES (1, 'Write README');\n\nSELECT id, title, status\nFROM tasks\nWHERE project_id = 1 AND status <> 'done'\nORDER BY created_at DESC\nLIMIT 20;\n\nUPDATE tasks SET status = 'done' WHERE id = 5;\n\nDELETE FROM tasks WHERE id = 5;\n```\n\n> Mistake: Running `UPDATE` or `DELETE` without a `WHERE`. It changes every row. In a console, start a transaction first, and always check the row count.\n\n## Joins\n\nA `JOIN` combines rows from related tables.\n\n```sql\nSELECT t.title, p.name AS project, u.email AS assignee\nFROM tasks t\nJOIN projects p ON p.id = t.project_id\nLEFT JOIN users u ON u.id = t.assignee_id\nWHERE p.owner_id = 3;\n```\n\n`JOIN` keeps only rows with a match on both sides. `LEFT JOIN` keeps every task even when it has no assignee, filling the user columns with `NULL`. Aggregates summarise groups:\n\n```sql\nSELECT status, COUNT(*) AS n FROM tasks WHERE project_id = 1 GROUP BY status;\n```\n\n```text\n status | n\n--------+---\n todo   | 4\n done   | 9\n```\n\n## Indexes\n\nWithout an index the database scans every row to answer `WHERE project_id = 1`. An index is a sorted lookup structure that makes that search fast, at the cost of slower writes and more storage.\n\n```sql\nCREATE INDEX idx_tasks_project_status ON tasks (project_id, status);\n```\n\nIndex columns you filter, join and sort on. Do not index everything. Use `EXPLAIN` to see whether a query uses an index.\n\n## SQL injection and parameterised queries\n\nHere is the classic vulnerability:\n\n```js\n// DANGEROUS: user input becomes part of the SQL text\nconst sql = `SELECT * FROM users WHERE email = '${req.body.email}'`;\n```\n\nIf the email is `' OR '1'='1`, the query becomes `... WHERE email = '' OR '1'='1'` and returns every user. With stacked statements an attacker could drop tables. The bug is mixing **code** and **data** in one string.\n\nThe fix is a **parameterised query**: the SQL text has placeholders and the values travel separately, so the database never parses them as SQL.\n\n```js\n// node-postgres\nconst result = await pool.query(\n  'SELECT id, email FROM users WHERE email = $1',\n  [req.body.email]\n);\n```\n\nPlaceholders work for **values** only. Table names, column names and sort directions cannot be parameters, so if they vary, check them against a fixed whitelist in your code. The exercise for this chapter builds exactly this: a function that returns `{ text, values }` and refuses unsafe identifiers.\n\n## Migrations\n\nYou will change the schema many times. A **migration** is a versioned script (`001_create_users.sql`, `002_add_task_status.sql`) that moves the schema forward and is committed to Git, so every developer and every environment runs the same steps in order. Tools such as Prisma Migrate, Knex or node-pg-migrate track which have run. Never edit a migration that has already been applied elsewhere; add a new one.\n\n## ORMs in concept\n\nAn **ORM** (object-relational mapper) such as Prisma, Drizzle or Sequelize lets you work with typed objects instead of hand-written SQL. A Prisma-style schema describes models, and the tool generates both migrations and a client:\n\n```text\nmodel Task {\n  id        Int      @id @default(autoincrement())\n  title     String\n  status    String   @default(\"todo\")\n  project   Project  @relation(fields: [projectId], references: [id])\n  projectId Int\n}\n```\n\n```js\nconst open = await prisma.task.findMany({\n  where: { projectId: 1, status: { not: 'done' } },\n  orderBy: { createdAt: 'desc' },\n  take: 20,\n});\n```\n\nORMs parameterise for you and catch typos early, but you still need to understand the SQL they emit, because slow or N+1 queries (one query per row in a loop) are your responsibility.\n\n## On your own computer\n\nInstall PostgreSQL (or use SQLite to start), open `psql`, create the tables above and try the queries. Then `npm install pg` and run one parameterised query from Node.\n\n## Recap\n\n- Tables, primary keys and foreign keys keep each fact in one place; constraints enforce rules.\n- JOIN combines related rows, LEFT JOIN keeps unmatched ones, indexes speed up lookups.\n- Never concatenate input into SQL; use placeholders and whitelist identifiers.\n- Migrations version your schema; ORMs generate SQL but do not remove the need to understand it.\n"
+   },
+   {
+    "id": "webf-auth-security",
+    "chapterId": "webf-db-auth-security",
+    "title": "Authentication, Authorisation and Web Security",
+    "order": 2,
+    "summary": "Hash passwords, choose between sessions and tokens, check permissions on the server, and defend against XSS, CSRF and abuse.",
+    "body": "## Three different questions\n\n- **Authentication**: who are you?\n- **Authorisation**: what are you allowed to do?\n- **Security hygiene**: what if someone sends hostile input or steals something?\n\nMost breaches come from confusing the first two: a request is logged in, so the code assumes it may do anything.\n\n## Passwords: hash, never store\n\nStore only a **slow, salted hash** made with bcrypt or argon2. A fast hash such as SHA-256 lets attackers try billions of guesses a second; these algorithms are deliberately expensive and add a random **salt** so identical passwords produce different hashes.\n\n```js\nimport bcrypt from 'bcrypt';\n\nconst hash = await bcrypt.hash(password, 12);        // cost factor 12\nconst ok   = await bcrypt.compare(attempt, user.password_hash);\n```\n\nRespond to a failed login with the same message whether the email or the password was wrong (\"Invalid email or password\") so the response does not reveal which accounts exist.\n\n## Sessions versus tokens\n\nAfter login the server must recognise the browser on later requests.\n\n- **Server-side session**: the server stores session data and sends the browser a random **session id** in a cookie. Easy to revoke (delete the row), but needs shared storage when you run several servers.\n- **Signed token (JWT)**: the server sends a token containing claims such as `{ \"sub\": 7, \"role\": \"member\", \"exp\": 1767225600 }` plus a **signature**. Any server with the secret can verify it without a lookup. A JWT is **signed, not encrypted**: anyone can read the payload, so never put secrets in it. It is hard to revoke before `exp`, so keep lifetimes short.\n\nA token has the shape `header.payload.signature`, each part base64url-encoded. Verification recomputes the signature over header and payload with the secret and compares; if anything was altered, the signatures differ. Always check `exp`, and use a well-reviewed library in production.\n\n## Cookies and their flags\n\nWhere you keep the session id or token matters. A cookie set with these attributes is hard to misuse:\n\n```text\nSet-Cookie: sid=9f8c...; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600\n```\n\n- `HttpOnly`: JavaScript cannot read it, so an XSS bug cannot steal it directly.\n- `Secure`: only sent over HTTPS.\n- `SameSite=Lax` (or `Strict`): not sent on most cross-site requests, which blunts CSRF.\n\nStoring tokens in `localStorage` is convenient but readable by any script on the page.\n\n## Authorisation: check on the server, every time\n\nHiding a button in React is not security; anyone can call your API with curl. Every endpoint must check permissions itself. Two common models:\n\n- **Role-based**: `admin`, `member`, `viewer` each allow a set of actions.\n- **Ownership**: a member may edit only tasks they created or are assigned to.\n\n```js\nfunction canDeleteTask(user, task) {\n  if (user.teamId !== task.teamId) return false;   // never cross teams\n  return user.role === 'admin' || task.ownerId === user.id;\n}\n```\n\n> Mistake: Trusting an id from the client, for example `DELETE /tasks/9` without checking that task 9 belongs to the caller's team. This bug (insecure direct object reference) is among the most common real-world holes. Load the resource, then check the relationship.\n\nDefault to **deny**: unknown role or action returns false.\n\n## XSS: cross-site scripting\n\nIf you insert user-supplied text into a page as HTML, an attacker can include `<script>` or `<img onerror=...>` that runs in other users' browsers with their cookies and privileges. Defences:\n\n- Output-encode: turn `&`, `<`, `>`, `\"` and `'` into entities when placing text into HTML. React and most template engines do this automatically; `innerHTML` and `dangerouslySetInnerHTML` do not.\n- Use `textContent` for text in DOM code.\n- Validate URLs: allow `https:` and `http:` only, so `javascript:` links cannot be stored.\n- Send a **Content-Security-Policy** header to limit where scripts may load from, as a second layer.\n\n## CSRF: cross-site request forgery\n\nBrowsers attach cookies automatically. A malicious page can make the victim's browser submit `POST https://bank.example/transfer`, and the cookie goes along. Defences: `SameSite` cookies, a CSRF token that must be echoed in a header or form field, checking `Origin` on state-changing requests, and never changing state on `GET`.\n\n## CORS\n\nThe browser's **same-origin policy** stops a page on `app.example` from reading responses from `api.example`. **CORS** is how the API opts in, by sending headers such as `Access-Control-Allow-Origin: https://app.example`. It is enforced by browsers, not by the server, so it does not protect your API from curl. Allow specific origins, not `*`, when credentials are involved.\n\n## Rate limiting and secrets\n\n- Limit requests per key (IP or user) per time window to slow brute-force logins and scraping; respond `429` with a `Retry-After` header.\n- Secrets (database URLs, signing keys, API tokens) live in environment variables or a secrets manager, never in Git. If one leaks, rotate it; deleting the commit is not enough.\n- Keep dependencies updated (`npm audit`) and log security events without logging passwords or tokens.\n\n## Recap\n\n- Hash passwords slowly; sessions are easy to revoke, JWTs are stateless but signed, not secret.\n- Use HttpOnly, Secure and SameSite cookies.\n- Authorise on the server with roles plus ownership, default deny.\n- Encode output against XSS, use tokens or SameSite against CSRF, configure CORS narrowly, rate-limit, and protect secrets.\n"
+   },
+   {
+    "id": "webf-auth-layer-mini",
+    "chapterId": "webf-db-auth-security",
+    "title": "Mini-project: Auth and Permissions for a Team Task App",
+    "order": 3,
+    "summary": "Build the signed-token, permission and rate-limit pieces of a team task app as small pure functions, then plug them into Express middleware.",
+    "body": "## What you are building\n\nThe Team Task Manager (the major project in chapter 5) needs three guards around its API: prove who the caller is, decide what they may do, and stop abuse. You will write each as a small function that receives its dependencies (secret, clock, signing function) as parameters. That makes them deterministic and testable, exactly like the injected clock in the rate limiter.\n\n## Step 1: tokens with an injected signer\n\nReal code uses HMAC-SHA-256 from Node's `crypto` module. To keep the logic testable anywhere, the functions take a `sign(data, secret)` function.\n\n```js\nconst b64 = s => btoa(s);\nconst unb64 = s => atob(s);\n\nfunction signToken(payload, secret, sign) {\n  const body = b64(JSON.stringify(payload));\n  return body + '.' + sign(body, secret);\n}\n```\n\nOn your own computer, the production `sign` would be:\n\n```js\nimport { createHmac } from 'node:crypto';\nconst sign = (data, secret) =>\n  createHmac('sha256', secret).update(data).digest('base64url');\n```\n\n## Step 2: verify everything, in a safe order\n\n```js\nfunction verifyToken(token, secret, sign, nowMs) {\n  const parts = typeof token === 'string' ? token.split('.') : [];\n  if (parts.length !== 2) return { ok: false, reason: 'malformed' };\n  const [body, signature] = parts;\n  if (sign(body, secret) !== signature) return { ok: false, reason: 'bad-signature' };\n  let payload;\n  try { payload = JSON.parse(unb64(body)); }\n  catch { return { ok: false, reason: 'malformed' }; }\n  if (payload.exp * 1000 <= nowMs) return { ok: false, reason: 'expired' };\n  return { ok: true, payload };\n}\n```\n\nThe order is deliberate. Check the structure first, then the signature, and only then trust and read the payload. An unsigned or altered token is rejected before any of its contents are used. (Production code compares signatures with a constant-time function such as `crypto.timingSafeEqual` to avoid leaking information through timing.)\n\nWith a fake signer (a stand-in that just mixes the secret and the text length) you can see the behaviour:\n\n```js\nconst fake = (data, secret) => secret + ':' + data.length;\nconst t = signToken({ sub: 7, exp: 2000 }, 's3cret', fake);\nconsole.log(verifyToken(t, 's3cret', fake, 1000 * 1000).ok);\nconsole.log(verifyToken(t, 'other', fake, 1000 * 1000).reason);\nconsole.log(verifyToken(t, 's3cret', fake, 3000 * 1000).reason);\n```\n\n```text\ntrue\nbad-signature\nexpired\n```\n\n## Step 3: a permission function\n\nOne function answers every \"may this user do this?\" question, so rules live in one place.\n\n```js\nfunction can(user, action, resource) {\n  if (!user || !resource) return false;\n  if (user.teamId !== resource.teamId) return false;\n  switch (user.role) {\n    case 'admin':  return true;\n    case 'member': return memberCan(user, action, resource);\n    case 'viewer': return action === 'task:read';\n    default:       return false;\n  }\n}\n```\n\nNote the first checks: no user means deny, and a different team means deny even for admins. Default deny at the end covers unknown roles.\n\n## Step 4: a rate limiter with a clock\n\n```js\nfunction createRateLimiter({ limit, windowMs, now }) {\n  const hits = new Map();\n  return function allow(key) {\n    const t = now();\n    const entry = hits.get(key);\n    if (!entry || t - entry.start >= windowMs) {\n      hits.set(key, { start: t, count: 1 });\n      return true;\n    }\n    entry.count += 1;\n    return entry.count <= limit;\n  };\n}\n```\n\nBecause `now` is a parameter, a test can advance a fake clock instead of waiting a minute. In production you pass `Date.now`.\n\n## Step 5: plug into Express\n\n```js\nfunction authenticate(req, res, next) {\n  const token = (req.headers.authorization ?? '').replace('Bearer ', '');\n  const result = verifyToken(token, config.jwtSecret, sign, Date.now());\n  if (!result.ok) return res.status(401).json({ error: 'Unauthorised' });\n  req.user = result.payload;\n  next();\n}\n\nconst requireCan = (action, load) => async (req, res, next) => {\n  const resource = await load(req);\n  if (!resource) return res.status(404).json({ error: 'Not found' });\n  if (!can(req.user, action, resource)) return res.status(403).json({ error: 'Forbidden' });\n  req.resource = resource;\n  next();\n};\n\napp.delete('/api/tasks/:id', authenticate,\n  requireCan('task:delete', req => tasksService.find(Number(req.params.id))),\n  deleteTask);\n```\n\n> Important: Whether to return `404` or `403` for a resource in someone else's team is a design choice. `404` leaks less. Pick one rule and apply it everywhere.\n\n## Your turn\n\nThe challenge exercise asks you to write `signToken`, `verifyToken` and `can` against a test suite that uses a fake signer and fake times. When they pass, wire them into Express on your own machine and try the endpoint with curl, with no token, a tampered token and a viewer's token.\n\n## Recap\n\n- Inject secrets, signers and clocks so security code is deterministic to test.\n- Verify shape, then signature, then expiry, and only then use the payload.\n- Centralise permissions in one default-deny function; check team and ownership.\n- Rate limiting needs only a counter per key and a clock.\n"
+   },
+   {
+    "id": "webf-testing-ci",
+    "chapterId": "webf-test-perf-deploy",
+    "title": "Testing Strategy and Continuous Integration",
+    "order": 1,
+    "summary": "Write fast unit tests, a few integration tests and very few end-to-end tests, and run them automatically on every push.",
+    "body": "## Tests are how you change code without fear\n\nEvery change can break something far away. Without tests you find out from users; with tests you find out in seconds. A good suite is also documentation: each test states a rule the system must keep. The aim is confidence per minute of run time, not a percentage on a badge.\n\n## The test pyramid\n\n- **Unit tests** check one function or component in isolation: a reducer, a validator, a permission check. They are fast (milliseconds), so you can have hundreds.\n- **Integration tests** check several pieces together: an Express app with its routes, validation and an in-memory or test database, called with real HTTP-like requests. Fewer, slower, and they catch wiring mistakes that unit tests cannot.\n- **End-to-end (E2E) tests** drive a real browser through a real deployment: sign in, create a task, see it on the board. Tools such as Playwright do this. They are the most realistic and the slowest and flakiest, so keep a small set for critical journeys.\n\nMost of your tests should be at the bottom. That is why this course keeps writing logic as pure functions: they are the cheapest things to test.\n\n## A unit test with Vitest\n\nVitest (and Jest, which looks almost identical) gives you `describe`, `it` and `expect`.\n\n```js\n// src/cart.test.js\nimport { describe, it, expect } from 'vitest';\nimport { cartReducer, selectTotal } from './cart.js';\n\ndescribe('cartReducer', () => {\n  it('increments quantity when the same item is added twice', () => {\n    const item = { id: 'tee', name: 'T-shirt', price: 1500 };\n    let state = { items: [] };\n    state = cartReducer(state, { type: 'add', item });\n    state = cartReducer(state, { type: 'add', item });\n    expect(state.items).toHaveLength(1);\n    expect(state.items[0].qty).toBe(2);\n  });\n\n  it('does not mutate the previous state', () => {\n    const before = { items: [] };\n    cartReducer(before, { type: 'add', item: { id: 'a', name: 'A', price: 1 } });\n    expect(before.items).toHaveLength(0);\n  });\n});\n```\n\nRun with `npx vitest` (watch mode) or `npx vitest run` (once, for CI).\n\n## Designing good tests\n\n- **Arrange, act, assert**: set up data, call the code, check the outcome. One behaviour per test, with a name that reads like a sentence.\n- Test **behaviour, not implementation**. Assert what a function returns or what a user sees, not which private helper it called. Then refactoring does not break tests.\n- Cover **edges**: empty input, zero, the boundary value (999 vs 1000), invalid types, and the error paths, not only the happy path.\n- Make tests **deterministic**. Inject the clock, random source and network instead of using the real ones, just as the rate limiter accepted `now`. A test that fails one run in twenty is worse than none.\n- Keep tests **independent**: no shared mutable state, any order.\n- Use **test doubles** sparingly: a fake that records calls is fine for email or payment gateways; do not mock the code you are trying to test.\n\n> Mistake: Writing a test that cannot fail, for example one that asserts a mock returns what you told it to return. After writing a test, break the code on purpose and check the test goes red.\n\n## An integration test for the API\n\n```js\nimport request from 'supertest';\nimport { buildApp } from './app.js';\n\nit('creates and lists a note', async () => {\n  const app = buildApp();\n  const created = await request(app).post('/api/notes').send({ title: 'Milk' });\n  expect(created.status).toBe(201);\n\n  const list = await request(app).get('/api/notes');\n  expect(list.body).toEqual([expect.objectContaining({ title: 'Milk' })]);\n});\n```\n\nSupertest calls the app in memory, with no port. It is why we separated `buildApp()` from `server.js`.\n\n## An end-to-end test with Playwright\n\n```js\nimport { test, expect } from '@playwright/test';\n\ntest('a member can add a task', async ({ page }) => {\n  await page.goto('http://localhost:5173');\n  await page.getByLabel('Title').fill('Write docs');\n  await page.getByRole('button', { name: 'Add task' }).click();\n  await expect(page.getByRole('listitem')).toContainText('Write docs');\n});\n```\n\nSelecting by role and label, as here, both mirrors how users find things and nudges you to build accessible pages.\n\n## Continuous integration\n\n**CI** runs your checks on every push and pull request on a clean machine, so \"works on my computer\" stops being an excuse. With GitHub Actions the pipeline is a file in your repository:\n\n```text\n# .github/workflows/ci.yml\nname: CI\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n          cache: npm\n      - run: npm ci\n      - run: npm run lint\n      - run: npm test -- --run\n      - run: npm run build\n```\n\n`npm ci` installs exactly what `package-lock.json` says, which makes builds reproducible. Protect the `main` branch so pull requests cannot merge until the workflow is green. Secrets needed in CI (deploy tokens) are stored in the repository settings and read as `${{ secrets.NAME }}`, never written in the file.\n\n## On your own computer\n\n```bash\nnpm install -D vitest\nnpm pkg set scripts.test=\"vitest\"\nnpx vitest run\n```\n\nCommit a workflow file, push a branch, and open the Actions tab on GitHub to watch it run.\n\n## Recap\n\n- Many fast unit tests, some integration tests, few E2E tests.\n- Good tests are deterministic, independent, behaviour-focused and cover edges.\n- Separate app construction from listening so tests can call it in memory.\n- CI runs lint, tests and build on every change; make it a merge requirement.\n"
+   },
+   {
+    "id": "webf-performance-a11y-deploy",
+    "chapterId": "webf-test-perf-deploy",
+    "title": "Performance, Accessibility and Deployment",
+    "order": 2,
+    "summary": "Measure Core Web Vitals, ship less JavaScript, cache correctly, build accessible pages and deploy with logging and monitoring.",
+    "body": "## Fast, usable, running\n\nA page that takes six seconds to show content loses visitors; a form a screen reader cannot use excludes people; a deployment nobody is watching fails silently at 3 a.m. This lesson covers the three habits that turn a working app into a professional one.\n\n## Performance: measure first\n\nGoogle's **Core Web Vitals** describe what users feel:\n\n- **LCP** (Largest Contentful Paint): how long until the main content appears. Good is 2.5 seconds or less.\n- **INP** (Interaction to Next Paint): how quickly the page reacts to clicks and keys. Good is 200 ms or less.\n- **CLS** (Cumulative Layout Shift): how much content jumps around while loading. Good is 0.1 or less.\n\nMeasure with Lighthouse (in Chrome DevTools) for lab data and with real-user monitoring for field data. Do not optimise by guessing.\n\nCommon fixes, in rough order of payoff:\n\n- Send **less JavaScript**. Analyse the bundle (`npx vite-bundle-visualizer`), remove heavy libraries you barely use, and prefer small ones.\n- **Code-split and lazy-load** routes and rarely used components:\n\n```jsx\nimport { lazy, Suspense } from 'react';\nconst Reports = lazy(() => import('./Reports.jsx'));\n\nfunction App() {\n  return (\n    <Suspense fallback={<p>Loading...</p>}>\n      <Reports />\n    </Suspense>\n  );\n}\n```\n\n- **Images**: correct size, modern formats (WebP or AVIF), `width` and `height` attributes (prevents layout shift), and `loading=\"lazy\"` for images below the fold.\n- Avoid long tasks on the main thread; move heavy work to a Web Worker.\n\n## Caching headers\n\nCaching lets browsers and CDNs skip work. You control it with headers:\n\n```text\n# Built assets have a hash in the name (app.3f9c1a.js), so they never change\nCache-Control: public, max-age=31536000, immutable\n\n# The HTML page must be revalidated so users get new asset names\nCache-Control: no-cache\n```\n\n`no-cache` means \"check with the server before reusing\". An `ETag` lets the server answer `304 Not Modified` cheaply. Use `private` for responses that contain user data so shared caches do not store them, and `no-store` for truly sensitive responses.\n\n> Mistake: Long-lived caching on a file whose name does not change (for example `main.js`). Users keep the old version for a year. Cache forever only what is content-hashed.\n\n## Accessibility audits\n\nAccessibility (a11y) means people using screen readers, keyboards, zoom or voice control can use your app. It is also legal in many countries and improves SEO. Start with the mechanical failures that tools catch:\n\n- Every `<img>` has an `alt` attribute (empty `alt=\"\"` for purely decorative images).\n- Every form control has a label (`<label for>`, wrapping `<label>`, or `aria-label`).\n- The page has `<html lang=\"en\">`, one `<h1>`, and headings that do not skip levels.\n- Text has enough colour contrast (4.5:1 for body text) and interactive elements show focus.\n- Everything works with the keyboard alone; use real `<button>` and `<a>` elements rather than clickable `<div>`s.\n\nAutomated tools (Lighthouse, axe DevTools) find roughly a third of problems. Then test by hand: tab through the page, zoom to 200 percent, and try a screen reader such as NVDA or VoiceOver. The mini-project builds a tiny checker so you see how these rules are actually detected.\n\n## Containers and environments\n\n**Docker** packages your app with its runtime so it runs the same everywhere.\n\n```text\nFROM node:22-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY . .\nEXPOSE 3000\nCMD [\"node\", \"src/server.js\"]\n```\n\n```bash\ndocker build -t notes-api .\ndocker run -p 3000:3000 -e DATABASE_URL=postgres://... notes-api\n```\n\nCopying `package*.json` first lets Docker reuse the cached install layer when only your source changed. Add a `.dockerignore` with `node_modules` and `.env`. Keep separate configuration per environment (development, test, production) through environment variables, not code branches.\n\n## Deploying\n\nPlatforms such as Vercel and Netlify host front ends, and Render, Railway or Fly.io run back ends and databases. The typical flow: connect the GitHub repository, set the build command (`npm run build`) and start command, add environment variables in the dashboard, and every push to `main` deploys. Pull requests can get preview URLs. Run database migrations as a deploy step, and keep a way to roll back to the previous release.\n\n## Logging and monitoring\n\n- Log **structured** events as JSON (`{\"level\":\"error\",\"route\":\"/api/tasks\",\"status\":500}`), with a request id, to standard output; the platform collects them. Never log passwords, tokens or full card numbers.\n- Expose `GET /health` so the platform can restart an unhealthy instance.\n- Use an error tracker (such as Sentry) and uptime checks, and alert on error rate and latency rather than on every single error.\n\n## Recap\n\n- Measure LCP, INP and CLS; ship less JavaScript; lazy-load and size images.\n- Cache hashed assets forever and revalidate HTML.\n- Audit accessibility with tools and by hand.\n- Containers and platforms make deployment repeatable; logs, health checks and alerts make it observable.\n"
+   },
+   {
+    "id": "webf-audit-tool-mini",
+    "chapterId": "webf-test-perf-deploy",
+    "title": "Mini-project: A Page Audit Tool",
+    "order": 3,
+    "summary": "Write a checker that scans a DOM for accessibility problems and compares page metrics with a performance budget.",
+    "body": "## Why build the checker yourself\n\nAudit tools look like magic until you write one. Each rule is a small question asked of the DOM: \"does this image have an alt attribute?\". Building a few teaches you exactly what the rules mean and how to run such checks in CI. You will finish with two functions: `auditPage(doc)` for accessibility and `checkBudget(metrics, budget)` for performance.\n\n## Step 1: define what an issue is\n\nEvery finding is a plain object, so it is easy to print, count and test.\n\n```js\n// { rule: 'img-alt', message: 'Image is missing an alt attribute', selector: 'img.hero' }\n```\n\nThe function returns an array; an empty array means \"no problems found by these rules\".\n\n## Step 2: images without alt\n\n`alt=\"\"` is **valid** and means \"decorative, skip me\". A missing attribute is the failure, so test for the attribute, not for truthiness.\n\n```js\nfunction imageIssues(doc) {\n  return [...doc.querySelectorAll('img')]\n    .filter(img => !img.hasAttribute('alt'))\n    .map(img => ({ rule: 'img-alt', message: 'Image is missing an alt attribute' }));\n}\n```\n\n## Step 3: inputs without labels\n\nA control is labelled if any of these is true: a `<label for=\"its-id\">` exists, it sits inside a `<label>`, or it has `aria-label` or `aria-labelledby`. Buttons and hidden inputs do not need a label.\n\n```js\nfunction isLabelled(doc, el) {\n  if (el.closest('label')) return true;\n  if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby')) return true;\n  return !!el.id && !!doc.querySelector('label[for=\"' + el.id + '\"]');\n}\n\nfunction labelIssues(doc) {\n  const controls = doc.querySelectorAll(\n    'input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea'\n  );\n  return [...controls]\n    .filter(el => !isLabelled(doc, el))\n    .map(() => ({ rule: 'input-label', message: 'Form control has no label' }));\n}\n```\n\nA placeholder is **not** a label: it disappears as you type and is not reliably announced.\n\n## Step 4: heading order\n\nScreen reader users navigate by headings, so the outline should not jump from `h1` to `h3`. Going back up (h3 to h2) is fine; going down by more than one level is the problem.\n\n```js\nfunction headingIssues(doc) {\n  const issues = [];\n  let prev = 0;\n  for (const h of doc.querySelectorAll('h1, h2, h3, h4, h5, h6')) {\n    const level = Number(h.tagName[1]);\n    if (prev && level > prev + 1) {\n      issues.push({ rule: 'heading-order', message: `Heading jumps from h${prev} to h${level}` });\n    }\n    prev = level;\n  }\n  return issues;\n}\n```\n\nFor `<h1>`, `<h3>`, `<h2>` this reports one issue (h1 to h3) and none for the drop back to h2.\n\n## Step 5: assemble, and test in a scratch document\n\n```js\nfunction auditPage(doc) {\n  const issues = [];\n  if (!doc.documentElement.getAttribute('lang')) {\n    issues.push({ rule: 'html-lang', message: 'The html element needs a lang attribute' });\n  }\n  return [...issues, ...imageIssues(doc), ...labelIssues(doc), ...headingIssues(doc)];\n}\n```\n\nTo test it without a real page, build a throwaway document:\n\n```js\nconst doc = document.implementation.createHTMLDocument('fixture');\ndoc.documentElement.lang = 'en';\ndoc.body.innerHTML = '<h1>Hi</h1><h3>Oops</h3><img src=\"a.png\">';\nconsole.log(auditPage(doc).map(i => i.rule));\n```\n\n```text\n[ 'img-alt', 'heading-order' ]\n```\n\n(The order follows the order of the checks: images, then labels, then headings.)\n\n## Step 6: a performance budget\n\nA **budget** is a limit you agree on in advance, for example \"JavaScript under 170 KB, LCP under 2500 ms\". CI fails when a change breaks it, which stops slow creep.\n\n```js\nfunction checkBudget(metrics, budget) {\n  return Object.keys(budget)\n    .filter(key => typeof metrics[key] === 'number' && metrics[key] > budget[key])\n    .map(key => ({ metric: key, actual: metrics[key], limit: budget[key] }));\n}\n\nconsole.log(checkBudget({ jsKb: 210, lcpMs: 2100 }, { jsKb: 170, lcpMs: 2500 }));\n```\n\n```text\n[ { metric: 'jsKb', actual: 210, limit: 170 } ]\n```\n\n> Mistake: Using `>=` so a value exactly on the limit fails. A budget is a maximum; meeting it exactly is a pass.\n\n## On your own computer\n\nRun Lighthouse from Chrome DevTools or `npx lighthouse http://localhost:5173 --view`, and install the axe DevTools extension to compare its findings with your checker. Lighthouse CI can apply budgets in a pipeline automatically.\n\n## Your turn\n\nThe challenge exercise is a web page. Implement `auditPage`, `checkBudget` and a `renderReport` function that lists the issues in the page. The tests build their own fixtures, so the page itself can stay simple.\n\n## Recap\n\n- Each audit rule is a small, testable question about the DOM.\n- `alt=\"\"` is legal; a missing alt is not. Placeholders are not labels.\n- Budgets turn performance goals into automatic pass or fail checks.\n"
+   },
+   {
+    "id": "webf-plan-team-task-manager",
+    "chapterId": "webf-major-project",
+    "title": "Plan the Team Task Manager",
+    "order": 1,
+    "summary": "Turn requirements into an architecture, an API contract, a database schema, a folder structure and a component tree before writing code.",
+    "body": "## Why plan before typing\n\nProjects stall when you start with a login page and discover three weeks later that tasks and teams do not fit together. An hour of design lets you build in a sensible order, spot the risky parts early and know when you are done. This lesson produces the design; the next one is the build plan.\n\n> Important: The guided build in this chapter runs on your own computer with Node, a database and a browser. It is **not auto-graded**. What is graded in this lab is the project's runnable domain core (the last exercise), which you will also reuse in your real build.\n\n## Requirements\n\n**Team Task Manager**: small teams track work on a shared board.\n\n- Users register and sign in with email and password.\n- A user belongs to one team and has a role: `admin`, `member` or `viewer`.\n- Tasks have a title, status (`todo`, `in_progress`, `done`), priority (`low`, `medium`, `high`), an optional assignee and an optional due date.\n- Members create tasks, update tasks they own or are assigned to, and delete tasks they own. Admins can do everything in their team. Viewers can only read.\n- The board can be filtered by status, assignee and text, sorted, and paginated.\n\nExplicitly **out of scope** for version 1: real-time updates, file uploads, email notifications. Writing down what you will not build protects the deadline.\n\n## Architecture\n\n```text\nBrowser (React, Vite)  --JSON over HTTPS-->  API (Node, Express)  -->  PostgreSQL\n   components, hooks        routes -> controllers -> services          tables + migrations\n   fetch + state            auth, validation, permissions              parameterised SQL\n```\n\nDesign decisions and their reasons:\n\n- **Domain core as pure functions** (transitions, validation, permissions, queries). No framework inside, so it is unit-tested quickly and can even be shared with the front end.\n- **Token in an HttpOnly cookie** with `SameSite=Lax`, so scripts cannot read it. The API also checks permission on every request.\n- **Layers** in the API: routes map URLs, controllers speak HTTP, services apply rules and call the repository that runs SQL.\n- **Plain SQL with a small query helper** (or Prisma if you prefer); either way, only parameterised queries.\n\n## Database schema\n\n```sql\nCREATE TABLE teams (\n  id   SERIAL PRIMARY KEY,\n  name TEXT NOT NULL\n);\n\nCREATE TABLE users (\n  id            SERIAL PRIMARY KEY,\n  team_id       INTEGER NOT NULL REFERENCES teams(id),\n  email         TEXT NOT NULL UNIQUE,\n  password_hash TEXT NOT NULL,\n  role          TEXT NOT NULL CHECK (role IN ('admin', 'member', 'viewer'))\n);\n\nCREATE TABLE tasks (\n  id          SERIAL PRIMARY KEY,\n  team_id     INTEGER NOT NULL REFERENCES teams(id),\n  owner_id    INTEGER NOT NULL REFERENCES users(id),\n  assignee_id INTEGER REFERENCES users(id),\n  title       TEXT NOT NULL CHECK (char_length(title) <= 100),\n  status      TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'in_progress', 'done')),\n  priority    TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high')),\n  due_date    DATE,\n  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()\n);\n\nCREATE INDEX idx_tasks_team_status ON tasks (team_id, status);\n```\n\nEvery task row carries `team_id` so that every query can filter by the caller's team, which is the basis of the permission checks. The `CHECK` constraints repeat the application rules as a safety net.\n\n## API contract\n\nAgree the contract first; the front end and back end can then be built independently.\n\n```text\nPOST   /api/auth/register      {email, password, teamName}      201 {id, email, role}\nPOST   /api/auth/login         {email, password}                200 {id, email, role} + cookie\nPOST   /api/auth/logout                                         204\nGET    /api/tasks?status=&assignee=&q=&sort=&page=&pageSize=   200 {items, total, page, pageSize, totalPages}\nPOST   /api/tasks              {title, priority?, dueDate?, assigneeId?}   201 task\nPATCH  /api/tasks/:id          partial fields                   200 task\nPOST   /api/tasks/:id/transition {to}                           200 task\nDELETE /api/tasks/:id                                           204\nErrors: 400 {errors:{field:message}} | 401 | 403 | 404 {error} | 429\n```\n\n## Folder structure\n\n```text\nteam-task-manager/\n  server/\n    src/\n      app.js  server.js  config.js\n      domain/        tasks.js  permissions.js  (pure, unit-tested)\n      routes/        auth.js  tasks.js\n      controllers/\n      services/\n      db/            pool.js  migrations/001_init.sql\n      middleware/    authenticate.js  errorHandler.js  rateLimit.js\n    test/\n  client/\n    src/\n      main.jsx  App.jsx\n      api.js\n      components/    TaskBoard.jsx  TaskList.jsx  TaskItem.jsx  TaskForm.jsx  FilterBar.jsx\n      hooks/         useTasks.js  useAuth.js\n      context/       AuthContext.jsx\n  .github/workflows/ci.yml\n  README.md\n```\n\n## React component tree\n\n```text\nApp\n  AuthProvider (context: user, login, logout)\n    LoginPage\n    BoardPage\n      FilterBar (status, assignee, search)\n      TaskForm (controlled, validates before submit)\n      TaskList\n        TaskItem (status button, delete button, shown only if permitted)\n      Pagination\n```\n\nState ownership: `BoardPage` owns `filters` and `page` (lifted, shared by FilterBar, list and pagination); `useTasks(filters, page)` is a custom hook that fetches with an effect and cleanup; the logged-in user lives in context because many components read it.\n\n## Recap\n\n- Write requirements and a \"not now\" list before designing.\n- Put rules in a pure domain core; keep HTTP, SQL and React as thin layers around it.\n- Schema, API contract, folder structure and component tree give you a map to build from.\n"
+   },
+   {
+    "id": "webf-build-checkpoints",
+    "chapterId": "webf-major-project",
+    "title": "Build It: Checkpoint by Checkpoint",
+    "order": 2,
+    "summary": "Follow eight checkpoints on your own computer to build the app, verifying each one before starting the next.",
+    "body": "## How to work\n\nBuild in small, verifiable steps and commit at every checkpoint. If a checkpoint does not work, fix it before moving on, because later steps assume it. This is a guided build **on your own computer**; the lab cannot run Node, a database or React, so none of this lesson is auto-graded. The graded exercise covers the domain core you build in checkpoint 2.\n\n## Checkpoint 1: repository and tooling\n\n```bash\nmkdir team-task-manager && cd team-task-manager\ngit init\nmkdir server && cd server && npm init -y && npm pkg set type=module\nnpm install express pg bcrypt cookie-parser\nnpm install -D vitest supertest\ncd .. && npm create vite@latest client -- --template react\n```\n\nAdd a `.gitignore` containing `node_modules`, `.env` and `dist`. **Verify**: `node --version` works, `npm run dev` starts the Vite page.\n\n## Checkpoint 2: the domain core (tested)\n\nIn `server/src/domain/tasks.js` write the pure functions: `validateTask`, `canTransition` / `transitionTask`, `can` (permissions) and `queryTasks` (filter, sort, paginate). Write Vitest tests next to them first, including the edge cases from this course. **Verify**: `npx vitest run` is green. The graded exercise asks for this same core.\n\n## Checkpoint 3: database and migrations\n\nCreate a local PostgreSQL database, put the schema from the previous lesson in `db/migrations/001_init.sql`, and write a tiny script that runs migration files in order and records which ones have run. Add `DATABASE_URL` to `.env` and read it in `config.js`. **Verify**: `psql` shows the three tables and the index.\n\n## Checkpoint 4: the API without auth\n\nImplement the task routes with controllers and services, using parameterised queries in a repository module. Use the error-handling middleware and return the error shapes from the contract. **Verify** with supertest integration tests and with curl:\n\n```bash\ncurl -i -X POST localhost:3000/api/tasks \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"title\":\"Write README\"}'\n```\n\nExpected: `201` and the task JSON. An empty title must give `400` with `errors.title`.\n\n## Checkpoint 5: authentication and authorisation\n\nAdd register and login with bcrypt, issue a signed token in an `HttpOnly; SameSite=Lax` cookie (add `Secure` in production), and an `authenticate` middleware that sets `req.user`. Call `can()` in every task route after loading the task, and always filter queries by `req.user.teamId`. Add a rate limiter to login. **Verify** with tests for these cases: no cookie gives 401, a viewer deleting gives 403, a member of another team gets 404 or 403 consistently.\n\n## Checkpoint 6: the React client\n\nBuild the tree from the plan, bottom up: `TaskItem`, `TaskList`, `TaskForm`, `FilterBar`, then `BoardPage` with state and `useTasks`. Use a Vite proxy so `/api` reaches the server during development:\n\n```js\n// client/vite.config.js\nexport default {\n  server: { proxy: { '/api': 'http://localhost:3000' } },\n};\n```\n\nRules to keep: controlled form inputs, labels on every field, `key={task.id}`, loading and error states in the hook, and buttons shown only when `can()` allows (the server still enforces it). **Verify** by creating, transitioning and deleting a task in the browser.\n\n## Checkpoint 7: quality gates\n\nAdd a Playwright test for the main journey, run Lighthouse and fix what it reports (labels, contrast, image sizes), and add the GitHub Actions workflow from chapter 4 so lint, tests and build run on every pull request. **Verify**: the Actions tab shows a green run.\n\n## Checkpoint 8: deploy\n\nDeploy the database and API to a platform such as Render (set `DATABASE_URL`, the token secret and `NODE_ENV=production` as environment variables, and run migrations in the release step), and the client to a static host such as Vercel. Point the client at the API URL, restrict CORS to the client origin, and check `GET /health`. **Verify** by registering a new user on the live site.\n\n> Mistake: Leaving deployment to the last evening. Deploy a hello-world version at checkpoint 3 or 4 so environment and networking problems appear early, then redeploy as you go.\n\n## When you are stuck\n\n- Reproduce with the smallest request (curl) before blaming the UI.\n- Read the server logs; the real error is almost always there.\n- Check the browser Network tab: status, request body and response body.\n- Commit often so you can return to a working checkpoint.\n\n## Recap\n\n- Eight checkpoints: tooling, domain core, database, API, auth, client, quality gates, deploy.\n- Each has a \"verify\" step; do not skip it.\n- The guided build is done on your own computer and is not auto-graded, while the domain core is graded next.\n"
+   },
+   {
+    "id": "webf-review-ship-next",
+    "chapterId": "webf-major-project",
+    "title": "Review, Ship and What Comes Next",
+    "order": 3,
+    "summary": "Review the project against a checklist, present it as a portfolio piece, and choose your next learning steps.",
+    "body": "## What you can now do\n\nIf you have worked through this course you can:\n\n- Structure a React interface with components, state, effects, context, reducers and custom hooks.\n- Design and build a REST API in Express with validation, middleware, error handling and layered code.\n- Model relational data, write parameterised SQL and reason about migrations and ORMs.\n- Implement password hashing, signed tokens, role and ownership permissions, and protect against XSS, CSRF, CORS mistakes and abuse.\n- Write unit, integration and end-to-end tests, set up CI, audit performance and accessibility, and deploy with logging and monitoring.\n- Explain these choices in an interview, with a working project to point at.\n\nThe final assessment in this chapter covers the whole course. A pass means you are ready for the next level: typed, framework-based and cloud-scale development.\n\n## A pre-ship review checklist\n\n- **Correctness**: every rule in the domain core has a test, including edges and error paths.\n- **Security**: no secrets in Git, permissions checked on the server, parameterised queries, escaped output, cookie flags set, login rate-limited.\n- **Accessibility**: all controls labelled, keyboard operable, headings in order, alt text present, contrast checked.\n- **Performance**: bundle analysed, routes lazy-loaded where it helps, images sized.\n- **Operations**: `/health` endpoint, structured logs, environment variables documented, migrations run on deploy.\n\n## Showing the work\n\nA hiring manager gives a repository about two minutes. Make those minutes count.\n\n- **README**: one-sentence summary, a screenshot or short GIF at the top, the live link, the tech stack, features, how to run it locally (copy-pasteable commands, including how to set up `.env` from a committed `.env.example`), and how to run the tests.\n- **Decisions section**: three or four sentences on why (for example, \"token in an HttpOnly cookie rather than localStorage, to limit XSS impact\"). Explaining trade-offs shows judgment.\n- **Screenshots**: the board, a validation error, and a mobile width. Describe them with alt text in the README.\n- **Live deployment**: a working link, with a demo account so visitors need not register. Keep it running; a dead link looks worse than none.\n- **Clean history**: meaningful commit messages, a green CI badge, no committed secrets.\n- **Known limitations and next steps**: an honest list shows maturity.\n\n```text\n# Team Task Manager\n\nShared task board for small teams. React, Express, PostgreSQL.\nLive demo: https://your-app.example  (demo login in the repo wiki)\n\n## Features\n- Roles (admin, member, viewer) with ownership rules\n- Filter, sort and paginate tasks\n## Run locally\ncp .env.example .env\nnpm install && npm run migrate && npm run dev\n## Tests\nnpm test\n```\n\n## What to learn next\n\n- **TypeScript**: adds types to JavaScript so whole classes of bugs show up in your editor. Convert the domain core first; the pure functions and their tests make a safe starting point.\n- **Next.js** (or a similar full-stack React framework): server rendering, file-based routing and API routes in one project. You will recognise every concept here; the framework changes where the code runs.\n- **Cloud and infrastructure**: containers in production, managed databases, object storage, queues, infrastructure as code, and cost awareness on a provider such as AWS, Google Cloud or Azure.\n- **System design**: scaling reads with caching and replicas, background jobs, idempotency, observability, and trade-offs between consistency and availability. Practise by sketching how your task manager would handle a million users.\n\nPick one and build a second project with it rather than reading about all four. Each new tool sticks when you apply it to something you already understand.\n\n## Final recap\n\n- Review against a checklist before you call a project done.\n- A good README with a screenshot, live link, run instructions and reasoning is a portfolio asset.\n- Next: TypeScript, Next.js, cloud, system design, learned by building.\n"
+   }
+  ],
+  "exercises": [
+   {
+    "id": "webf-ex-todos-reducer",
+    "chapterId": "webf-react",
+    "title": "Todo reducer, selectors and a render function",
+    "instructions": "## Task\n\nYou are building the pure core of a React todo list. A todo looks like `{ id, text, done }`. The state is an array of todos.\n\nWrite these functions:\n\n- `todosReducer(state, action)` handling:\n  - `{ type: 'add', id, text }` appends `{ id, text: trimmedText, done: false }`. If the trimmed text is empty, return the **same** state object unchanged.\n  - `{ type: 'toggle', id }` flips `done` on the matching todo only.\n  - `{ type: 'remove', id }` removes that todo.\n  - `{ type: 'clearDone' }` removes every todo whose `done` is true.\n  - Any other action returns the state unchanged.\n- `selectVisible(todos, filter)` returns todos for `'all'`, `'active'` (not done) or `'done'`. Unknown filters behave like `'all'`.\n- `selectStats(todos)` returns `{ total, done, remaining }`.\n- `renderTodoItem(todo)` returns an HTML string, escaping `&`, `<`, `>` and `\"` in the text. Exact format:\n  - done: `<li class=\"todo done\"><label><input type=\"checkbox\" checked> TEXT</label></li>`\n  - not done: `<li class=\"todo\"><label><input type=\"checkbox\"> TEXT</label></li>`\n\nThe reducer must be **pure**: never modify the state or todo objects you receive.",
+    "language": "javascript",
+    "starter": "function todosReducer(state, action) {\n  // TODO: switch on action.type and return NEW arrays/objects (no mutation)\n  return state;\n}\n\nfunction selectVisible(todos, filter) {\n  // TODO\n  return [];\n}\n\nfunction selectStats(todos) {\n  // TODO: { total, done, remaining }\n  return {};\n}\n\nfunction escapeHtml(s) {\n  // TODO: replace & < > \" with entities (do & first)\n  return s;\n}\n\nfunction renderTodoItem(todo) {\n  // TODO: build the <li> string described in the task\n  return '';\n}\n",
+    "solution": "function todosReducer(state, action) {\n  switch (action.type) {\n    case 'add': {\n      const text = String(action.text).trim();\n      if (!text) return state;\n      return [...state, { id: action.id, text, done: false }];\n    }\n    case 'toggle':\n      return state.map(t => (t.id === action.id ? { ...t, done: !t.done } : t));\n    case 'remove':\n      return state.filter(t => t.id !== action.id);\n    case 'clearDone':\n      return state.filter(t => !t.done);\n    default:\n      return state;\n  }\n}\n\nfunction selectVisible(todos, filter) {\n  if (filter === 'active') return todos.filter(t => !t.done);\n  if (filter === 'done') return todos.filter(t => t.done);\n  return todos;\n}\n\nfunction selectStats(todos) {\n  const done = todos.filter(t => t.done).length;\n  return { total: todos.length, done, remaining: todos.length - done };\n}\n\nfunction escapeHtml(s) {\n  return String(s)\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;');\n}\n\nfunction renderTodoItem(todo) {\n  const cls = todo.done ? 'todo done' : 'todo';\n  const checked = todo.done ? ' checked' : '';\n  return '<li class=\"' + cls + '\"><label><input type=\"checkbox\"' + checked + '> ' + escapeHtml(todo.text) + '</label></li>';\n}\n",
+    "hints": [
+     "A reducer is a switch on action.type that returns a brand new array (map, filter, spread) and a default branch that returns state.",
+     "To toggle one item use state.map(t => t.id === action.id ? { ...t, done: !t.done } : t).",
+     "selectStats: count the done ones with filter, then remaining = total - done.",
+     "In escapeHtml replace & first, otherwise you would double-escape the & in &lt;."
+    ],
+    "tests": [
+     {
+      "name": "add appends a trimmed todo without mutating",
+      "check": "const s = [{ id: 1, text: 'a', done: false }];\nconst before = JSON.stringify(s);\nconst next = todosReducer(s, { type: 'add', id: 2, text: '  write tests  ' });\nassert(JSON.stringify(s) === before, 'the original state array must not be modified');\nassert(next !== s, 'add must return a new array');\nassert(next.length === 2 && next[1].text === 'write tests' && next[1].done === false && next[1].id === 2, 'new todo should be {id:2, text:\"write tests\", done:false}, got ' + JSON.stringify(next[1]));"
+     },
+     {
+      "name": "add ignores empty text",
+      "check": "const s = [{ id: 1, text: 'a', done: false }];\nconst next = todosReducer(s, { type: 'add', id: 2, text: '   ' });\nassert(next === s, 'blank text should return the same state object');"
+     },
+     {
+      "name": "toggle flips only the matching todo",
+      "check": "const s = [{ id: 1, text: 'a', done: false }, { id: 2, text: 'b', done: true }];\nconst before = JSON.stringify(s);\nconst next = todosReducer(s, { type: 'toggle', id: 1 });\nassert(JSON.stringify(s) === before, 'do not mutate the existing todo objects');\nassert(next[0].done === true && next[1].done === true, 'todo 1 should now be done');\nassert(next[1] === s[1], 'untouched todos should keep the same object reference');\nassert(todosReducer(next, { type: 'toggle', id: 1 })[0].done === false, 'toggling twice returns to not done');"
+     },
+     {
+      "name": "remove and clearDone",
+      "check": "const s = [{ id: 1, text: 'a', done: true }, { id: 2, text: 'b', done: false }, { id: 3, text: 'c', done: true }];\nconst r = todosReducer(s, { type: 'remove', id: 2 });\nassert(r.length === 2 && r.every(t => t.id !== 2), 'remove should drop todo 2');\nconst c = todosReducer(s, { type: 'clearDone' });\nassert(c.length === 1 && c[0].id === 2, 'clearDone should keep only unfinished todos, got ' + JSON.stringify(c));\nassert(s.length === 3, 'original state must be untouched');"
+     },
+     {
+      "name": "unknown action returns the same state",
+      "check": "const s = [{ id: 1, text: 'a', done: false }];\nassert(todosReducer(s, { type: 'nope' }) === s, 'unknown actions must return the state object unchanged');"
+     },
+     {
+      "name": "selectVisible filters",
+      "check": "const t = [{ id: 1, text: 'a', done: true }, { id: 2, text: 'b', done: false }];\nassert(selectVisible(t, 'all').length === 2, 'all should return every todo');\nassert(selectVisible(t, 'active').map(x => x.id).join() === '2', 'active should return todos that are not done');\nassert(selectVisible(t, 'done').map(x => x.id).join() === '1', 'done should return finished todos');\nassert(selectVisible(t, 'weird').length === 2, 'unknown filter behaves like all');"
+     },
+     {
+      "name": "selectStats derives counts",
+      "check": "const t = [{ id: 1, done: true }, { id: 2, done: false }, { id: 3, done: false }];\nconst s = selectStats(t);\nassert(s.total === 3 && s.done === 1 && s.remaining === 2, 'expected {total:3, done:1, remaining:2}, got ' + JSON.stringify(s));\nconst e = selectStats([]);\nassert(e.total === 0 && e.remaining === 0, 'empty list should give zeros');"
+     },
+     {
+      "name": "renderTodoItem builds escaped HTML",
+      "check": "const a = renderTodoItem({ id: 1, text: 'Buy milk', done: true });\nassert(a === '<li class=\"todo done\"><label><input type=\"checkbox\" checked> Buy milk</label></li>', 'done item markup is wrong: ' + a);\nconst b = renderTodoItem({ id: 2, text: 'Tea & <b>cake</b>', done: false });\nassert(b === '<li class=\"todo\"><label><input type=\"checkbox\"> Tea &amp; &lt;b&gt;cake&lt;/b&gt;</label></li>', 'text must be escaped, got: ' + b);\nassert(renderTodoItem({ text: 'say \"hi\"', done: false }).includes('say &quot;hi&quot;'), 'double quotes must become &quot;');"
+     }
+    ],
+    "required": true,
+    "order": 1
+   },
+   {
+    "id": "webf-ex-cart-core",
+    "chapterId": "webf-react",
+    "title": "Challenge: the shopping cart core",
+    "instructions": "## Task\n\nBuild the pure core of the shopping cart from the mini-project. The state is `{ items: [{ id, name, price, qty }] }` with `price` in integer cents.\n\n`cartReducer(state, action)`:\n\n- `{ type: 'add', item }` where `item` is `{ id, name, price }`: if an item with that id exists, increase its `qty` by 1; otherwise append it with `qty: 1`.\n- `{ type: 'setQty', id, qty }`: set the quantity; if `qty <= 0` remove the item.\n- `{ type: 'remove', id }` removes the item.\n- `{ type: 'clear' }` empties the cart.\n- Unknown actions return the same state.\n\nSelectors:\n\n- `selectItemCount(state)`: total quantity across all lines.\n- `selectSubtotal(state)`: sum of `price * qty` in cents.\n- `selectDiscount(state, code)`: `'SAVE10'` gives 10% of the subtotal rounded **down** to a whole cent; `'FIVEOFF'` gives 500 cents off only when the subtotal is at least 3000; anything else gives 0. Codes are case-insensitive. A discount never exceeds the subtotal.\n- `selectTotal(state, code)`: subtotal minus discount.\n- `formatPrice(cents)`: e.g. `1250` becomes `\"$12.50\"`.\n\nNever mutate the incoming state.",
+    "language": "javascript",
+    "starter": "const emptyCart = { items: [] };\n\nfunction cartReducer(state, action) {\n  // TODO: add / setQty / remove / clear, all immutable\n  return state;\n}\n\nfunction selectItemCount(state) {\n  // TODO\n  return 0;\n}\n\nfunction selectSubtotal(state) {\n  // TODO\n  return 0;\n}\n\nfunction selectDiscount(state, code) {\n  // TODO: SAVE10 = 10% floored, FIVEOFF = 500 when subtotal >= 3000\n  return 0;\n}\n\nfunction selectTotal(state, code) {\n  // TODO\n  return 0;\n}\n\nfunction formatPrice(cents) {\n  // TODO\n  return '';\n}\n",
+    "solution": "const emptyCart = { items: [] };\n\nfunction cartReducer(state, action) {\n  switch (action.type) {\n    case 'add': {\n      const found = state.items.some(i => i.id === action.item.id);\n      if (found) {\n        return { ...state, items: state.items.map(i => (i.id === action.item.id ? { ...i, qty: i.qty + 1 } : i)) };\n      }\n      return { ...state, items: [...state.items, { ...action.item, qty: 1 }] };\n    }\n    case 'setQty':\n      if (action.qty <= 0) return { ...state, items: state.items.filter(i => i.id !== action.id) };\n      return { ...state, items: state.items.map(i => (i.id === action.id ? { ...i, qty: action.qty } : i)) };\n    case 'remove':\n      return { ...state, items: state.items.filter(i => i.id !== action.id) };\n    case 'clear':\n      return { ...state, items: [] };\n    default:\n      return state;\n  }\n}\n\nfunction selectItemCount(state) {\n  return state.items.reduce((n, i) => n + i.qty, 0);\n}\n\nfunction selectSubtotal(state) {\n  return state.items.reduce((sum, i) => sum + i.price * i.qty, 0);\n}\n\nfunction selectDiscount(state, code) {\n  const subtotal = selectSubtotal(state);\n  const c = String(code || '').toUpperCase();\n  let d = 0;\n  if (c === 'SAVE10') d = Math.floor(subtotal * 0.1);\n  else if (c === 'FIVEOFF') d = subtotal >= 3000 ? 500 : 0;\n  return Math.min(d, subtotal);\n}\n\nfunction selectTotal(state, code) {\n  return selectSubtotal(state) - selectDiscount(state, code);\n}\n\nfunction formatPrice(cents) {\n  return '$' + (cents / 100).toFixed(2);\n}\n",
+    "hints": [
+     "Adding an existing id should map over items and bump qty; otherwise spread the new item with qty: 1.",
+     "setQty with qty <= 0 is the same as remove, so reuse the filter.",
+     "Math.floor(subtotal * 0.1) rounds down; finish with Math.min(discount, subtotal).",
+     "formatPrice: (cents / 100).toFixed(2) with a $ in front."
+    ],
+    "tests": [
+     {
+      "name": "add creates then increments a line",
+      "check": "const tee = { id: 'tee', name: 'T-shirt', price: 1500 };\nconst s1 = cartReducer(emptyCart, { type: 'add', item: tee });\nassert(s1.items.length === 1 && s1.items[0].qty === 1, 'first add should create a line with qty 1');\nconst s2 = cartReducer(s1, { type: 'add', item: tee });\nassert(s2.items.length === 1 && s2.items[0].qty === 2, 'adding the same id again should increase qty, got ' + JSON.stringify(s2.items));\nassert(emptyCart.items.length === 0 && s1.items[0].qty === 1, 'earlier states must not change');"
+     },
+     {
+      "name": "setQty updates and removes at zero",
+      "check": "const s = { items: [{ id: 'a', name: 'A', price: 100, qty: 1 }, { id: 'b', name: 'B', price: 200, qty: 2 }] };\nconst u = cartReducer(s, { type: 'setQty', id: 'b', qty: 5 });\nassert(u.items[1].qty === 5 && u.items[0] === s.items[0], 'only line b should change');\nconst z = cartReducer(s, { type: 'setQty', id: 'a', qty: 0 });\nassert(z.items.length === 1 && z.items[0].id === 'b', 'qty 0 should remove the line');\nassert(s.items[1].qty === 2, 'input state must not be mutated');"
+     },
+     {
+      "name": "remove, clear and unknown actions",
+      "check": "const s = { items: [{ id: 'a', name: 'A', price: 100, qty: 1 }, { id: 'b', name: 'B', price: 200, qty: 2 }] };\nassert(cartReducer(s, { type: 'remove', id: 'a' }).items.map(i => i.id).join() === 'b', 'remove should drop a');\nassert(cartReducer(s, { type: 'clear' }).items.length === 0, 'clear should empty the cart');\nassert(cartReducer(s, { type: 'bogus' }) === s, 'unknown action returns the same state');"
+     },
+     {
+      "name": "subtotal and item count",
+      "check": "const s = { items: [{ id: 'a', name: 'A', price: 1500, qty: 2 }, { id: 'b', name: 'B', price: 900, qty: 1 }] };\nassert(selectSubtotal(s) === 3900, 'subtotal should be 3900, got ' + selectSubtotal(s));\nassert(selectItemCount(s) === 3, 'item count should add quantities, got ' + selectItemCount(s));\nassert(selectSubtotal({ items: [] }) === 0 && selectItemCount({ items: [] }) === 0, 'empty cart is zero');"
+     },
+     {
+      "name": "SAVE10 rounds down",
+      "check": "const s = { items: [{ id: 'a', name: 'A', price: 1999, qty: 1 }] };\nassert(selectDiscount(s, 'SAVE10') === 199, 'floor(1999 * 0.1) is 199, got ' + selectDiscount(s, 'SAVE10'));\nassert(selectDiscount(s, 'save10') === 199, 'codes are case-insensitive');\nassert(selectTotal(s, 'SAVE10') === 1800, 'total should be 1800');"
+     },
+     {
+      "name": "FIVEOFF needs a 3000 subtotal",
+      "check": "const small = { items: [{ id: 'a', name: 'A', price: 2999, qty: 1 }] };\nconst big = { items: [{ id: 'a', name: 'A', price: 3000, qty: 1 }] };\nassert(selectDiscount(small, 'FIVEOFF') === 0, 'subtotal 2999 does not qualify');\nassert(selectDiscount(big, 'FIVEOFF') === 500, 'subtotal 3000 qualifies for 500 off');\nassert(selectTotal(big, 'FIVEOFF') === 2500, 'total should be 2500');"
+     },
+     {
+      "name": "unknown code and discount cap",
+      "check": "const s = { items: [{ id: 'a', name: 'A', price: 1000, qty: 1 }] };\nassert(selectDiscount(s, 'NOPE') === 0 && selectDiscount(s, undefined) === 0, 'unknown or missing code gives 0');\nassert(selectTotal(s) === 1000, 'no code means no discount');\nassert(selectTotal(s, 'SAVE10') >= 0, 'total must never be negative');"
+     },
+     {
+      "name": "formatPrice",
+      "check": "assert(formatPrice(1250) === '$12.50', 'expected $12.50, got ' + formatPrice(1250));\nassert(formatPrice(5) === '$0.05', 'expected $0.05, got ' + formatPrice(5));\nassert(formatPrice(0) === '$0.00', 'expected $0.00');"
+     }
+    ],
+    "required": false,
+    "order": 2
+   },
+   {
+    "id": "webf-ex-router-middleware",
+    "chapterId": "webf-node-express",
+    "title": "Path matcher and middleware runner",
+    "instructions": "## Task\n\nWrite two small pieces that mirror what Express does internally.\n\n**`matchPath(pattern, path)`** compares a route pattern such as `/notes/:id/comments/:cid` with a real path.\n\n- Return an object of params when it matches, for example `{ id: '42', cid: '7' }`. A pattern with no params that matches returns `{}`.\n- Return `null` when it does not match. The number of segments must be equal, and literal segments must match exactly.\n- Ignore a trailing slash (`/notes/` matches `/notes`). Decode param values with `decodeURIComponent`.\n\n**`runMiddleware(stack, req, res)`** runs an array of functions in order.\n\n- A normal middleware is `(req, res, next)`. Calling `next()` runs the following one. If it does not call `next`, the chain stops.\n- An **error middleware** has four parameters `(err, req, res, next)` (check `fn.length === 4`). Normal middleware are skipped while an error is pending.\n- If a middleware throws, or calls `next(err)` with an argument, the runner looks for the next error middleware after it and calls it with the error. An error middleware that calls `next()` with no argument clears the error and continues normally.\n- If the chain finishes with an unhandled error, call `res.status(500).json({ error: 'Internal Server Error' })`.\n\nAll middleware in the tests are synchronous.",
+    "language": "javascript",
+    "starter": "function matchPath(pattern, path) {\n  // TODO: split both on \"/\", compare segment by segment, collect :params\n  return null;\n}\n\nfunction runMiddleware(stack, req, res) {\n  let index = 0;\n  function next(err) {\n    // TODO: pick the next function in the stack.\n    // - no more functions: if err is set, send the 500 JSON, else stop\n    // - error pending: only run functions with fn.length === 4\n    // - no error: only run functions with fn.length !== 4\n    // Wrap the call in try/catch so a throw becomes next(thrownError).\n  }\n  next();\n}\n",
+    "solution": "function matchPath(pattern, path) {\n  const clean = s => s.split('/').filter(Boolean);\n  const p = clean(pattern);\n  const a = clean(path);\n  if (p.length !== a.length) return null;\n  const params = {};\n  for (let i = 0; i < p.length; i++) {\n    if (p[i].startsWith(':')) {\n      params[p[i].slice(1)] = decodeURIComponent(a[i]);\n    } else if (p[i] !== a[i]) {\n      return null;\n    }\n  }\n  return params;\n}\n\nfunction runMiddleware(stack, req, res) {\n  let index = 0;\n  function next(err) {\n    if (index >= stack.length) {\n      if (err) res.status(500).json({ error: 'Internal Server Error' });\n      return;\n    }\n    const fn = stack[index++];\n    const isErrorHandler = fn.length === 4;\n    if (err && !isErrorHandler) return next(err);\n    if (!err && isErrorHandler) return next();\n    try {\n      if (err) fn(err, req, res, next);\n      else fn(req, res, next);\n    } catch (e) {\n      next(e);\n    }\n  }\n  next();\n}\n",
+    "hints": [
+     "Split both strings on \"/\" and drop empty pieces with .filter(Boolean); compare lengths first.",
+     "A segment starting with \":\" stores params[name] = decodeURIComponent(actual).",
+     "Keep a shared index in runMiddleware; next(err) advances and skips functions of the wrong kind.",
+     "Wrap the call to fn in try/catch and call next(e) from the catch."
+    ],
+    "tests": [
+     {
+      "name": "matches literal paths and returns empty params",
+      "check": "const a = matchPath('/notes', '/notes');\nassert(a && typeof a === 'object' && Object.keys(a).length === 0, 'a matching pattern without params should return {}, got ' + JSON.stringify(a));\nassert(matchPath('/notes', '/tasks') === null, 'different literal segments must not match');"
+     },
+     {
+      "name": "extracts params",
+      "check": "const m = matchPath('/notes/:id/comments/:cid', '/notes/42/comments/7');\nassert(m && m.id === '42' && m.cid === '7', 'expected {id:\"42\", cid:\"7\"}, got ' + JSON.stringify(m));"
+     },
+     {
+      "name": "segment counts must match",
+      "check": "assert(matchPath('/notes/:id', '/notes') === null, 'a missing segment should not match');\nassert(matchPath('/notes/:id', '/notes/1/extra') === null, 'an extra segment should not match');"
+     },
+     {
+      "name": "ignores trailing slash and decodes",
+      "check": "assert(matchPath('/notes', '/notes/') !== null, 'trailing slash should be ignored');\nconst m = matchPath('/search/:term', '/search/hello%20world');\nassert(m && m.term === 'hello world', 'params should be decoded, got ' + JSON.stringify(m));"
+     },
+     {
+      "name": "runs middleware in order and stops without next",
+      "check": "const log = [];\nconst res = { status() { return res; }, json() { return res; } };\nrunMiddleware([\n  (q, s, next) => { log.push('a'); next(); },\n  (q, s, next) => { log.push('b'); },\n  (q, s, next) => { log.push('c'); next(); },\n], {}, res);\nassert(log.join('') === 'ab', 'expected a then b, then stop because b never calls next; got ' + log.join(''));"
+     },
+     {
+      "name": "middleware can change req",
+      "check": "const req = {};\nlet seen;\nconst res = {};\nrunMiddleware([\n  (q, s, next) => { q.user = 'ada'; next(); },\n  (q, s, next) => { seen = q.user; next(); },\n], req, res);\nassert(seen === 'ada', 'later middleware should see changes to req');"
+     },
+     {
+      "name": "thrown errors reach the error middleware",
+      "check": "const log = [];\nconst res = { status() { return res; }, json() { return res; } };\nrunMiddleware([\n  (q, s, next) => { throw new Error('boom'); },\n  (q, s, next) => { log.push('skipped'); next(); },\n  (err, q, s, next) => { log.push('handled:' + err.message); },\n], {}, res);\nassert(log.join() === 'handled:boom', 'normal middleware must be skipped while an error is pending; got ' + log.join());"
+     },
+     {
+      "name": "next(err) and unhandled errors",
+      "check": "const sent = [];\nconst res = { status(c) { sent.push(c); return res; }, json(b) { sent.push(b); return res; } };\nrunMiddleware([(q, s, next) => next(new Error('x'))], {}, res);\nassert(sent[0] === 500 && sent[1] && sent[1].error === 'Internal Server Error', 'an unhandled error should send 500 JSON, got ' + JSON.stringify(sent));\nconst log = [];\nrunMiddleware([\n  (q, s, next) => next(new Error('x')),\n  (err, q, s, next) => { log.push('e'); next(); },\n  (q, s, next) => { log.push('after'); next(); },\n], {}, { status() { return res; }, json() { return res; } });\nassert(log.join() === 'e,after', 'an error middleware calling next() should clear the error; got ' + log.join());"
+     }
+    ],
+    "required": true,
+    "order": 1
+   },
+   {
+    "id": "webf-ex-notes-api",
+    "chapterId": "webf-node-express",
+    "title": "Challenge: the notes API handlers",
+    "instructions": "## Task\n\nImplement `createNotesApi()` which returns `{ store, handlers }`. Handlers are functions `(req, res)`. The response object `res` supports `res.status(code)` (chainable), `res.json(obj)` and `res.end()`; the starter includes a `mockRes()` you can use to try things out.\n\n**Store** (`store.all()`) is an array of notes `{ id, title, body }`. Ids start at 1 and increase by 1 per created note (never reused).\n\n**Validation** `validateNote(body)` returns an object of field errors (empty when valid):\n- `title` must be a string that is not blank after trimming and at most 100 characters after trimming. Messages: `'Title is required'` and `'Title must be 100 characters or fewer'`.\n- `body`, if present, must be a string: `'Body must be text'`. Missing `req.body` must not crash.\n\n**Handlers**\n- `list`: `200` with the notes whose title contains `req.query.q` (case-insensitive); no `q` returns all.\n- `create`: invalid gives `400` with `{ errors }`; valid gives `201` with the new note (title trimmed, body defaulting to `''`). Ignore any other fields in the body.\n- `get`: id from `req.params.id` must be a positive integer, otherwise `400` with `{ error: 'Invalid id' }`; unknown id gives `404` with `{ error: 'Note not found' }`; else `200` with the note.\n- `update` (replaces title and body): same id checks, then same validation as create (`400` with `{ errors }`), then `200` with the updated note.\n- `remove`: same id checks; success is `204` with `res.end()` and no body.",
+    "language": "javascript",
+    "starter": "function mockRes() {\n  const res = {\n    statusCode: 200, body: undefined, ended: false,\n    status(code) { res.statusCode = code; return res; },\n    json(obj) { res.body = obj; return res; },\n    end() { res.ended = true; return res; },\n  };\n  return res;\n}\n\nfunction validateNote(body) {\n  const errors = {};\n  // TODO: title rules and body rule\n  return errors;\n}\n\nfunction parseId(raw) {\n  // TODO: positive integer or null\n  return null;\n}\n\nfunction createNotesApi() {\n  let notes = [];\n  let nextId = 1;\n  const store = { all: () => notes };\n  const handlers = {\n    list(req, res) { /* TODO */ },\n    create(req, res) { /* TODO */ },\n    get(req, res) { /* TODO */ },\n    update(req, res) { /* TODO */ },\n    remove(req, res) { /* TODO */ },\n  };\n  return { store, handlers };\n}\n",
+    "solution": "function mockRes() {\n  const res = {\n    statusCode: 200, body: undefined, ended: false,\n    status(code) { res.statusCode = code; return res; },\n    json(obj) { res.body = obj; return res; },\n    end() { res.ended = true; return res; },\n  };\n  return res;\n}\n\nfunction validateNote(body) {\n  const errors = {};\n  const title = body && body.title;\n  if (typeof title !== 'string' || title.trim() === '') errors.title = 'Title is required';\n  else if (title.trim().length > 100) errors.title = 'Title must be 100 characters or fewer';\n  if (body && body.body !== undefined && typeof body.body !== 'string') errors.body = 'Body must be text';\n  return errors;\n}\n\nfunction parseId(raw) {\n  const n = Number(raw);\n  return Number.isInteger(n) && n > 0 ? n : null;\n}\n\nfunction createNotesApi() {\n  let notes = [];\n  let nextId = 1;\n  const store = { all: () => notes };\n  const lookup = (req, res) => {\n    const id = parseId(req.params && req.params.id);\n    if (id === null) { res.status(400).json({ error: 'Invalid id' }); return null; }\n    const note = notes.find(n => n.id === id);\n    if (!note) { res.status(404).json({ error: 'Note not found' }); return null; }\n    return note;\n  };\n  const handlers = {\n    list(req, res) {\n      const q = String((req.query && req.query.q) || '').toLowerCase();\n      res.status(200).json(notes.filter(n => n.title.toLowerCase().includes(q)));\n    },\n    create(req, res) {\n      const errors = validateNote(req.body);\n      if (Object.keys(errors).length) return res.status(400).json({ errors });\n      const note = { id: nextId++, title: req.body.title.trim(), body: req.body.body ?? '' };\n      notes = [...notes, note];\n      res.status(201).json(note);\n    },\n    get(req, res) {\n      const note = lookup(req, res);\n      if (note) res.status(200).json(note);\n    },\n    update(req, res) {\n      const old = lookup(req, res);\n      if (!old) return;\n      const errors = validateNote(req.body);\n      if (Object.keys(errors).length) return res.status(400).json({ errors });\n      const note = { id: old.id, title: req.body.title.trim(), body: req.body.body ?? '' };\n      notes = notes.map(n => (n.id === old.id ? note : n));\n      res.status(200).json(note);\n    },\n    remove(req, res) {\n      const note = lookup(req, res);\n      if (!note) return;\n      notes = notes.filter(n => n.id !== note.id);\n      res.status(204).end();\n    },\n  };\n  return { store, handlers };\n}\n",
+    "hints": [
+     "Write a small helper that parses the id, looks the note up and sends 400/404 itself, then reuse it in get, update and remove.",
+     "Always `return` after sending an error so the handler does not continue.",
+     "Build new arrays with map/filter/spread instead of mutating notes.",
+     "Copy only title and body from req.body when creating the note object."
+    ],
+    "tests": [
+     {
+      "name": "validateNote rules",
+      "check": "assert(validateNote({ title: 'ok' }) && Object.keys(validateNote({ title: 'ok' })).length === 0, 'a valid note has no errors');\nassert(validateNote({ title: '   ' }).title === 'Title is required', 'blank title message');\nassert(validateNote({}).title === 'Title is required' && validateNote(undefined).title === 'Title is required', 'missing body must not crash');\nassert(validateNote({ title: 'x'.repeat(101) }).title === 'Title must be 100 characters or fewer', 'long title message');\nassert(validateNote({ title: 'a', body: 5 }).body === 'Body must be text', 'non-string body message');"
+     },
+     {
+      "name": "create returns 201 and trims",
+      "check": "const { handlers } = createNotesApi();\nconst res = mockRes();\nhandlers.create({ body: { title: '  Milk ', admin: true } }, res);\nassert(res.statusCode === 201, 'create should answer 201, got ' + res.statusCode);\nassert(res.body.id === 1 && res.body.title === 'Milk' && res.body.body === '', 'unexpected note ' + JSON.stringify(res.body));\nassert(!('admin' in res.body), 'only whitelisted fields may be saved');"
+     },
+     {
+      "name": "create rejects invalid input with 400",
+      "check": "const { handlers, store } = createNotesApi();\nconst res = mockRes();\nhandlers.create({ body: { title: '' } }, res);\nassert(res.statusCode === 400 && res.body.errors && res.body.errors.title, 'expected 400 with errors.title, got ' + res.statusCode + ' ' + JSON.stringify(res.body));\nassert(store.all().length === 0, 'an invalid note must not be stored');"
+     },
+     {
+      "name": "ids increase and are not reused",
+      "check": "const { handlers } = createNotesApi();\nconst mk = t => { const r = mockRes(); handlers.create({ body: { title: t } }, r); return r.body; };\nconst a = mk('a'), b = mk('b');\nconst d = mockRes(); handlers.remove({ params: { id: '2' } }, d);\nconst c = mk('c');\nassert(a.id === 1 && b.id === 2 && c.id === 3, 'ids should be 1,2,3 and never reused, got ' + [a.id, b.id, c.id]);"
+     },
+     {
+      "name": "list filters by q case-insensitively",
+      "check": "const { handlers } = createNotesApi();\n['Buy Milk', 'Read book', 'milk tea'].forEach(t => handlers.create({ body: { title: t } }, mockRes()));\nconst all = mockRes(); handlers.list({ query: {} }, all);\nassert(all.statusCode === 200 && all.body.length === 3, 'no q returns everything');\nconst f = mockRes(); handlers.list({ query: { q: 'MILK' } }, f);\nassert(f.body.length === 2, 'q=MILK should match 2 titles, got ' + f.body.length);"
+     },
+     {
+      "name": "get handles invalid, missing and found",
+      "check": "const { handlers } = createNotesApi();\nhandlers.create({ body: { title: 'a', body: 'text' } }, mockRes());\nconst bad = mockRes(); handlers.get({ params: { id: 'abc' } }, bad);\nassert(bad.statusCode === 400 && bad.body.error === 'Invalid id', 'non-numeric id should be 400');\nconst bad2 = mockRes(); handlers.get({ params: { id: '1.5' } }, bad2);\nassert(bad2.statusCode === 400, 'non-integer id should be 400');\nconst miss = mockRes(); handlers.get({ params: { id: '9' } }, miss);\nassert(miss.statusCode === 404 && miss.body.error === 'Note not found', 'unknown id should be 404');\nconst ok = mockRes(); handlers.get({ params: { id: '1' } }, ok);\nassert(ok.statusCode === 200 && ok.body.body === 'text', 'existing note should be 200');"
+     },
+     {
+      "name": "update replaces and validates",
+      "check": "const { handlers, store } = createNotesApi();\nhandlers.create({ body: { title: 'a', body: 'old' } }, mockRes());\nconst r = mockRes(); handlers.update({ params: { id: '1' }, body: { title: ' New ' } }, r);\nassert(r.statusCode === 200 && r.body.title === 'New' && r.body.body === '', 'update replaces title and body, got ' + JSON.stringify(r.body));\nassert(store.all()[0].title === 'New', 'the store should hold the updated note');\nconst v = mockRes(); handlers.update({ params: { id: '1' }, body: { title: '' } }, v);\nassert(v.statusCode === 400 && v.body.errors, 'invalid update is 400');\nconst m = mockRes(); handlers.update({ params: { id: '5' }, body: { title: 'x' } }, m);\nassert(m.statusCode === 404, 'unknown id on update is 404');"
+     },
+     {
+      "name": "remove returns 204 with no body",
+      "check": "const { handlers, store } = createNotesApi();\nhandlers.create({ body: { title: 'a' } }, mockRes());\nconst r = mockRes(); handlers.remove({ params: { id: '1' } }, r);\nassert(r.statusCode === 204 && r.ended === true && r.body === undefined, 'delete should answer 204 via res.end() with no JSON body');\nassert(store.all().length === 0, 'note should be removed');\nconst again = mockRes(); handlers.remove({ params: { id: '1' } }, again);\nassert(again.statusCode === 404, 'deleting twice gives 404 the second time');"
+     }
+    ],
+    "required": false,
+    "order": 2
+   },
+   {
+    "id": "webf-ex-safe-query-escape-limiter",
+    "chapterId": "webf-db-auth-security",
+    "title": "Safe query builder, HTML escaper and rate limiter",
+    "instructions": "## Task\n\nThree small defences, all pure functions.\n\n**`buildSelect(table, columns, filters, options)`** returns `{ text, values }` for a parameterised PostgreSQL query.\n\n- Identifiers (table, each column, filter keys, `options.orderBy`) must match `/^[A-Za-z_][A-Za-z0-9_]*$/`; otherwise `throw new Error('Invalid identifier')`.\n- Format: `SELECT a, b FROM table` then, if there are filters, ` WHERE k1 = $1 AND k2 = $2` (in the filters' key order), then optional ` ORDER BY col` (add ` DESC` if `options.desc` is true), then optional ` LIMIT $n` using the next placeholder number. `values` holds the filter values then the limit.\n- Example: `buildSelect('tasks', ['id','title'], { status: 'open' }, { orderBy: 'id', limit: 10 })` gives text `SELECT id, title FROM tasks WHERE status = $1 ORDER BY id LIMIT $2` and values `['open', 10]`.\n- Values are never placed inside `text`.\n\n**`escapeHtml(value)`** converts `&`, `<`, `>`, `\"` and `'` to `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&#39;` and returns a string (so `null` becomes an empty string, numbers are stringified).\n\n**`createRateLimiter({ limit, windowMs, now })`** returns `allow(key)`. The first call for a key starts a fixed window at `now()`. Up to `limit` calls are allowed in that window; further calls return `false`. When `now() - windowStart >= windowMs`, a new window starts and the call counts as the first. Keys are independent.",
+    "language": "javascript",
+    "starter": "const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;\n\nfunction buildSelect(table, columns, filters = {}, options = {}) {\n  // TODO: validate identifiers, build text with $1, $2 ... and the values array\n  return { text: '', values: [] };\n}\n\nfunction escapeHtml(value) {\n  // TODO\n  return '';\n}\n\nfunction createRateLimiter({ limit, windowMs, now }) {\n  // TODO: remember per key the window start and the count\n  return function allow(key) {\n    return true;\n  };\n}\n",
+    "solution": "const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;\n\nfunction buildSelect(table, columns, filters = {}, options = {}) {\n  const ident = s => {\n    if (typeof s !== 'string' || !IDENT.test(s)) throw new Error('Invalid identifier');\n    return s;\n  };\n  const values = [];\n  let text = 'SELECT ' + columns.map(ident).join(', ') + ' FROM ' + ident(table);\n  const keys = Object.keys(filters);\n  if (keys.length) {\n    text += ' WHERE ' + keys.map(k => {\n      values.push(filters[k]);\n      return ident(k) + ' = $' + values.length;\n    }).join(' AND ');\n  }\n  if (options.orderBy) {\n    text += ' ORDER BY ' + ident(options.orderBy) + (options.desc ? ' DESC' : '');\n  }\n  if (options.limit !== undefined) {\n    values.push(options.limit);\n    text += ' LIMIT $' + values.length;\n  }\n  return { text, values };\n}\n\nfunction escapeHtml(value) {\n  if (value === null || value === undefined) return '';\n  return String(value)\n    .replace(/&/g, '&amp;')\n    .replace(/</g, '&lt;')\n    .replace(/>/g, '&gt;')\n    .replace(/\"/g, '&quot;')\n    .replace(/'/g, '&#39;');\n}\n\nfunction createRateLimiter({ limit, windowMs, now }) {\n  const hits = new Map();\n  return function allow(key) {\n    const t = now();\n    const entry = hits.get(key);\n    if (!entry || t - entry.start >= windowMs) {\n      hits.set(key, { start: t, count: 1 });\n      return limit >= 1;\n    }\n    entry.count += 1;\n    return entry.count <= limit;\n  };\n}\n",
+    "hints": [
+     "Validate every identifier with IDENT.test(...) before you put it in the text.",
+     "Push each value into `values` and use values.length as the placeholder number.",
+     "escapeHtml: replace & first, then <, >, \" and the apostrophe.",
+     "Store { start, count } per key in a Map; reset it when now() - start >= windowMs."
+    ],
+    "tests": [
+     {
+      "name": "buildSelect without filters",
+      "check": "const q = buildSelect('tasks', ['id', 'title'], {}, {});\nassert(q.text === 'SELECT id, title FROM tasks', 'unexpected text: ' + q.text);\nassert(Array.isArray(q.values) && q.values.length === 0, 'values should be empty');"
+     },
+     {
+      "name": "buildSelect with filters, order and limit",
+      "check": "const q = buildSelect('tasks', ['id', 'title'], { status: 'open', project_id: 3 }, { orderBy: 'id', desc: true, limit: 10 });\nassert(q.text === 'SELECT id, title FROM tasks WHERE status = $1 AND project_id = $2 ORDER BY id DESC LIMIT $3', 'unexpected text: ' + q.text);\nassert(JSON.stringify(q.values) === JSON.stringify(['open', 3, 10]), 'unexpected values: ' + JSON.stringify(q.values));"
+     },
+     {
+      "name": "values never appear in the SQL text",
+      "check": "const evil = \"x' OR '1'='1\";\nconst q = buildSelect('users', ['id'], { email: evil });\nassert(!q.text.includes('OR'), 'user input must not be placed in the SQL text: ' + q.text);\nassert(q.text === 'SELECT id FROM users WHERE email = $1' && q.values[0] === evil, 'the value belongs in the values array');"
+     },
+     {
+      "name": "unsafe identifiers are rejected",
+      "check": "const bad = [\n  () => buildSelect('users; DROP TABLE users', ['id']),\n  () => buildSelect('users', ['id, password']),\n  () => buildSelect('users', ['id'], { 'a = 1 OR x': 1 }),\n  () => buildSelect('users', ['id'], {}, { orderBy: 'id; --' }),\n];\nbad.forEach((f, i) => {\n  let threw = false;\n  try { f(); } catch (e) { threw = e.message === 'Invalid identifier'; }\n  assert(threw, 'case ' + i + ' should throw Error(\"Invalid identifier\")');\n});"
+     },
+     {
+      "name": "escapeHtml",
+      "check": "assert(escapeHtml('<script>alert(\"x\")</script>') === '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;', 'tags and quotes must be escaped');\nassert(escapeHtml(\"Tom & Jerry's\") === 'Tom &amp; Jerry&#39;s', 'ampersand and apostrophe, got ' + escapeHtml(\"Tom & Jerry's\"));\nassert(escapeHtml('&lt;') === '&amp;lt;', 'existing entities are escaped again (& first)');\nassert(escapeHtml(null) === '' && escapeHtml(42) === '42', 'null gives empty string, numbers become strings');"
+     },
+     {
+      "name": "rate limiter allows up to the limit",
+      "check": "let t = 0;\nconst allow = createRateLimiter({ limit: 3, windowMs: 1000, now: () => t });\nconst r = [allow('a'), allow('a'), allow('a'), allow('a')];\nassert(JSON.stringify(r) === '[true,true,true,false]', 'expected 3 allowed then blocked, got ' + JSON.stringify(r));"
+     },
+     {
+      "name": "rate limiter resets after the window and isolates keys",
+      "check": "let t = 0;\nconst allow = createRateLimiter({ limit: 1, windowMs: 1000, now: () => t });\nassert(allow('a') === true && allow('a') === false, 'second call in the window is blocked');\nassert(allow('b') === true, 'another key has its own budget');\nt = 999;\nassert(allow('a') === false, 'still inside the window at 999ms');\nt = 1000;\nassert(allow('a') === true, 'a new window starts at exactly windowMs');\nassert(allow('a') === false, 'and the new window has its own limit');"
+     }
+    ],
+    "required": true,
+    "order": 1
+   },
+   {
+    "id": "webf-ex-token-permissions",
+    "chapterId": "webf-db-auth-security",
+    "title": "Challenge: signed tokens and the permission checker",
+    "instructions": "## Task\n\nWrite the security core of the team task app. Signing is injected as `sign(data, secret)` (it returns a string) so tests can use a fake one.\n\n**`signToken(payload, secret, sign)`** returns `body + '.' + sign(body, secret)` where `body = btoa(JSON.stringify(payload))`.\n\n**`verifyToken(token, secret, sign, nowMs)`** returns an object:\n- `{ ok: false, reason: 'malformed' }` if the token is not a string with exactly two dot-separated parts, or if the body cannot be decoded and parsed as JSON.\n- `{ ok: false, reason: 'bad-signature' }` if `sign(body, secret)` differs from the signature. Check the signature **before** parsing the body.\n- `{ ok: false, reason: 'expired' }` if `payload.exp * 1000 <= nowMs` (a payload without a numeric `exp` is also `'expired'`).\n- `{ ok: true, payload }` otherwise.\n\n**`can(user, action, resource)`** decides permissions. Default is deny.\n- No user or no resource: `false`. `user.teamId` must equal `resource.teamId`, otherwise `false` (even for admins).\n- `admin`: every action. `viewer`: only `'task:read'`.\n- `member`: `'task:read'` and `'task:create'` always; `'task:update'` if `resource.ownerId` or `resource.assigneeId` equals `user.id`; `'task:delete'` only if `resource.ownerId === user.id`.\n- Unknown roles or actions: `false`.",
+    "language": "javascript",
+    "starter": "function signToken(payload, secret, sign) {\n  // TODO\n  return '';\n}\n\nfunction verifyToken(token, secret, sign, nowMs) {\n  // TODO: malformed -> bad-signature -> parse -> expired -> ok\n  return { ok: false, reason: 'malformed' };\n}\n\nfunction can(user, action, resource) {\n  // TODO: deny by default\n  return false;\n}\n",
+    "solution": "function signToken(payload, secret, sign) {\n  const body = btoa(JSON.stringify(payload));\n  return body + '.' + sign(body, secret);\n}\n\nfunction verifyToken(token, secret, sign, nowMs) {\n  const parts = typeof token === 'string' ? token.split('.') : [];\n  if (parts.length !== 2) return { ok: false, reason: 'malformed' };\n  const [body, signature] = parts;\n  if (sign(body, secret) !== signature) return { ok: false, reason: 'bad-signature' };\n  let payload;\n  try {\n    payload = JSON.parse(atob(body));\n  } catch (e) {\n    return { ok: false, reason: 'malformed' };\n  }\n  if (!payload || typeof payload.exp !== 'number' || payload.exp * 1000 <= nowMs) {\n    return { ok: false, reason: 'expired' };\n  }\n  return { ok: true, payload };\n}\n\nfunction can(user, action, resource) {\n  if (!user || !resource) return false;\n  if (user.teamId !== resource.teamId) return false;\n  if (user.role === 'admin') return true;\n  if (user.role === 'viewer') return action === 'task:read';\n  if (user.role === 'member') {\n    if (action === 'task:read' || action === 'task:create') return true;\n    if (action === 'task:update') return resource.ownerId === user.id || resource.assigneeId === user.id;\n    if (action === 'task:delete') return resource.ownerId === user.id;\n  }\n  return false;\n}\n",
+    "hints": [
+     "btoa turns a string into base64; JSON.stringify the payload first.",
+     "Split on \".\", require exactly 2 parts, compare sign(body, secret) to the signature before calling atob/JSON.parse.",
+     "Wrap atob + JSON.parse in try/catch and return malformed when it throws.",
+     "In can(), return false early for missing user/resource and team mismatch, then branch on role."
+    ],
+    "tests": [
+     {
+      "name": "signToken has body.signature shape",
+      "check": "const sign = (d, s) => s + d.length;\nconst t = signToken({ sub: 1, exp: 10 }, 'k', sign);\nconst parts = t.split('.');\nassert(parts.length === 2, 'token should have exactly two parts, got ' + parts.length);\nassert(JSON.parse(atob(parts[0])).sub === 1, 'first part should be base64 of the JSON payload');\nassert(parts[1] === sign(parts[0], 'k'), 'second part should be sign(body, secret)');"
+     },
+     {
+      "name": "verifyToken accepts a valid token",
+      "check": "const sign = (d, s) => s + ':' + d.length + ':' + d.charCodeAt(0);\nconst t = signToken({ sub: 7, role: 'member', exp: 100 }, 'k', sign);\nconst r = verifyToken(t, 'k', sign, 99000);\nassert(r.ok === true && r.payload.sub === 7 && r.payload.role === 'member', 'valid token should give ok:true and the payload, got ' + JSON.stringify(r));"
+     },
+     {
+      "name": "expired tokens are rejected",
+      "check": "const sign = (d, s) => s + d.length;\nconst t = signToken({ sub: 7, exp: 100 }, 'k', sign);\nassert(verifyToken(t, 'k', sign, 100000).reason === 'expired', 'exp * 1000 <= now means expired');\nassert(verifyToken(t, 'k', sign, 99999).ok === true, 'one ms before expiry is still valid');\nconst noExp = signToken({ sub: 1 }, 'k', sign);\nassert(verifyToken(noExp, 'k', sign, 0).reason === 'expired', 'a missing exp must not be valid forever');"
+     },
+     {
+      "name": "tampered tokens and wrong secrets fail the signature",
+      "check": "const sign = (d, s) => s + ':' + d;\nconst t = signToken({ sub: 1, role: 'member', exp: 100 }, 'k', sign);\nconst evilBody = btoa(JSON.stringify({ sub: 1, role: 'admin', exp: 100 }));\nconst forged = evilBody + '.' + t.split('.')[1];\nassert(verifyToken(forged, 'k', sign, 0).reason === 'bad-signature', 'a changed body must fail the signature check');\nassert(verifyToken(t, 'other', sign, 0).reason === 'bad-signature', 'a different secret must fail');"
+     },
+     {
+      "name": "malformed tokens",
+      "check": "const sign = (d, s) => s + d;\n[undefined, null, 42, '', 'abc', 'a.b.c'].forEach(x => {\n  const r = verifyToken(x, 'k', sign, 0);\n  assert(r.ok === false && r.reason === 'malformed', 'input ' + JSON.stringify(x) + ' should be malformed, got ' + JSON.stringify(r));\n});\nconst body = btoa('not json');\nconst r = verifyToken(body + '.' + sign(body, 'k'), 'k', sign, 0);\nassert(r.reason === 'malformed', 'a correctly signed but non-JSON body is malformed');"
+     },
+     {
+      "name": "signature is checked before the body is parsed",
+      "check": "let parsed = false;\nconst sign = (d, s) => 'sig';\nconst orig = JSON.parse;\nJSON.parse = function () { parsed = true; return orig.apply(JSON, arguments); };\ntry {\n  verifyToken('Zm9v.wrong', 'k', sign, 0);\n} finally { JSON.parse = orig; }\nassert(parsed === false, 'do not parse the payload of a token whose signature is wrong');"
+     },
+     {
+      "name": "can: team boundary and anonymous users",
+      "check": "const task = { teamId: 1, ownerId: 5, assigneeId: 6 };\nassert(can(null, 'task:read', task) === false, 'no user, no access');\nassert(can({ id: 1, role: 'admin', teamId: 2 }, 'task:read', task) === false, 'admins of another team are denied');\nassert(can({ id: 1, role: 'admin', teamId: 1 }, 'task:delete', task) === true, 'admin of the same team can delete');"
+     },
+     {
+      "name": "can: member rules",
+      "check": "const task = { teamId: 1, ownerId: 5, assigneeId: 6 };\nconst m = id => ({ id, role: 'member', teamId: 1 });\nassert(can(m(9), 'task:read', task) && can(m(9), 'task:create', { teamId: 1 }), 'members can read and create');\nassert(can(m(6), 'task:update', task) && can(m(5), 'task:update', task), 'owner and assignee can update');\nassert(!can(m(9), 'task:update', task), 'other members cannot update');\nassert(can(m(5), 'task:delete', task) && !can(m(6), 'task:delete', task), 'only the owner can delete');"
+     },
+     {
+      "name": "can: viewers and unknown values",
+      "check": "const task = { teamId: 1, ownerId: 5 };\nconst v = { id: 5, role: 'viewer', teamId: 1 };\nassert(can(v, 'task:read', task) === true, 'viewers can read');\nassert(can(v, 'task:update', task) === false && can(v, 'task:delete', task) === false, 'viewers cannot change things, even their own');\nassert(can({ id: 5, role: 'intern', teamId: 1 }, 'task:read', task) === false, 'unknown role is denied');\nassert(can({ id: 5, role: 'member', teamId: 1 }, 'task:fly', task) === false, 'unknown action is denied');"
+     }
+    ],
+    "required": false,
+    "order": 2
+   },
+   {
+    "id": "webf-ex-runner-cache",
+    "chapterId": "webf-test-perf-deploy",
+    "title": "A mini test runner and a TTL/LRU cache",
+    "instructions": "## Task\n\n**`runTests(tests)`** is a tiny test runner. `tests` is an array of `{ name, fn }`. Run every test in order. A test passes if `fn()` returns without throwing, and fails if it throws (record the error message). One failing test must not stop the others. Return:\n\n```text\n{ passed: <count>, failed: <count>, results: [{ name, ok: true }, { name, ok: false, error: 'message' }] }\n```\n\n**`createCache({ max, ttlMs, now })`** returns an object with `get(key)`, `set(key, value)`, `has(key)` and `size()`.\n\n- An entry expires when `now() - storedAt >= ttlMs`. Expired entries are never returned; `get` returns `undefined` for them and removes them.\n- `set` on an existing key replaces the value and restarts its TTL.\n- At most `max` entries are kept. When adding a new key would exceed `max`, remove the **least recently used** entry. Both `get` (on a hit) and `set` count as use. `has` does **not** count as use.\n- `size()` ignores expired entries (remove them first).\n\nTip: a `Map` remembers insertion order, so the first key is the oldest. Delete and re-insert a key to mark it as most recent.",
+    "language": "javascript",
+    "starter": "function runTests(tests) {\n  // TODO: run each fn in try/catch and collect results\n  return { passed: 0, failed: 0, results: [] };\n}\n\nfunction createCache({ max, ttlMs, now }) {\n  const map = new Map(); // key -> { value, storedAt }\n  return {\n    get(key) {\n      // TODO\n    },\n    set(key, value) {\n      // TODO\n    },\n    has(key) {\n      // TODO\n      return false;\n    },\n    size() {\n      // TODO\n      return 0;\n    },\n  };\n}\n",
+    "solution": "function runTests(tests) {\n  const results = [];\n  let passed = 0;\n  let failed = 0;\n  for (const t of tests) {\n    try {\n      t.fn();\n      results.push({ name: t.name, ok: true });\n      passed++;\n    } catch (e) {\n      results.push({ name: t.name, ok: false, error: String((e && e.message) || e) });\n      failed++;\n    }\n  }\n  return { passed, failed, results };\n}\n\nfunction createCache({ max, ttlMs, now }) {\n  const map = new Map();\n  const fresh = entry => now() - entry.storedAt < ttlMs;\n  return {\n    get(key) {\n      const entry = map.get(key);\n      if (!entry) return undefined;\n      if (!fresh(entry)) {\n        map.delete(key);\n        return undefined;\n      }\n      map.delete(key);\n      map.set(key, entry);\n      return entry.value;\n    },\n    set(key, value) {\n      map.delete(key);\n      map.set(key, { value, storedAt: now() });\n      while (map.size > max) {\n        map.delete(map.keys().next().value);\n      }\n    },\n    has(key) {\n      const entry = map.get(key);\n      if (!entry) return false;\n      if (!fresh(entry)) {\n        map.delete(key);\n        return false;\n      }\n      return true;\n    },\n    size() {\n      for (const [k, entry] of [...map]) {\n        if (!fresh(entry)) map.delete(k);\n      }\n      return map.size;\n    },\n  };\n}\n",
+    "hints": [
+     "Loop over tests with try/catch; in the catch, record error.message.",
+     "Delete-then-set a key in the Map to move it to the most-recent end.",
+     "Evict with map.delete(map.keys().next().value) while map.size > max.",
+     "Write a small helper isFresh(entry) = now() - entry.storedAt < ttlMs and use it everywhere."
+    ],
+    "tests": [
+     {
+      "name": "runTests counts passes and failures",
+      "check": "const r = runTests([\n  { name: 'ok', fn: () => {} },\n  { name: 'bad', fn: () => { throw new Error('nope'); } },\n  { name: 'ok2', fn: () => { 1 + 1; } },\n]);\nassert(r.passed === 2 && r.failed === 1, 'expected 2 passed and 1 failed, got ' + r.passed + '/' + r.failed);"
+     },
+     {
+      "name": "runTests records results in order with messages",
+      "check": "const r = runTests([\n  { name: 'a', fn: () => {} },\n  { name: 'b', fn: () => { throw new Error('boom'); } },\n  { name: 'c', fn: () => {} },\n]);\nassert(r.results.map(x => x.name).join() === 'a,b,c', 'results must keep order and continue after a failure');\nassert(r.results[0].ok === true && r.results[1].ok === false, 'ok flags are wrong');\nassert(r.results[1].error === 'boom', 'failed result should carry the error message, got ' + r.results[1].error);"
+     },
+     {
+      "name": "cache stores and returns values",
+      "check": "let t = 0;\nconst c = createCache({ max: 2, ttlMs: 100, now: () => t });\nc.set('a', 1);\nassert(c.get('a') === 1 && c.has('a') === true, 'stored value should be returned');\nassert(c.get('zzz') === undefined && c.has('zzz') === false, 'missing keys give undefined/false');\nc.set('a', 2);\nassert(c.get('a') === 2 && c.size() === 1, 'set replaces the value');"
+     },
+     {
+      "name": "entries expire after ttl",
+      "check": "let t = 0;\nconst c = createCache({ max: 5, ttlMs: 100, now: () => t });\nc.set('a', 1);\nt = 99;\nassert(c.get('a') === 1, 'still fresh at 99ms');\nt = 100;\nassert(c.get('a') === undefined, 'expired at exactly ttlMs');\nassert(c.size() === 0, 'expired entries are not counted');"
+     },
+     {
+      "name": "set restarts the ttl",
+      "check": "let t = 0;\nconst c = createCache({ max: 5, ttlMs: 100, now: () => t });\nc.set('a', 1);\nt = 80;\nc.set('a', 2);\nt = 150;\nassert(c.get('a') === 2, 'the entry was refreshed at t=80 so it lives until 180');"
+     },
+     {
+      "name": "least recently used entry is evicted",
+      "check": "let t = 0;\nconst c = createCache({ max: 2, ttlMs: 1000, now: () => t });\nc.set('a', 1); c.set('b', 2);\nc.set('c', 3);\nassert(c.has('a') === false && c.has('b') && c.has('c'), 'adding a third key should evict the oldest (a)');\nassert(c.size() === 2, 'size should stay at max');"
+     },
+     {
+      "name": "get refreshes recency but has does not",
+      "check": "let t = 0;\nconst c = createCache({ max: 2, ttlMs: 1000, now: () => t });\nc.set('a', 1); c.set('b', 2);\nc.get('a');\nc.set('c', 3);\nassert(c.has('a') === true && c.has('b') === false, 'reading a makes b the least recently used');\nconst d = createCache({ max: 2, ttlMs: 1000, now: () => t });\nd.set('a', 1); d.set('b', 2);\nd.has('a');\nd.set('c', 3);\nassert(d.has('a') === false, 'has() must not count as use, so a is still the oldest');"
+     }
+    ],
+    "required": true,
+    "order": 1
+   },
+   {
+    "id": "webf-ex-audit-tool",
+    "chapterId": "webf-test-perf-deploy",
+    "title": "Challenge: a page audit tool",
+    "instructions": "## Task\n\nComplete the audit tool inside the page's `<script>`. The tests build their own documents, so you do not need to change the visible HTML beyond `renderReport`.\n\n**`auditPage(doc)`** returns an array of issue objects `{ rule, message }` (order: `html-lang`, then images, then labels, then headings):\n\n- `html-lang`: the `<html>` element has no non-empty `lang` attribute.\n- `img-alt`: one issue per `<img>` with no `alt` attribute (`alt=\"\"` is fine).\n- `input-label`: one issue per `input` (except types hidden, submit, button), `select` or `textarea` that is not labelled. Labelled means: inside a `<label>`, or a `label[for]` matches its id, or it has a non-empty `aria-label` or `aria-labelledby`.\n- `heading-order`: one issue each time a heading is more than one level deeper than the previous heading (`h1` then `h3`). Going up is fine, and the first heading can be any level.\n\n**`checkBudget(metrics, budget)`** returns `[{ metric, actual, limit }]` for each key of `budget` whose metric is a number strictly greater than the limit (in the order of the budget's keys). Metrics that are missing are ignored.\n\n**`renderReport(issues)`** fills `#report` with one `<li>` per issue inside a `<ul>` (text: `rule: message`). With no issues it shows a single paragraph reading `No issues found`.",
+    "language": "web",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Page audit tool</title>\n</head>\n<body>\n<h1>Audit report</h1>\n<div id=\"report\"></div>\n<script>\nfunction auditPage(doc) {\n  const issues = [];\n  // TODO: html-lang, img-alt, input-label, heading-order\n  return issues;\n}\n\nfunction checkBudget(metrics, budget) {\n  // TODO: return violations only when actual > limit\n  return [];\n}\n\nfunction renderReport(issues) {\n  const box = document.getElementById('report');\n  // TODO: <ul><li>rule: message</li></ul> or <p>No issues found</p>\n  box.textContent = '';\n}\n\nrenderReport(auditPage(document));\n</script>\n</body>\n</html>\n",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Page audit tool</title>\n</head>\n<body>\n<h1>Audit report</h1>\n<div id=\"report\"></div>\n<script>\nfunction isLabelled(doc, el) {\n  if (el.closest('label')) return true;\n  if ((el.getAttribute('aria-label') || '').trim() || (el.getAttribute('aria-labelledby') || '').trim()) return true;\n  if (el.id) {\n    return Array.from(doc.querySelectorAll('label[for]')).some(l => l.getAttribute('for') === el.id);\n  }\n  return false;\n}\n\nfunction auditPage(doc) {\n  const issues = [];\n  if (!(doc.documentElement.getAttribute('lang') || '').trim()) {\n    issues.push({ rule: 'html-lang', message: 'The html element needs a lang attribute' });\n  }\n  doc.querySelectorAll('img').forEach(img => {\n    if (!img.hasAttribute('alt')) issues.push({ rule: 'img-alt', message: 'Image is missing an alt attribute' });\n  });\n  const controls = doc.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]), select, textarea');\n  controls.forEach(el => {\n    if (!isLabelled(doc, el)) issues.push({ rule: 'input-label', message: 'Form control has no label' });\n  });\n  let prev = 0;\n  doc.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(h => {\n    const level = Number(h.tagName.charAt(1));\n    if (prev && level > prev + 1) {\n      issues.push({ rule: 'heading-order', message: 'Heading jumps from h' + prev + ' to h' + level });\n    }\n    prev = level;\n  });\n  return issues;\n}\n\nfunction checkBudget(metrics, budget) {\n  return Object.keys(budget)\n    .filter(k => typeof metrics[k] === 'number' && metrics[k] > budget[k])\n    .map(k => ({ metric: k, actual: metrics[k], limit: budget[k] }));\n}\n\nfunction renderReport(issues) {\n  const box = document.getElementById('report');\n  box.textContent = '';\n  if (!issues.length) {\n    const p = document.createElement('p');\n    p.textContent = 'No issues found';\n    box.appendChild(p);\n    return;\n  }\n  const ul = document.createElement('ul');\n  issues.forEach(i => {\n    const li = document.createElement('li');\n    li.textContent = i.rule + ': ' + i.message;\n    ul.appendChild(li);\n  });\n  box.appendChild(ul);\n}\n\nrenderReport(auditPage(document));\n</script>\n</body>\n</html>\n",
+    "hints": [
+     "Build test-like fixtures yourself with document.implementation.createHTMLDocument and body.innerHTML.",
+     "img.hasAttribute(\"alt\") is the right test; alt=\"\" is allowed.",
+     "For headings keep a `prev` level; report when level > prev + 1, then set prev = level.",
+     "renderReport: clear the box, then create elements with createElement and textContent."
+    ],
+    "tests": [
+     {
+      "name": "html-lang is checked",
+      "check": "const d = document.implementation.createHTMLDocument('t');\nd.body.innerHTML = '<h1>x</h1>';\nlet r = auditPage(d).filter(i => i.rule === 'html-lang');\nassert(r.length === 1, 'a document without lang should give one html-lang issue, got ' + r.length);\nd.documentElement.setAttribute('lang', 'en');\nassert(auditPage(d).filter(i => i.rule === 'html-lang').length === 0, 'no html-lang issue once lang is set');"
+     },
+     {
+      "name": "images need an alt attribute",
+      "check": "const d = document.implementation.createHTMLDocument('t');\nd.documentElement.setAttribute('lang', 'en');\nd.body.innerHTML = '<h1>x</h1><img src=\"a.png\"><img src=\"b.png\" alt=\"Chart\"><img src=\"c.png\" alt=\"\">';\nconst r = auditPage(d).filter(i => i.rule === 'img-alt');\nassert(r.length === 1, 'only the image with no alt attribute is a problem (alt=\"\" is decorative); found ' + r.length);"
+     },
+     {
+      "name": "inputs need labels",
+      "check": "const d = document.implementation.createHTMLDocument('t');\nd.documentElement.setAttribute('lang', 'en');\nd.body.innerHTML = '<h1>x</h1><input id=\"a\"><label for=\"b\">B</label><input id=\"b\"><label>C <input></label><input aria-label=\"D\"><input type=\"hidden\"><input type=\"submit\" value=\"Go\"><select></select><textarea id=\"t\"></textarea>';\nconst r = auditPage(d).filter(i => i.rule === 'input-label');\nassert(r.length === 3, 'unlabelled: #a, the select and #t should be reported (3 issues), got ' + r.length);"
+     },
+     {
+      "name": "a placeholder is not a label",
+      "check": "const d = document.implementation.createHTMLDocument('t');\nd.documentElement.setAttribute('lang', 'en');\nd.body.innerHTML = '<h1>x</h1><input placeholder=\"Email\">';\nassert(auditPage(d).filter(i => i.rule === 'input-label').length === 1, 'an input with only a placeholder is still unlabelled');"
+     },
+     {
+      "name": "heading order",
+      "check": "const d = document.implementation.createHTMLDocument('t');\nd.documentElement.setAttribute('lang', 'en');\nd.body.innerHTML = '<h1>a</h1><h3>b</h3><h2>c</h2><h4>d</h4>';\nconst r = auditPage(d).filter(i => i.rule === 'heading-order');\nassert(r.length === 2, 'h1->h3 and h2->h4 are jumps (2 issues); h3->h2 is fine. Got ' + r.length);\nd.body.innerHTML = '<h1>a</h1><h2>b</h2><h3>c</h3><h2>d</h2>';\nassert(auditPage(d).filter(i => i.rule === 'heading-order').length === 0, 'a well ordered outline has no issues');"
+     },
+     {
+      "name": "clean pages have no issues and issues have shape",
+      "check": "const d = document.implementation.createHTMLDocument('t');\nd.documentElement.setAttribute('lang', 'en');\nd.body.innerHTML = '<h1>a</h1><label for=\"n\">Name</label><input id=\"n\"><img src=\"x.png\" alt=\"x\">';\nassert(auditPage(d).length === 0, 'a clean document should return []');\nd.body.innerHTML = '<h1>a</h1><img src=\"x.png\">';\nconst i = auditPage(d)[0];\nassert(i && typeof i.rule === 'string' && typeof i.message === 'string', 'each issue needs string rule and message');"
+     },
+     {
+      "name": "checkBudget",
+      "check": "const v = checkBudget({ jsKb: 210, lcpMs: 2500, imgKb: 90 }, { jsKb: 170, lcpMs: 2500, imgKb: 100, clsX: 1 });\nassert(v.length === 1, 'only jsKb is over its budget (equal is a pass, missing metrics are ignored); got ' + JSON.stringify(v));\nassert(v[0].metric === 'jsKb' && v[0].actual === 210 && v[0].limit === 170, 'violation shape is {metric, actual, limit}');\nassert(checkBudget({}, { a: 1 }).length === 0, 'no metrics, no violations');"
+     },
+     {
+      "name": "renderReport lists issues",
+      "check": "renderReport([{ rule: 'img-alt', message: 'Missing alt' }, { rule: 'html-lang', message: 'No lang' }]);\nconst items = document.querySelectorAll('#report ul li');\nassert(items.length === 2, 'expected 2 list items inside #report ul, found ' + items.length);\nassert(text(items[0]) === 'img-alt: Missing alt', 'item text should be \"rule: message\", got ' + text(items[0]));\nrenderReport([]);\nassert(document.querySelectorAll('#report li').length === 0, 'no list when there are no issues');\nassert(text('#report') === 'No issues found', 'empty report should say \"No issues found\"');"
+     }
+    ],
+    "required": false,
+    "order": 2
+   },
+   {
+    "id": "webf-ex-major-task-core",
+    "chapterId": "webf-major-project",
+    "title": "Major project: the Team Task Manager domain core",
+    "instructions": "## Task\n\nImplement the pure domain core of the Team Task Manager. A task is `{ id, teamId, ownerId, assigneeId, title, status, priority, dueDate, createdAt }`. Statuses: `todo`, `in_progress`, `done`. Priorities: `low`, `medium`, `high`. `dueDate` is `'YYYY-MM-DD'` or `null`; `createdAt` is a number.\n\n**`validateTask(input)`** returns an errors object (empty when valid):\n- `title`: required string, non-blank after trimming, at most 100 characters: `'Title is required'` / `'Title must be 100 characters or fewer'`.\n- `priority`, if present: must be low, medium or high: `'Invalid priority'`.\n- `dueDate`, if not `undefined` or `null`: must match `YYYY-MM-DD` and be a real calendar date: `'Invalid due date'`.\n\n**`transitionTask(task, to)`** returns a **new** task with `status: to`. Allowed: `todo -> in_progress`, `in_progress -> todo`, `in_progress -> done`, `done -> in_progress`. Anything else throws `Error('Invalid transition: FROM -> TO')` (for example `Invalid transition: todo -> done`).\n\n**`can(user, action, task)`**: default deny. No user or task, or different `teamId`: false. `admin`: all. `viewer`: `'task:read'`. `member`: read and create always; update if owner or assignee; delete only if owner.\n\n**`queryTasks(tasks, options)`** returns `{ items, total, page, pageSize, totalPages }`. Options (all optional): `status`, `assigneeId`, `q` (case-insensitive title substring), `sort` (`'created'` newest first, the default; `'priority'` high first; `'due'` earliest first with no-due-date tasks last), `page` (default 1), `pageSize` (default 10). Ties are broken by `id` ascending. `total` is the count after filtering and before paging; `totalPages` is at least 1. Do not mutate the input array.",
+    "language": "javascript",
+    "starter": "const STATUSES = ['todo', 'in_progress', 'done'];\nconst PRIORITIES = ['low', 'medium', 'high'];\nconst TRANSITIONS = {\n  todo: ['in_progress'],\n  in_progress: ['todo', 'done'],\n  done: ['in_progress'],\n};\n\nfunction validateTask(input) {\n  const errors = {};\n  // TODO: title, priority, dueDate\n  return errors;\n}\n\nfunction transitionTask(task, to) {\n  // TODO: check TRANSITIONS, throw Error('Invalid transition: a -> b'), return a copy\n  return task;\n}\n\nfunction can(user, action, task) {\n  // TODO\n  return false;\n}\n\nfunction queryTasks(tasks, options = {}) {\n  // TODO: filter, sort a COPY, paginate\n  return { items: [], total: 0, page: 1, pageSize: 10, totalPages: 1 };\n}\n",
+    "solution": "const STATUSES = ['todo', 'in_progress', 'done'];\nconst PRIORITIES = ['low', 'medium', 'high'];\nconst TRANSITIONS = {\n  todo: ['in_progress'],\n  in_progress: ['todo', 'done'],\n  done: ['in_progress'],\n};\n\nfunction validDate(s) {\n  if (typeof s !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(s)) return false;\n  const [y, m, d] = s.split('-').map(Number);\n  const dt = new Date(Date.UTC(y, m - 1, d));\n  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;\n}\n\nfunction validateTask(input) {\n  const errors = {};\n  const t = input && input.title;\n  if (typeof t !== 'string' || t.trim() === '') errors.title = 'Title is required';\n  else if (t.trim().length > 100) errors.title = 'Title must be 100 characters or fewer';\n  if (input && input.priority !== undefined && !PRIORITIES.includes(input.priority)) errors.priority = 'Invalid priority';\n  if (input && input.dueDate !== undefined && input.dueDate !== null && !validDate(input.dueDate)) errors.dueDate = 'Invalid due date';\n  return errors;\n}\n\nfunction transitionTask(task, to) {\n  if (!(TRANSITIONS[task.status] || []).includes(to)) {\n    throw new Error('Invalid transition: ' + task.status + ' -> ' + to);\n  }\n  return { ...task, status: to };\n}\n\nfunction can(user, action, task) {\n  if (!user || !task || user.teamId !== task.teamId) return false;\n  if (user.role === 'admin') return true;\n  if (user.role === 'viewer') return action === 'task:read';\n  if (user.role === 'member') {\n    if (action === 'task:read' || action === 'task:create') return true;\n    if (action === 'task:update') return task.ownerId === user.id || task.assigneeId === user.id;\n    if (action === 'task:delete') return task.ownerId === user.id;\n  }\n  return false;\n}\n\nfunction queryTasks(tasks, options = {}) {\n  const { status, assigneeId, q, sort = 'created' } = options;\n  const pageSize = options.pageSize || 10;\n  const needle = q ? String(q).toLowerCase() : '';\n  let list = tasks.filter(t =>\n    (status === undefined || t.status === status) &&\n    (assigneeId === undefined || t.assigneeId === assigneeId) &&\n    (!needle || t.title.toLowerCase().includes(needle))\n  );\n  const rank = { high: 0, medium: 1, low: 2 };\n  const by = {\n    created: (a, b) => b.createdAt - a.createdAt,\n    priority: (a, b) => rank[a.priority] - rank[b.priority],\n    due: (a, b) => {\n      if (a.dueDate === b.dueDate) return 0;\n      if (!a.dueDate) return 1;\n      if (!b.dueDate) return -1;\n      return a.dueDate < b.dueDate ? -1 : 1;\n    },\n  }[sort] || ((a, b) => b.createdAt - a.createdAt);\n  list = [...list].sort((a, b) => by(a, b) || a.id - b.id);\n  const total = list.length;\n  const totalPages = Math.max(1, Math.ceil(total / pageSize));\n  const page = Math.max(1, options.page || 1);\n  return { items: list.slice((page - 1) * pageSize, page * pageSize), total, page, pageSize, totalPages };\n}\n",
+    "hints": [
+     "Use a TRANSITIONS lookup: throw unless TRANSITIONS[task.status] includes the target.",
+     "Validate dates by parsing with Date.UTC and checking year, month and day round-trip (so 2025-02-30 fails).",
+     "Copy before sorting: [...list].sort(...). Chain comparators with `cmp(a,b) || a.id - b.id`.",
+     "Paging: slice((page-1)*pageSize, page*pageSize); totalPages = Math.max(1, Math.ceil(total / pageSize))."
+    ],
+    "tests": [
+     {
+      "name": "validateTask title rules",
+      "check": "assert(Object.keys(validateTask({ title: 'Ship it' })).length === 0, 'a valid task has no errors');\nassert(validateTask({ title: '   ' }).title === 'Title is required', 'blank title');\nassert(validateTask({}).title === 'Title is required' && validateTask(null).title === 'Title is required', 'missing input must not crash');\nassert(validateTask({ title: 'x'.repeat(101) }).title === 'Title must be 100 characters or fewer', 'too long');\nassert(!validateTask({ title: 'x'.repeat(100) }).title, '100 characters is allowed');"
+     },
+     {
+      "name": "validateTask priority and due date",
+      "check": "assert(validateTask({ title: 'a', priority: 'urgent' }).priority === 'Invalid priority', 'unknown priority');\nassert(!validateTask({ title: 'a', priority: 'high' }).priority && !validateTask({ title: 'a' }).priority, 'valid or missing priority is fine');\nassert(validateTask({ title: 'a', dueDate: '2025-02-30' }).dueDate === 'Invalid due date', '2025-02-30 is not a real date');\nassert(validateTask({ title: 'a', dueDate: '12/05/2025' }).dueDate === 'Invalid due date', 'wrong format');\nassert(!validateTask({ title: 'a', dueDate: '2024-02-29' }).dueDate, 'leap day 2024-02-29 is valid');\nassert(!validateTask({ title: 'a', dueDate: null }).dueDate, 'null due date is allowed');"
+     },
+     {
+      "name": "allowed transitions return a new task",
+      "check": "const t = { id: 1, status: 'todo', title: 'a' };\nconst n = transitionTask(t, 'in_progress');\nassert(n.status === 'in_progress' && n !== t && t.status === 'todo', 'must return a copy and leave the original alone');\nassert(n.title === 'a' && n.id === 1, 'other fields are kept');\nassert(transitionTask(n, 'done').status === 'done', 'in_progress -> done');\nassert(transitionTask({ status: 'done' }, 'in_progress').status === 'in_progress', 'done can be reopened');\nassert(transitionTask({ status: 'in_progress' }, 'todo').status === 'todo', 'in_progress -> todo');"
+     },
+     {
+      "name": "invalid transitions throw",
+      "check": "let msg = '';\ntry { transitionTask({ status: 'todo' }, 'done'); } catch (e) { msg = e.message; }\nassert(msg === 'Invalid transition: todo -> done', 'expected the documented error message, got \"' + msg + '\"');\nlet threw = false;\ntry { transitionTask({ status: 'done' }, 'todo'); } catch (e) { threw = true; }\nassert(threw, 'done -> todo is not allowed');\nthrew = false;\ntry { transitionTask({ status: 'todo' }, 'archived'); } catch (e) { threw = true; }\nassert(threw, 'unknown target status must throw');"
+     },
+     {
+      "name": "can: team boundary and roles",
+      "check": "const task = { teamId: 1, ownerId: 5, assigneeId: 6 };\nassert(can(null, 'task:read', task) === false && can({ id: 1, role: 'admin', teamId: 1 }, 'task:read', null) === false, 'missing user or task is denied');\nassert(can({ id: 1, role: 'admin', teamId: 2 }, 'task:read', task) === false, 'other team is denied, even for admins');\nassert(can({ id: 1, role: 'admin', teamId: 1 }, 'task:delete', task) === true, 'admin can do everything in the team');\nconst v = { id: 5, role: 'viewer', teamId: 1 };\nassert(can(v, 'task:read', task) && !can(v, 'task:update', task) && !can(v, 'task:delete', task), 'viewer: read only');"
+     },
+     {
+      "name": "can: member ownership rules",
+      "check": "const task = { teamId: 1, ownerId: 5, assigneeId: 6 };\nconst m = id => ({ id, role: 'member', teamId: 1 });\nassert(can(m(9), 'task:read', task) && can(m(9), 'task:create', { teamId: 1 }), 'members read and create');\nassert(can(m(5), 'task:update', task) && can(m(6), 'task:update', task) && !can(m(9), 'task:update', task), 'update: owner or assignee only');\nassert(can(m(5), 'task:delete', task) && !can(m(6), 'task:delete', task), 'delete: owner only');\nassert(!can(m(5), 'task:explode', task) && !can({ id: 5, role: 'guest', teamId: 1 }, 'task:read', task), 'unknown action or role is denied');"
+     },
+     {
+      "name": "queryTasks filters",
+      "check": "const tasks = [\n  { id: 1, title: 'Write docs', status: 'todo', assigneeId: 1, priority: 'low', dueDate: null, createdAt: 1 },\n  { id: 2, title: 'Fix login BUG', status: 'done', assigneeId: 2, priority: 'high', dueDate: null, createdAt: 2 },\n  { id: 3, title: 'Fix docs link', status: 'todo', assigneeId: 2, priority: 'medium', dueDate: null, createdAt: 3 },\n];\nconst ids = o => queryTasks(tasks, o).items.map(t => t.id).sort().join();\nassert(ids({ status: 'todo' }) === '1,3', 'status filter, got ' + ids({ status: 'todo' }));\nassert(ids({ assigneeId: 2 }) === '2,3', 'assignee filter');\nassert(ids({ q: 'BUG' }) === '2' && ids({ q: 'docs' }) === '1,3', 'q is a case-insensitive title search');\nassert(ids({ status: 'todo', assigneeId: 2, q: 'fix' }) === '3', 'filters combine with AND');\nassert(queryTasks(tasks, { status: 'todo' }).total === 2, 'total counts filtered tasks');"
+     },
+     {
+      "name": "queryTasks sorting",
+      "check": "const tasks = [\n  { id: 1, title: 'a', status: 'todo', priority: 'low', dueDate: '2025-03-01', createdAt: 10 },\n  { id: 2, title: 'b', status: 'todo', priority: 'high', dueDate: null, createdAt: 30 },\n  { id: 3, title: 'c', status: 'todo', priority: 'high', dueDate: '2025-01-15', createdAt: 20 },\n  { id: 4, title: 'd', status: 'todo', priority: 'medium', dueDate: '2025-02-01', createdAt: 20 },\n];\nconst ids = o => queryTasks(tasks, o).items.map(t => t.id).join();\nassert(ids({}) === '2,3,4,1', 'default is newest first with ties by id; got ' + ids({}));\nassert(ids({ sort: 'priority' }) === '2,3,4,1', 'priority: high first, ties by id; got ' + ids({ sort: 'priority' }));\nassert(ids({ sort: 'due' }) === '3,4,1,2', 'due: earliest first, no date last; got ' + ids({ sort: 'due' }));\nassert(tasks[0].id === 1 && tasks[1].id === 2, 'the input array must not be reordered');"
+     },
+     {
+      "name": "queryTasks pagination",
+      "check": "const tasks = Array.from({ length: 25 }, (_, i) => ({ id: i + 1, title: 't' + i, status: 'todo', priority: 'low', dueDate: null, createdAt: i + 1 }));\nconst p1 = queryTasks(tasks, { sort: 'created', page: 1, pageSize: 10 });\nassert(p1.items.length === 10 && p1.total === 25 && p1.totalPages === 3, 'page 1 of 3 with 10 items, got ' + JSON.stringify({ n: p1.items.length, t: p1.total, p: p1.totalPages }));\nassert(p1.items[0].id === 25, 'newest first on page 1');\nconst p3 = queryTasks(tasks, { page: 3, pageSize: 10 });\nassert(p3.items.length === 5 && p3.page === 3 && p3.pageSize === 10, 'last page has the remainder');\nconst d = queryTasks(tasks);\nassert(d.page === 1 && d.pageSize === 10 && d.items.length === 10, 'defaults are page 1 and pageSize 10');"
+     },
+     {
+      "name": "queryTasks empty results",
+      "check": "const r = queryTasks([], {});\nassert(r.items.length === 0 && r.total === 0 && r.totalPages === 1, 'an empty result still has totalPages 1, got ' + JSON.stringify(r));\nconst none = queryTasks([{ id: 1, title: 'a', status: 'todo', priority: 'low', dueDate: null, createdAt: 1 }], { status: 'done' });\nassert(none.total === 0 && none.items.length === 0, 'no matches gives no items');"
+     }
+    ],
+    "required": true,
+    "order": 1
+   },
+   {
+    "id": "webf-ex-stretch-board-summary",
+    "chapterId": "webf-major-project",
+    "title": "Stretch: a board summary for the dashboard",
+    "instructions": "## Task\n\nThe dashboard header needs a summary of the board. Write **`boardSummary(tasks, today)`** where `today` is a `'YYYY-MM-DD'` string (injected so the function is deterministic).\n\nReturn `{ byStatus, overdueIds, completionRate, nextDue }`:\n\n- `byStatus`: `{ todo, in_progress, done }` counts (all three keys always present).\n- `overdueIds`: ids of tasks that are **not done** and whose `dueDate` is before `today` (strictly earlier), sorted ascending.\n- `completionRate`: percentage of tasks that are done, rounded to the nearest whole number; `0` when there are no tasks.\n- `nextDue`: the task (the object) that is not done with the earliest `dueDate` that is on or after `today`; ties go to the lower id; `null` if there is none.\n\nDate strings in `YYYY-MM-DD` form compare correctly as plain strings. Do not modify the input.",
+    "language": "javascript",
+    "starter": "function boardSummary(tasks, today) {\n  // TODO\n  return { byStatus: {}, overdueIds: [], completionRate: 0, nextDue: null };\n}\n",
+    "solution": "function boardSummary(tasks, today) {\n  const byStatus = { todo: 0, in_progress: 0, done: 0 };\n  tasks.forEach(t => { if (t.status in byStatus) byStatus[t.status]++; });\n  const open = tasks.filter(t => t.status !== 'done' && t.dueDate);\n  const overdueIds = open.filter(t => t.dueDate < today).map(t => t.id).sort((a, b) => a - b);\n  const upcoming = open\n    .filter(t => t.dueDate >= today)\n    .sort((a, b) => (a.dueDate < b.dueDate ? -1 : a.dueDate > b.dueDate ? 1 : a.id - b.id));\n  const completionRate = tasks.length ? Math.round((byStatus.done / tasks.length) * 100) : 0;\n  return { byStatus, overdueIds, completionRate, nextDue: upcoming[0] || null };\n}\n",
+    "hints": [
+     "Start byStatus as { todo: 0, in_progress: 0, done: 0 } and increment.",
+     "Open tasks with a due date: filter status !== \"done\" && dueDate.",
+     "Copy before sorting (filter already creates a copy).",
+     "Math.round(done / total * 100), guarding total === 0."
+    ],
+    "tests": [
+     {
+      "name": "counts by status",
+      "check": "const s = boardSummary([{ id: 1, status: 'todo' }, { id: 2, status: 'done' }, { id: 3, status: 'done' }], '2025-01-01');\nassert(s.byStatus.todo === 1 && s.byStatus.done === 2 && s.byStatus.in_progress === 0, 'byStatus should have all three keys, got ' + JSON.stringify(s.byStatus));"
+     },
+     {
+      "name": "overdue tasks",
+      "check": "const tasks = [\n  { id: 3, status: 'todo', dueDate: '2025-01-01' },\n  { id: 1, status: 'in_progress', dueDate: '2024-12-31' },\n  { id: 2, status: 'done', dueDate: '2024-01-01' },\n  { id: 4, status: 'todo', dueDate: null },\n];\nconst s = boardSummary(tasks, '2025-01-02');\nassert(s.overdueIds.join() === '1,3', 'overdue = not done and due before today, sorted; got ' + s.overdueIds.join());\nassert(boardSummary([{ id: 9, status: 'todo', dueDate: '2025-01-02' }], '2025-01-02').overdueIds.length === 0, 'due today is not overdue');"
+     },
+     {
+      "name": "completion rate",
+      "check": "assert(boardSummary([], '2025-01-01').completionRate === 0, 'no tasks gives 0');\nconst t = [{ id: 1, status: 'done' }, { id: 2, status: 'todo' }, { id: 3, status: 'todo' }];\nassert(boardSummary(t, '2025-01-01').completionRate === 33, 'one of three is 33 percent');\nassert(boardSummary([{ id: 1, status: 'done' }, { id: 2, status: 'done' }, { id: 3, status: 'todo' }], 'x').completionRate === 67, 'two of three rounds to 67');"
+     },
+     {
+      "name": "next due task",
+      "check": "const tasks = [\n  { id: 5, status: 'todo', dueDate: '2025-03-01' },\n  { id: 2, status: 'todo', dueDate: '2025-02-01' },\n  { id: 1, status: 'todo', dueDate: '2025-02-01' },\n  { id: 3, status: 'done', dueDate: '2025-01-10' },\n  { id: 4, status: 'todo', dueDate: '2024-12-01' },\n];\nconst before = JSON.stringify(tasks);\nconst s = boardSummary(tasks, '2025-01-05');\nassert(s.nextDue && s.nextDue.id === 1, 'next due is the earliest upcoming open task, ties to lower id; got ' + JSON.stringify(s.nextDue));\nassert(JSON.stringify(tasks) === before, 'do not modify the input');\nassert(boardSummary([{ id: 1, status: 'done', dueDate: '2030-01-01' }], '2025-01-05').nextDue === null, 'no open upcoming task gives null');"
+     }
+    ],
+    "required": false,
+    "order": 2
+   }
+  ],
+  "questions": [
+   {
+    "id": "webf-q-jsx-class",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "Which attribute name do you use in JSX to set a CSS class on an element?",
+    "options": [
+     "className",
+     "class",
+     "cssClass",
+     "classList"
+    ],
+    "correct": "a",
+    "explanation": "JSX is JavaScript, and class is a reserved word, so React uses className. The same reason gives htmlFor instead of for.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-props-readonly",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "A child component receives a prop `user`. What is the correct way to change it?",
+    "options": [
+     "Assign to props.user inside the child",
+     "Call Object.assign(props, { user: newUser })",
+     "Ask the parent to change it, for example by calling a callback prop that updates the parent state",
+     "Use document.querySelector to overwrite the value"
+    ],
+    "correct": "c",
+    "explanation": "Props are read-only inputs. Data flows down and changes are requested by calling functions that the parent passed in.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-state-snapshot",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "Inside one render, what does this log after the click handler runs?\n\nconst [count, setCount] = useState(0);\nfunction handle() { setCount(count + 1); console.log(count); }",
+    "options": [
+     "1, because setCount updates the variable immediately",
+     "0, because state is a snapshot for that render",
+     "undefined, because setCount returns nothing",
+     "It depends on the browser"
+    ],
+    "correct": "b",
+    "explanation": "The variable count holds the value from this render and does not change. The new value appears in the next render.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-updater-fn",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "After one click, how much does count grow?\n\nsetCount(c => c + 1);\nsetCount(c => c + 1);",
+    "options": [
+     "By 1, because the second call is ignored",
+     "By 0, because the calls cancel out",
+     "By 2 only if you also call useEffect",
+     "By 2, because each updater receives the latest pending value"
+    ],
+    "correct": "d",
+    "explanation": "Updater functions are queued and each receives the result of the previous one. With setCount(count + 1) twice you would only get +1.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-mutation-bug",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "Why does this fail to update the screen?\n\ntodos.push(newTodo);\nsetTodos(todos);",
+    "options": [
+     "The same array reference is passed back, so React sees no change",
+     "push is not allowed on arrays in React",
+     "setTodos only accepts objects, not arrays",
+     "The key prop is missing"
+    ],
+    "correct": "a",
+    "explanation": "React compares references to decide whether state changed. Create a new array with [...todos, newTodo] instead.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-keys-index",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "Why is using the array index as key risky for a list where items can be removed or reordered?",
+    "options": [
+     "Index keys make React throw an error",
+     "Index keys are slower to compute than ids",
+     "Keys identify component instances, so state can stick to the wrong row when indexes shift",
+     "Index keys are not allowed to be numbers"
+    ],
+    "correct": "c",
+    "explanation": "React uses keys to match old and new elements. If a row moves but its index key stays, its internal state (such as a typed input) stays at the old position.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-derived-state",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "A component stores `items` in state and also `itemCount` in state, updating both. What is the best fix?",
+    "options": [
+     "Wrap itemCount in useEffect so it syncs",
+     "Remove itemCount from state and compute items.length during render",
+     "Store both in a ref so they never diverge",
+     "Keep both but add a comment to update them together"
+    ],
+    "correct": "b",
+    "explanation": "Derived values should be calculated, not stored. Two copies of one fact can drift apart; a calculation cannot.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-effect-deps",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "What does an empty dependency array do?\n\nuseEffect(() => { doSomething(); }, []);",
+    "options": [
+     "Runs the effect after every render",
+     "Never runs the effect",
+     "Runs the effect before the first render",
+     "Runs the effect after the first render only (and cleanup on unmount)"
+    ],
+    "correct": "d",
+    "explanation": "[] means there are no reactive values, so React only runs the effect on mount. In Strict Mode development it runs twice on purpose to check cleanup.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-effect-cleanup",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "What is the main purpose of the function returned from useEffect?",
+    "options": [
+     "To stop or undo what the effect started, such as timers, listeners or requests",
+     "To return the value the component will render",
+     "To make the effect run again immediately",
+     "To skip the next render"
+    ],
+    "correct": "a",
+    "explanation": "Cleanup runs before the next effect and on unmount. It prevents leaks and stale responses overwriting fresh ones.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-effect-loop",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "What happens here?\n\nuseEffect(() => { setData({ ...data, seen: true }); }, [data]);",
+    "options": [
+     "It runs once because setData is stable",
+     "It runs twice only in production",
+     "An infinite loop, because each run creates a new object that changes data",
+     "It throws because data is undefined"
+    ],
+    "correct": "c",
+    "explanation": "The effect changes a value in its own dependency array, and a new object is never equal to the old one, so it re-triggers forever.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webf-q-effect-derived",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "A colleague writes an effect that copies filtered todos into a second state variable whenever todos or filter change. What is the best fix?",
+    "options": [
+     "Add more dependencies to the effect",
+     "Delete the effect and compute the filtered list in the render body",
+     "Move the effect into a custom hook",
+     "Use useContext to share the second state"
+    ],
+    "correct": "b",
+    "explanation": "Filtering is a calculation on existing data, not a side effect. Computing it during render avoids an extra render and stale values.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webf-q-context-use",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "Which problem is context best suited to solve?",
+    "options": [
+     "Speeding up every component render",
+     "Replacing props for all parent-child communication",
+     "Storing data permanently across browser sessions",
+     "Passing app-wide, slow-changing values such as the current user or theme to deep descendants"
+    ],
+    "correct": "d",
+    "explanation": "Context removes prop drilling for shared values. Every consumer re-renders when the value changes, so it is not ideal for fast-changing data.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-reducer-pure",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "Which statement about a reducer is true?",
+    "options": [
+     "It is a pure function of (state, action) that returns new state without side effects",
+     "It may call fetch to save data before returning",
+     "It should modify the state object directly for speed",
+     "It runs only once when the component mounts"
+    ],
+    "correct": "a",
+    "explanation": "Reducers must be pure: same inputs, same output, no mutation, no I/O. That makes them easy to test and safe for React to call twice in Strict Mode.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-reducer-output",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "What does this print?\n\nconst r = (s, a) => a.type === \"inc\" ? { ...s, n: s.n + 1 } : s;\nconst s0 = { n: 1 };\nconst s1 = r(s0, { type: \"inc\" });\nconsole.log(s0.n, s1.n, r(s1, { type: \"x\" }) === s1);",
+    "options": [
+     "2 2 true",
+     "1 2 false",
+     "1 2 true",
+     "1 1 true"
+    ],
+    "correct": "c",
+    "explanation": "The spread creates a new object so s0 stays at 1. An unknown action returns the same object, so the reference comparison is true.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-custom-hook",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "What makes a function a custom hook?",
+    "options": [
+     "It is exported as default from its file",
+     "Its name starts with use and it calls other hooks to share stateful logic",
+     "It returns JSX",
+     "It is wrapped in React.memo"
+    ],
+    "correct": "b",
+    "explanation": "The use prefix lets React and the linter enforce the rules of hooks. Custom hooks share logic, not UI or state between components.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-money-cents",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "Why store prices as integer cents in a cart?",
+    "options": [
+     "Integers render faster in JSX",
+     "React cannot render decimal numbers",
+     "The browser rejects decimals in state",
+     "Floating point arithmetic gives rounding errors such as 0.1 + 0.2 !== 0.3"
+    ],
+    "correct": "d",
+    "explanation": "Whole numbers add exactly. Convert to a formatted string only when displaying.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-jsx-escape",
+    "chapterId": "webf-react",
+    "kind": "multiple_choice",
+    "prompt": "A user types <script>alert(1)</script> into a field and you render {comment} in JSX. What happens?",
+    "options": [
+     "It is shown as literal text because JSX escapes string values",
+     "The script runs because JSX inserts raw HTML",
+     "React removes the whole comment",
+     "The page crashes with a parse error"
+    ],
+    "correct": "a",
+    "explanation": "JSX escapes text by default. Only dangerouslySetInnerHTML injects raw HTML, which is why the name is a warning.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-http-safe",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "Which HTTP method should never change data on the server?",
+    "options": [
+     "POST",
+     "PUT",
+     "DELETE",
+     "GET"
+    ],
+    "correct": "d",
+    "explanation": "GET is defined as safe: clients, caches and crawlers may call it freely, so it must have no side effects.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-status-created",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "A POST request successfully creates a note. Which status code fits best?",
+    "options": [
+     "200 OK with an error field",
+     "201 Created",
+     "204 No Content",
+     "302 Found"
+    ],
+    "correct": "b",
+    "explanation": "201 tells the client a new resource exists. Returning the new resource in the body saves a second request.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-status-401-403",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "A signed-in user tries to delete another team member's project they have no rights to. What should the API return?",
+    "options": [
+     "403 Forbidden",
+     "401 Unauthorized",
+     "404 Not Found always",
+     "500 Internal Server Error"
+    ],
+    "correct": "a",
+    "explanation": "401 means the client is not authenticated. 403 means the server knows who they are and refuses. (Some APIs use 404 to hide existence, but 403 is the standard answer.)",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-params-query",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "Which is the right place for an optional filter such as \"only notes containing milk\"?",
+    "options": [
+     "A route param: /notes/:milk",
+     "The request body of a GET request",
+     "The query string: /notes?q=milk",
+     "A custom response header"
+    ],
+    "correct": "c",
+    "explanation": "Route params identify a resource; the query string refines a list; bodies carry data for create and update requests.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-middleware-order",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "Why does this route see req.body as undefined?\n\napp.post(\"/notes\", create);\napp.use(express.json());",
+    "options": [
+     "POST routes never have a body",
+     "express.json() is registered after the route, so it never parsed the body for it",
+     "express.json() only works with PUT",
+     "create must be declared async"
+    ],
+    "correct": "b",
+    "explanation": "Middleware and routes run in registration order. The body parser must be registered before the handlers that use req.body.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-middleware-next",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "What happens if a middleware neither sends a response nor calls next()?",
+    "options": [
+     "Express automatically calls next()",
+     "Express returns a 404",
+     "Express sends 200 with an empty body",
+     "The request hangs until the client times out"
+    ],
+    "correct": "d",
+    "explanation": "Express does not guess. The chain stops at that function and the client waits for a response that never comes.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-double-send",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "What error results from this handler?\n\napp.get(\"/x\", (req, res) => {\n  res.json({ a: 1 });\n  res.json({ b: 2 });\n});",
+    "options": [
+     "An error because headers cannot be set after the response was already sent",
+     "The second JSON overwrites the first silently",
+     "Express merges both objects",
+     "The client receives two responses"
+    ],
+    "correct": "a",
+    "explanation": "A response can be sent once. Use return res.json(...) in early-exit branches so the function stops.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-route-order",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "Given these routes, what does GET /notes/stats reach?\n\napp.get(\"/notes/:id\", getNote);\napp.get(\"/notes/stats\", stats);",
+    "options": [
+     "stats, because literals beat params",
+     "Both handlers in sequence",
+     "getNote with id \"stats\", because the first match wins",
+     "A 404, because the routes conflict"
+    ],
+    "correct": "c",
+    "explanation": "Express uses the first matching route. Register specific paths before parameterised ones.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-param-type",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "What type is req.params.id for the route /notes/:id when requesting /notes/42?",
+    "options": [
+     "The number 42",
+     "A string, \"42\"",
+     "A BigInt",
+     "An object with a value field"
+    ],
+    "correct": "b",
+    "explanation": "Everything parsed from the URL is a string. Convert and validate it, for example with Number.isInteger(Number(raw)).",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-error-mw",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "How does Express recognise an error-handling middleware?",
+    "options": [
+     "Its name ends with Error",
+     "It is registered with app.error()",
+     "It returns a Promise",
+     "It declares four parameters: (err, req, res, next)"
+    ],
+    "correct": "d",
+    "explanation": "Express inspects the function arity. Four parameters marks it as an error handler, and it is normally registered after all routes.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-error-leak",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "Why should the error handler send a generic message for 500 errors rather than err.message?",
+    "options": [
+     "Internal messages and stacks can reveal implementation details to attackers",
+     "Clients cannot parse long messages",
+     "err.message is always empty in Node",
+     "HTTP forbids bodies on 500 responses"
+    ],
+    "correct": "a",
+    "explanation": "Log the detailed error on the server and return something safe. Database errors can expose table names or queries.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-validate-whitelist",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "Which is the safest way to create a record from a request?",
+    "options": [
+     "Insert req.body directly for flexibility",
+     "Trust the client because the form has no such fields",
+     "Validate, then copy only the known fields from req.body into a new object",
+     "Insert req.body and delete fields that look dangerous afterwards"
+    ],
+    "correct": "c",
+    "explanation": "Attackers can send any JSON. Whitelisting prevents mass assignment, such as a client setting isAdmin or id.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-validate-id",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "What does Number(\"abc\") produce and how should the handler respond?",
+    "options": [
+     "0, so treat it as the first record",
+     "NaN, so respond 400 Bad Request for an invalid id",
+     "undefined, so respond 404",
+     "An exception, so respond 500"
+    ],
+    "correct": "b",
+    "explanation": "NaN is not an integer. Rejecting it early with 400 is better than passing it to the database layer.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-layers",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "In a routes/controllers/services structure, which layer should know about req and res?",
+    "options": [
+     "Only services",
+     "All three equally",
+     "Only the database layer",
+     "Controllers (and routes), but not services"
+    ],
+    "correct": "d",
+    "explanation": "Keeping HTTP details out of services makes business rules reusable and testable without mock requests.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-env-config",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "Where should a production database password live?",
+    "options": [
+     "In environment variables injected by the platform, never committed to Git",
+     "In a constant at the top of server.js",
+     "In a committed config.json for convenience",
+     "In a public GitHub gist"
+    ],
+    "correct": "a",
+    "explanation": "Config that varies by environment or is secret comes from the environment. Use a gitignored .env locally.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-mock-res-chain",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "Why must a mock res.status() return res in tests?",
+    "options": [
+     "Because status needs to be async",
+     "Because real handlers write res.status(201).json(obj), which chains on the returned object",
+     "Because json only works on the global object",
+     "It does not need to return anything"
+    ],
+    "correct": "b",
+    "explanation": "Express methods like status return the response object so calls can be chained. A mock that returns undefined would crash on .json.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-idempotent",
+    "chapterId": "webf-node-express",
+    "kind": "multiple_choice",
+    "prompt": "Which statement about DELETE /notes/5 is correct?",
+    "options": [
+     "It must always return 200 with the deleted note",
+     "It is unsafe and therefore cannot be repeated",
+     "It is idempotent: repeating it leaves the same server state",
+     "It is only valid inside a transaction"
+    ],
+    "correct": "c",
+    "explanation": "After the first delete the note is gone; further deletes change nothing more (they may return 404). That is what idempotent means.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webf-q-pk-fk",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "What does a foreign key constraint guarantee?",
+    "options": [
+     "A value must refer to an existing row in the other table",
+     "The column is automatically indexed and unique",
+     "The row is encrypted",
+     "The table can never be deleted"
+    ],
+    "correct": "a",
+    "explanation": "A foreign key lets the database reject rows that point to something that does not exist, keeping relationships consistent.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-left-join",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "A query lists tasks with their assignee email. Some tasks have no assignee and must still appear. Which join?",
+    "options": [
+     "JOIN users ON users.id = tasks.assignee_id",
+     "CROSS JOIN users",
+     "LEFT JOIN users ON users.id = tasks.assignee_id",
+     "RIGHT JOIN tasks ON 1 = 0"
+    ],
+    "correct": "c",
+    "explanation": "An inner JOIN drops rows without a match. LEFT JOIN keeps every task and fills user columns with NULL.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-index-why",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "Why add an index on tasks(project_id)?",
+    "options": [
+     "It makes INSERT faster",
+     "It lets the database find rows for a project without scanning the whole table",
+     "It enforces that project_id is unique",
+     "It encrypts the column"
+    ],
+    "correct": "b",
+    "explanation": "Indexes speed up lookups, joins and sorts on the indexed columns but cost extra storage and slower writes.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-where-missing",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "What does this statement do?\n\nUPDATE tasks SET status = 'done';",
+    "options": [
+     "Nothing, because WHERE is required",
+     "Updates only the first row",
+     "Raises a syntax error",
+     "Sets status to done for every row in tasks"
+    ],
+    "correct": "d",
+    "explanation": "Without WHERE the statement applies to all rows. Check the row count and use transactions when working by hand.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-injection-why",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "What is the root cause of SQL injection?",
+    "options": [
+     "User input is concatenated into the SQL text, so data is interpreted as code",
+     "The database stores passwords in plain text",
+     "Tables have no primary keys",
+     "The connection is not using HTTPS"
+    ],
+    "correct": "a",
+    "explanation": "Parameterised queries keep the command and the values separate, so input can never change the structure of the query.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-param-query",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "Which call is safe against injection?",
+    "options": [
+     "pool.query(`SELECT * FROM users WHERE email = '${email}'`)",
+     "pool.query(\"SELECT * FROM users WHERE email = $1\", [email])",
+     "pool.query(\"SELECT * FROM users WHERE email = '\" + email + \"'\")",
+     "pool.query(\"SELECT * FROM users WHERE email = \" + JSON.stringify(email))"
+    ],
+    "correct": "b",
+    "explanation": "Only the placeholder version sends the value separately from the SQL text. Manual quoting or escaping is easy to get wrong.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-dynamic-order",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "A user chooses the sort column from a dropdown. Placeholders cannot hold identifiers. What is the safest approach?",
+    "options": [
+     "Escape the quotes in the name and insert it",
+     "Use a placeholder anyway, it will work",
+     "Map the choice to a whitelist of allowed column names and reject everything else",
+     "Allow any string that is shorter than 20 characters"
+    ],
+    "correct": "c",
+    "explanation": "Identifiers cannot be bound as parameters, so only a fixed list of known-good names may be placed in the query text.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webf-q-migration",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "Why commit migration files to Git?",
+    "options": [
+     "They make queries run faster",
+     "They replace the need for backups",
+     "They store user data safely",
+     "Every environment applies the same ordered schema changes"
+    ],
+    "correct": "d",
+    "explanation": "Migrations make schema history reproducible and reviewable, and let CI and production match a developer database.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-password-hash",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "Which is the right way to store a password?",
+    "options": [
+     "A slow salted hash from bcrypt or argon2",
+     "Encrypted with AES so it can be recovered",
+     "A plain SHA-256 hash",
+     "Base64 encoded"
+    ],
+    "correct": "a",
+    "explanation": "Password storage should be one-way and deliberately expensive to brute force. Encryption is reversible and fast hashes are cheap for attackers.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-login-message",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "Why should login return the same message for a wrong email and a wrong password?",
+    "options": [
+     "To keep the response smaller",
+     "To avoid revealing which email addresses have accounts",
+     "Because the database cannot tell the difference",
+     "Because bcrypt requires it"
+    ],
+    "correct": "b",
+    "explanation": "Different messages allow account enumeration. Use one generic message and similar timing.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-jwt-secret",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "Which statement about a JWT is true?",
+    "options": [
+     "The payload is encrypted with the secret",
+     "It cannot expire",
+     "Its payload can be read by anyone who has the token; the signature only proves it was not altered",
+     "It can safely hold the user password"
+    ],
+    "correct": "c",
+    "explanation": "JWTs are signed, not encrypted. Keep sensitive data out of them and use short expiry times.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-cookie-flags",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "Which cookie attribute stops page JavaScript from reading the cookie?",
+    "options": [
+     "Secure",
+     "SameSite=None",
+     "Path=/",
+     "HttpOnly"
+    ],
+    "correct": "d",
+    "explanation": "HttpOnly hides the cookie from document.cookie, so an XSS bug cannot read a session id directly. Secure only restricts to HTTPS.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-idor",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "A member calls DELETE /tasks/9 and the server deletes it without checking the task belongs to their team. What is this flaw?",
+    "options": [
+     "Broken access control (an insecure direct object reference)",
+     "Cross-site scripting",
+     "SQL injection",
+     "A CORS misconfiguration"
+    ],
+    "correct": "a",
+    "explanation": "Knowing an id must never be enough. The server must load the resource and verify the caller is allowed to act on it.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-frontend-auth",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "A button is hidden in the UI for viewers. Is the delete action now protected?",
+    "options": [
+     "Yes, because hidden elements cannot be clicked",
+     "No, the API must check permissions itself because anyone can call it directly",
+     "Yes, if the button has a disabled attribute",
+     "Yes, if the route uses HTTPS"
+    ],
+    "correct": "b",
+    "explanation": "Client code is under the user's control. Hiding controls is usability; enforcement belongs on the server.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-xss-fix",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "User comments are inserted with element.innerHTML = comment. What is the best fix?",
+    "options": [
+     "Lowercase the comment",
+     "Remove only the word script",
+     "Assign element.textContent = comment, or escape the text before inserting",
+     "Set the cookie to Secure"
+    ],
+    "correct": "c",
+    "explanation": "textContent never parses HTML. Filtering particular words is fragile because attackers have many other payloads such as img onerror.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-csrf",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "Which measure most directly helps against CSRF on a cookie-based session?",
+    "options": [
+     "Hashing the session id",
+     "Using a longer password",
+     "Compressing responses",
+     "SameSite cookies plus a CSRF token on state-changing requests"
+    ],
+    "correct": "d",
+    "explanation": "CSRF abuses the browser attaching cookies automatically. SameSite and tokens ensure the request really came from your site.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-cors-meaning",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "What does CORS actually control?",
+    "options": [
+     "Whether the browser lets a page from another origin read a response from your API",
+     "Whether curl can call your API",
+     "Whether your API uses HTTPS",
+     "How many requests a user can make"
+    ],
+    "correct": "a",
+    "explanation": "CORS is enforced by browsers. It is not authentication and does not stop non-browser clients.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webf-q-rate-429",
+    "chapterId": "webf-db-auth-security",
+    "kind": "multiple_choice",
+    "prompt": "Which response fits a client that exceeded its rate limit?",
+    "options": [
+     "401 Unauthorized",
+     "429 Too Many Requests, ideally with a Retry-After header",
+     "200 with an empty list",
+     "500 Internal Server Error"
+    ],
+    "correct": "b",
+    "explanation": "429 tells clients to slow down and when to retry; the other codes have different meanings.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-pyramid",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Why should most of your automated tests be unit tests?",
+    "options": [
+     "They are fast and cheap, so you can run many of them on every change",
+     "They test the whole system most realistically",
+     "They never need to be updated",
+     "They replace the need for integration tests"
+    ],
+    "correct": "a",
+    "explanation": "The pyramid balances cost and confidence. Unit tests give quick feedback; higher levels verify that the pieces work together.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-e2e-use",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "When is an end-to-end test the right tool?",
+    "options": [
+     "To check every edge case of a string helper",
+     "To verify the return value of a reducer",
+     "To verify a critical user journey such as sign-in and creating a task in a real browser",
+     "To replace all unit tests"
+    ],
+    "correct": "c",
+    "explanation": "E2E tests are slow and can be flaky, so reserve them for a few essential flows. Edge cases belong in unit tests.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-behaviour",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Which test is better design?",
+    "options": [
+     "One that asserts getTotal called the private helper roundCents exactly once",
+     "One that asserts the output of getTotal() for a given cart",
+     "One that only checks getTotal is defined",
+     "One that copies the implementation into the test"
+    ],
+    "correct": "b",
+    "explanation": "Testing behaviour lets you refactor internals freely. Asserting on implementation details makes tests break when nothing is wrong.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-deterministic",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "A cache test is flaky because it waits for real time. What is the best fix?",
+    "options": [
+     "Add a longer setTimeout to the test",
+     "Run the test twice and accept either result",
+     "Remove the expiry feature",
+     "Inject a clock function and advance a fake time in the test"
+    ],
+    "correct": "d",
+    "explanation": "Dependencies on time, randomness and network should be injected so tests are deterministic and fast.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-red-green",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Why deliberately break the code after writing a new test?",
+    "options": [
+     "To confirm the test can actually fail, so it is checking something",
+     "To increase coverage numbers",
+     "To make the CI run faster",
+     "To test the test framework itself"
+    ],
+    "correct": "a",
+    "explanation": "A test that cannot fail gives false confidence. Seeing it go red proves it detects the bug it was written for.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-supertest",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Why split buildApp() from the file that calls app.listen()?",
+    "options": [
+     "listen() can only be called once per project",
+     "Express forbids routes in the same file as listen",
+     "Tests can import the app and call it in memory without opening a port",
+     "It makes the server respond faster"
+    ],
+    "correct": "c",
+    "explanation": "A separate factory makes the app easy to test and to reuse with different configuration.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-npm-ci",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Why does a CI pipeline use npm ci instead of npm install?",
+    "options": [
+     "It installs faster by skipping dependencies",
+     "It installs exactly the versions in package-lock.json for reproducible builds",
+     "It upgrades every package to the latest version",
+     "It only installs devDependencies"
+    ],
+    "correct": "b",
+    "explanation": "npm ci is strict: it fails if the lock file and package.json disagree and never rewrites the lock file.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-ci-secrets",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Where should a deploy token used by a GitHub Actions workflow be stored?",
+    "options": [
+     "Directly in the workflow YAML file",
+     "In a committed .env file",
+     "In the README for the team",
+     "In the repository secrets settings, referenced as ${{ secrets.NAME }}"
+    ],
+    "correct": "d",
+    "explanation": "Anything committed is visible in history. Secrets are stored encrypted by the platform and injected at run time.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-lcp",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "What does Largest Contentful Paint (LCP) measure?",
+    "options": [
+     "How long the main content takes to appear",
+     "How much the layout shifts after loading",
+     "How quickly the page responds to clicks",
+     "The total size of the JavaScript bundle"
+    ],
+    "correct": "a",
+    "explanation": "LCP is a loading metric; INP measures responsiveness and CLS measures visual stability.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-cls-fix",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Images cause the page to jump when they load. What is the simplest fix?",
+    "options": [
+     "Lazy-load all images above the fold",
+     "Give the images width and height attributes so space is reserved",
+     "Convert the images to PNG",
+     "Remove the alt text"
+    ],
+    "correct": "b",
+    "explanation": "Reserving space stops content from moving when the image arrives, which lowers Cumulative Layout Shift.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-lazy-loading",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "What does React.lazy with dynamic import() achieve?",
+    "options": [
+     "The component renders twice as fast",
+     "The component is cached forever",
+     "The component code is split into a separate file and loaded when first needed",
+     "The component runs on the server only"
+    ],
+    "correct": "c",
+    "explanation": "Code splitting reduces the initial bundle, so the first load downloads less JavaScript.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-cache-control",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Which caching strategy suits app.3f9c1a.js, a build file with a content hash in its name?",
+    "options": [
+     "Cache-Control: no-store",
+     "Cache-Control: no-cache on every request",
+     "No caching header at all",
+     "Cache-Control: public, max-age=31536000, immutable"
+    ],
+    "correct": "d",
+    "explanation": "When content changes the filename changes, so the old URL can be cached for a year. The HTML that points to it should be revalidated.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-alt-empty",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "What does alt=\"\" on an image tell assistive technology?",
+    "options": [
+     "The image is missing and must be fixed",
+     "The image is decorative and should be skipped",
+     "The image should be read as \"image\"",
+     "The image is a link"
+    ],
+    "correct": "b",
+    "explanation": "Empty alt is intentional and valid. A missing alt attribute is the failure, because a screen reader may read the file name instead.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-placeholder-label",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Is placeholder text a sufficient label for an input?",
+    "options": [
+     "Yes, if the text is long enough",
+     "Yes, but only for email inputs",
+     "No, it vanishes while typing and is not a reliable accessible name",
+     "Yes, if the placeholder is grey"
+    ],
+    "correct": "c",
+    "explanation": "Use a visible label associated with the control via for/id or by wrapping it.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-heading-skip",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Which heading sequence is a problem for screen reader navigation?",
+    "options": [
+     "h1, h3, h4",
+     "h1, h2, h3",
+     "h1, h2, h2",
+     "h1, h2, h3, h2"
+    ],
+    "correct": "a",
+    "explanation": "Going down more than one level (h1 to h3) breaks the outline. Going back up is fine.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-docker-layer",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Why does a Dockerfile copy package.json and run npm ci before copying the rest of the source?",
+    "options": [
+     "Because Docker cannot copy folders",
+     "Because npm ci must run as root",
+     "To keep the image from containing source code",
+     "So the dependency layer is cached when only source files change"
+    ],
+    "correct": "d",
+    "explanation": "Docker caches layers in order. Putting rarely changing steps first avoids reinstalling dependencies on every code edit.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webf-q-logging",
+    "chapterId": "webf-test-perf-deploy",
+    "kind": "multiple_choice",
+    "prompt": "Which logging practice is correct for production?",
+    "options": [
+     "Console.log the whole request body for debugging",
+     "Structured JSON logs to stdout that never include passwords or tokens",
+     "Write logs to a file inside the container only",
+     "Log the user password when login fails"
+    ],
+    "correct": "b",
+    "explanation": "Platforms collect stdout, structured logs are searchable, and sensitive data must never be logged.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-f-state-update",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "In React, what is the correct way to add an item to an array held in state?",
+    "options": [
+     "setItems([...items, newItem])",
+     "items.push(newItem); setItems(items)",
+     "items[items.length] = newItem",
+     "setItems(items.concat)"
+    ],
+    "correct": "a",
+    "explanation": "State must be replaced with a new array so React sees a new reference. Mutating and passing the same array back does not trigger a re-render.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-f-effect-cleanup",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "A component starts a setInterval inside useEffect. What must the effect do?",
+    "options": [
+     "Call setInterval again on every render",
+     "Return a cleanup function that calls clearInterval",
+     "Nothing, intervals stop on their own",
+     "Store the interval id in useState and set it every tick"
+    ],
+    "correct": "b",
+    "explanation": "Cleanup stops the timer on unmount or before the effect re-runs. Without it timers accumulate and keep updating unmounted components.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-f-reducer-why",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "What is the main advantage of putting cart or task logic in a reducer?",
+    "options": [
+     "It makes the component render faster",
+     "It stores the state permanently",
+     "It is a pure function that can be tested without rendering anything",
+     "It avoids the need for immutability"
+    ],
+    "correct": "c",
+    "explanation": "Pure reducers take state and an action and return new state, so ordinary unit tests cover every transition.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-f-derived",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Where should the total price of a cart be computed?",
+    "options": [
+     "In useEffect, then saved with setTotal",
+     "In a global variable updated on each click",
+     "In the database only",
+     "During render (or in a selector) from the items, not stored as separate state"
+    ],
+    "correct": "d",
+    "explanation": "Derived values cannot go out of sync if they are calculated from the source of truth each time.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-f-status-201",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which status code should POST /api/tasks return when it creates a task?",
+    "options": [
+     "201 Created",
+     "200 with { created: true }",
+     "302 Found",
+     "204 No Content"
+    ],
+    "correct": "a",
+    "explanation": "201 signals a new resource, and returning the task saves the client another request.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-f-validation",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "A client sends {\"title\":\"x\",\"isAdmin\":true} to create a task. What is the right server behaviour?",
+    "options": [
+     "Store the entire body for flexibility",
+     "Validate, then copy only whitelisted fields so isAdmin is ignored",
+     "Reject the request with 500",
+     "Store it but hide isAdmin in responses"
+    ],
+    "correct": "b",
+    "explanation": "Whitelisting prevents mass assignment attacks. Never persist a request body wholesale.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-f-error-mw",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Where is the Express error-handling middleware registered?",
+    "options": [
+     "Before express.json()",
+     "Inside each route handler",
+     "After all routes and other middleware, with four parameters",
+     "It is registered automatically"
+    ],
+    "correct": "c",
+    "explanation": "Errors pass forward through the chain to the first error handler, so it must come after the code that can produce errors.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-f-sqli",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which statement is a safe query for a user-supplied status?",
+    "options": [
+     "pool.query(\"SELECT * FROM tasks WHERE status = '\" + status + \"'\")",
+     "pool.query(`SELECT * FROM tasks WHERE status = '${status}'`)",
+     "pool.query(\"SELECT * FROM tasks WHERE status = \" + status)",
+     "pool.query(\"SELECT * FROM tasks WHERE status = $1\", [status])"
+    ],
+    "correct": "d",
+    "explanation": "Only the placeholder form keeps values out of the SQL text, which is what defeats injection.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-f-authz",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "A viewer calls DELETE /api/tasks/4 directly with curl. What should happen?",
+    "options": [
+     "The server checks permission and answers 403 Forbidden",
+     "It succeeds because the UI hid the button",
+     "It succeeds if the token is valid",
+     "It returns 200 but does nothing"
+    ],
+    "correct": "a",
+    "explanation": "Authorisation must be enforced on the server for every request. A valid login does not imply permission.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-f-jwt",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which statement about a signed token (JWT) is correct?",
+    "options": [
+     "The payload is encrypted",
+     "Anyone can read its payload, so it must not contain secrets",
+     "It can be revoked instantly without server state",
+     "The signature hides the payload"
+    ],
+    "correct": "b",
+    "explanation": "A JWT proves integrity, not secrecy. Keep it short-lived and free of sensitive data.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-f-cookie",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which Set-Cookie attributes best protect a session cookie?",
+    "options": [
+     "Path=/ only",
+     "Domain=* and Max-Age=forever",
+     "HttpOnly; Secure; SameSite=Lax",
+     "HttpOnly removed so the client can read it"
+    ],
+    "correct": "c",
+    "explanation": "HttpOnly blocks script access, Secure limits it to HTTPS and SameSite reduces CSRF risk.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-f-xss",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "What is the correct defence when inserting user-supplied text into HTML?",
+    "options": [
+     "Remove the word script",
+     "Trim the whitespace",
+     "Convert it to lowercase",
+     "Encode it (or use textContent) so it is treated as text, not markup"
+    ],
+    "correct": "d",
+    "explanation": "Output encoding turns markup characters into harmless entities. Blacklists of words are easily bypassed.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-f-rate",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "What does a fixed-window rate limiter need to decide whether to allow a request?",
+    "options": [
+     "A counter per key, the window start time and the current time",
+     "The user password",
+     "A database transaction",
+     "The full request body"
+    ],
+    "correct": "a",
+    "explanation": "It resets the counter when the window has elapsed and otherwise compares the count with the limit. Injecting the clock makes it testable.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-f-test-design",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which test is most likely to be flaky?",
+    "options": [
+     "One that injects a fake clock and advances it",
+     "One that waits two real seconds for a cache entry to expire",
+     "One that calls a pure function with fixed inputs",
+     "One that builds a fresh store for each test"
+    ],
+    "correct": "b",
+    "explanation": "Real time and shared state cause nondeterminism. Inject time and isolate data.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-f-ci",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "What is the main purpose of running tests in CI on every pull request?",
+    "options": [
+     "To replace code review",
+     "To make the application faster in production",
+     "To catch breakages on a clean machine before the code is merged",
+     "To avoid writing tests locally"
+    ],
+    "correct": "c",
+    "explanation": "CI gives everyone the same verified environment and blocks merging when checks fail.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-f-a11y",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which change fixes this accessibility problem? <input placeholder=\"Email\">",
+    "options": [
+     "Make the placeholder grey",
+     "Add a title attribute only",
+     "Change the input type to text",
+     "Add a visible <label for=\"email\"> linked to the input id"
+    ],
+    "correct": "d",
+    "explanation": "A programmatically associated label gives a reliable accessible name; placeholders disappear and are not labels.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webf-q-f-cache",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which pair of headers is sensible for a Vite build?",
+    "options": [
+     "Hashed JS and CSS cached for a year with immutable; index.html with no-cache",
+     "Everything cached for a year",
+     "Everything no-store",
+     "index.html cached for a year, assets no-cache"
+    ],
+    "correct": "a",
+    "explanation": "File names that change with content can be cached indefinitely; the HTML must be revalidated so it references the newest files.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webf-q-f-deploy",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which is the correct place for the production DATABASE_URL?",
+    "options": [
+     "A constant in server.js",
+     "An environment variable set in the hosting platform, never committed to Git",
+     "The README",
+     "A committed .env file"
+    ],
+    "correct": "b",
+    "explanation": "Secrets and environment-specific settings belong in the platform configuration. A leaked secret must be rotated.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webf-q-f-transition",
+    "chapterId": "webf-major-project",
+    "kind": "multiple_choice",
+    "prompt": "In the task domain core, which transition is NOT allowed?",
+    "options": [
+     "todo to in_progress",
+     "in_progress to done",
+     "todo to done directly",
+     "done to in_progress (reopen)"
+    ],
+    "correct": "c",
+    "explanation": "The state machine forces work through in_progress. Encoding allowed transitions in one table makes invalid moves easy to reject and test.",
+    "difficulty": "intermediate"
+   }
+  ]
  }
 ];
