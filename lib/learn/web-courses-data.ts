@@ -2162,5 +2162,1871 @@ export const WEB_COURSES: Record<string, any>[] = [
     "difficulty": "beginner"
    }
   ]
+ },
+ {
+  "course": {
+   "id": "web-intermediate",
+   "techId": "javascript",
+   "title": "Interactive Web Apps: Modern JavaScript, the DOM and APIs",
+   "description": "Turn static pages into interactive apps. You will write modern JavaScript, build UIs with the DOM and events, shape API data and model loading and error states, persist state safely, and finish with a Weather and Tasks dashboard. By the end you will be able to structure an app as state plus render functions, handle events with delegation, turn an API response into view data, build URLs and retry logic, persist data through a storage adapter, and explain the Git, npm and Vite workflow. Before you start, you should know basic HTML and CSS and have seen a little JavaScript (the Web Foundations course or JavaScript Fundamentals). Exercises run in the browser lab; real tools like Git, npm and Vite are taught with commands to run on your own computer.",
+   "category": "web",
+   "difficulty": "intermediate",
+   "objectives": [
+    "Write modern JavaScript with destructuring, spread, array methods and ES modules",
+    "Build and update the DOM safely, handling events with delegation",
+    "Structure an interface as state plus a render function, with accessible dynamic UI",
+    "Fetch and transform JSON with promises and async/await, and handle loading, error and empty states",
+    "Persist and restore app state with a storage adapter and the URL",
+    "Use Git, npm, Vite, DevTools and a tiny test runner in your workflow",
+    "Combine everything into an interactive dashboard app"
+   ],
+   "minutes": 360,
+   "order": 21,
+   "status": "draft"
+  },
+  "chapters": [
+   {
+    "id": "webi-modern-js",
+    "title": "Modern JavaScript for the Web",
+    "description": "The syntax and data-shaping tools every modern web app relies on: destructuring, spread, array methods, modules, and pure functions that prepare data for the screen.",
+    "objectives": [
+     "Use const, arrow functions, destructuring, spread, rest and template literals fluently",
+     "Handle missing data with optional chaining and nullish coalescing",
+     "Transform lists with map, filter, find, reduce and sort without mutating the input",
+     "Model data as plain objects and organise code with modules and closures",
+     "Build a small toolkit of pure data-shaping functions"
+    ],
+    "order": 1,
+    "hasAssessment": true,
+    "questionCount": 5,
+    "passMark": 80
+   },
+   {
+    "id": "webi-dom-events",
+    "title": "The DOM and Events in Depth",
+    "description": "Find and build elements safely, handle events with delegation, structure a UI as state plus render, work with forms, and keep dynamic pages accessible with sensible focus handling.",
+    "objectives": [
+     "Query, create and update elements safely with textContent and createElement",
+     "Handle many elements with one delegated event listener using closest",
+     "Structure an interface as state plus a render function",
+     "Read and validate forms in JavaScript with submit and FormData",
+     "Announce changes and manage focus so dynamic UI works for everyone"
+    ],
+    "order": 2,
+    "hasAssessment": true,
+    "questionCount": 5,
+    "passMark": 80
+   },
+   {
+    "id": "webi-async-apis",
+    "title": "Asynchronous JavaScript and APIs",
+    "description": "The event loop, promises and async/await, fetching JSON, HTTP status codes, UI states, CORS, cancelling and debouncing. Exercises test the pure parts, since the lab has no network.",
+    "objectives": [
+     "Explain the event loop and order asynchronous code correctly",
+     "Write promises and async/await code with proper error handling",
+     "Fetch JSON, check response.ok and interpret HTTP status codes",
+     "Model idle, loading, success, empty and error states with a reducer",
+     "Build URLs, retry delays and debounce functions that can be tested without a network"
+    ],
+    "order": 3,
+    "hasAssessment": true,
+    "questionCount": 5,
+    "passMark": 80
+   },
+   {
+    "id": "webi-state-tooling",
+    "title": "State, Storage and Tooling",
+    "description": "Persist state with an injected storage, keep shareable state in the URL, and learn the daily tools: Git, npm, Vite, DevTools and a first unit-testing runner.",
+    "objectives": [
+     "Save and restore state with Web Storage through an injectable adapter",
+     "Keep filters and page numbers in the URL with URLSearchParams",
+     "Use Git branches, commits and pull requests",
+     "Explain package.json, npm scripts and the Vite dev and build workflow",
+     "Debug with DevTools breakpoints and write a tiny assert-based test runner"
+    ],
+    "order": 4,
+    "hasAssessment": true,
+    "questionCount": 5,
+    "passMark": 80
+   },
+   {
+    "id": "webi-major-project",
+    "title": "Major Project and Final Assessment",
+    "description": "Build an interactive Weather and Tasks dashboard that combines the whole course, learn how it is structured and deployed as a Vite project, then take the final assessment: passing it means you are ready for Full-Stack Web Development.",
+    "objectives": [
+     "Plan an app with requirements, state shape and function responsibilities",
+     "Build a dashboard with render functions, event delegation, filters and loading and error states",
+     "Persist data through an injected storage adapter",
+     "Structure the same project as modules in a Vite project and describe how to deploy it",
+     "Review work against a checklist and present it in a portfolio"
+    ],
+    "order": 5,
+    "hasAssessment": true,
+    "questionCount": 12,
+    "passMark": 80
+   }
+  ],
+  "lessons": [
+   {
+    "id": "webi-modern-syntax",
+    "chapterId": "webi-modern-js",
+    "title": "Modern Syntax You Will Use Every Day",
+    "order": 1,
+    "summary": "let and const, arrow functions, destructuring, spread and rest, template literals, optional chaining and nullish coalescing in the code real web apps are made of.",
+    "body": "## Why this matters before touching the DOM\n\nOpen the source of almost any modern web app and you will see lines like `const { name, price = 0 } = product;` and `items.map(item => `<li>${item.name}</li>`)`. This syntax arrived with ES2015 and later releases, and it is now the normal way to write JavaScript. If you can read it fluently, every later lesson gets easier. If you want the absolute basics first, the optional \"JavaScript Fundamentals\" course covers them; here we move quickly.\n\n## const first, let when needed\n\nUse `const` for every binding by default. It does not make values frozen; it only means the name cannot be reassigned. Reach for `let` only when you really reassign (a counter, an accumulator). Avoid `var`: it is function-scoped and hoisted, which causes surprising bugs.\n\n```js\nconst tags = ['sale'];\ntags.push('new');        // fine: the array is mutated, the binding is not\n// tags = [];            // TypeError: Assignment to constant variable.\n\nlet total = 0;\nfor (const n of [1, 2, 3]) total += n;\nconsole.log(total);\n```\n\n```text\n6\n```\n\n## Arrow functions\n\nAn arrow function is a compact function expression. With one expression after `=>` the value is returned implicitly.\n\n```js\nconst double = n => n * 2;\nconst add = (a, b) => a + b;\nconst makeUser = name => ({ name, active: true }); // parentheses: object literal, not a block\nconsole.log(double(4), add(2, 3), makeUser('Ada'));\n```\n\n```text\n8 5 { name: 'Ada', active: true }\n```\n\nArrows also do not have their own `this`; they use the `this` of the surrounding code. That is why they are handy as callbacks inside methods.\n\n> Mistake: `x => { name: x }` looks like it returns an object but the braces are parsed as a function body, so it returns `undefined`. Wrap the object in parentheses: `x => ({ name: x })`.\n\n## Destructuring\n\nDestructuring pulls values out of objects and arrays into variables in one statement. You can rename, give defaults, and dig into nested data.\n\n```js\nconst product = { id: 7, title: 'Desk lamp', price: 24.5, dims: { w: 20, h: 40 } };\n\nconst { title, price, stock = 0 } = product;       // stock is missing, so 0\nconst { dims: { h: height } } = product;           // nested, renamed\nconst [first, , third = 'none'] = ['a', 'b'];      // skip one, default for third\n\nconsole.log(title, price, stock, height, first, third);\n```\n\n```text\nDesk lamp 24.5 0 40 a none\n```\n\nDestructuring in parameters is very common, because it documents what a function needs:\n\n```js\nfunction label({ title, price }) {\n  return `${title}: $${price.toFixed(2)}`;\n}\nconsole.log(label(product));\n```\n\n```text\nDesk lamp: $24.50\n```\n\n## Spread and rest\n\nThe three dots do two jobs. In a call or literal, **spread** expands an iterable or object. In a parameter list or destructuring pattern, **rest** collects the remaining items.\n\n```js\nconst base = { theme: 'dark', lang: 'en' };\nconst settings = { ...base, lang: 'fr' };          // copy and override\nconst more = [...[1, 2], 3, ...[4]];               // [1, 2, 3, 4]\n\nfunction sum(first, ...others) {\n  return others.reduce((acc, n) => acc + n, first);\n}\nconst { theme, ...rest } = settings;               // rest = { lang: 'fr' }\nconsole.log(settings, more, sum(1, 2, 3), rest);\n```\n\n```text\n{ theme: 'dark', lang: 'fr' } [ 1, 2, 3, 4 ] 6 { lang: 'fr' }\n```\n\nSpread makes a **shallow** copy: nested objects are still shared. Copy the level you change and leave the rest alone, which is the idea behind every \"immutable update\" you will write later.\n\n## Template literals\n\nBackticks give you interpolation and multi-line strings. Any expression works inside `${...}`.\n\n```js\nconst items = ['tea', 'milk'];\nconsole.log(`You have ${items.length} item${items.length === 1 ? '' : 's'}: ${items.join(', ')}`);\n```\n\n```text\nYou have 2 items: tea, milk\n```\n\n> Important: Building HTML from user-provided text with template literals and then assigning it to `innerHTML` is a security hole. We return to this in the DOM chapter; for now, use templates for plain text and URLs.\n\n## Optional chaining and nullish coalescing\n\nReal data is messy. `?.` stops and returns `undefined` if the left side is `null` or `undefined`; `??` supplies a fallback only for `null` or `undefined` (unlike `||`, which also replaces `0`, `''` and `false`).\n\n```js\nconst user = { profile: null, visits: 0 };\nconsole.log(user.profile?.city);             // undefined, no crash\nconsole.log(user.visits || 10, user.visits ?? 10);\nconsole.log(user.getName?.() ?? 'Guest');    // safe method call\n```\n\n```text\nundefined\n10 0\nGuest\n```\n\n> Mistake: using `||` for defaults when `0` or an empty string is a valid value. A quantity of `0` would silently become the default. Use `??`.\n\n## Recap\n\n- Default to `const`; use `let` for reassignment; skip `var`.\n- Arrows are short functions; wrap returned object literals in parentheses.\n- Destructuring and defaults document inputs; spread copies, rest collects.\n- Template literals for strings; `?.` and `??` for missing data."
+   },
+   {
+    "id": "webi-arrays-objects-modules",
+    "chapterId": "webi-modern-js",
+    "title": "Array Methods, Objects as Data and ES Modules",
+    "order": 2,
+    "summary": "Transform lists with map, filter, reduce, find and sort, treat objects as data, and organise code with closures, a little class syntax and import/export.",
+    "body": "## Lists of objects are the shape of web data\n\nAn API returns a list of products, a to-do app holds a list of tasks, a dashboard shows a list of readings. The skill that pays off most is turning one list into another without writing manual loops. The array methods below do that, and none of them needs an index variable.\n\n```js\nconst products = [\n  { id: 1, name: 'Desk lamp', price: 24.5, tags: ['home'], stock: 5 },\n  { id: 2, name: 'Notebook', price: 4, tags: ['office', 'paper'], stock: 0 },\n  { id: 3, name: 'Headphones', price: 59, tags: ['audio'], stock: 12 },\n];\n```\n\n## map, filter, find, some, every\n\n- `map(fn)` returns a new array with `fn` applied to each item.\n- `filter(fn)` keeps items for which `fn` returns a truthy value.\n- `find(fn)` returns the first matching item or `undefined`; `findIndex` returns the position or `-1`.\n- `some(fn)` and `every(fn)` answer yes/no questions.\n\n```js\nconst names = products.map(p => p.name);\nconst inStock = products.filter(p => p.stock > 0);\nconst headphones = products.find(p => p.name === 'Headphones');\nconsole.log(names);\nconsole.log(inStock.length, headphones.price, products.some(p => p.price > 50));\n```\n\n```text\n[ 'Desk lamp', 'Notebook', 'Headphones' ]\n2 59 true\n```\n\n## reduce\n\n`reduce` folds a list into a single value: a number, an object, even another array. You provide the starting value (always do) and a function `(accumulator, item) => newAccumulator`.\n\n```js\nconst totalValue = products.reduce((sum, p) => sum + p.price * p.stock, 0);\n\nconst byId = products.reduce((map, p) => ({ ...map, [p.id]: p }), {});\nconsole.log(totalValue, Object.keys(byId));\n```\n\n```text\n830.5 [ '1', '2', '3' ]\n```\n\nCheck: 24.5 * 5 = 122.5, plus 0, plus 59 * 12 = 708, giving 830.5.\n\n> Mistake: forgetting the initial value. Without it, `reduce` uses the first item as the starting accumulator, and on an empty array it throws a `TypeError`.\n\n## sort, and why to copy first\n\n`sort` changes the array **in place** and, by default, compares items as strings. Always pass a comparator, and copy first when the original must stay intact.\n\n```js\nconsole.log([10, 9, 1].sort());                    // string order!\nconst cheapestFirst = [...products].sort((a, b) => a.price - b.price);\nconsole.log(cheapestFirst.map(p => p.name));\nconsole.log('b'.localeCompare('a'));               // for text use localeCompare\n```\n\n```text\n[ 1, 10, 9 ]\n[ 'Notebook', 'Desk lamp', 'Headphones' ]\n1\n```\n\nComparator rule: return a negative number if `a` goes first, positive if `b` goes first, zero if they tie. Newer engines also offer `toSorted()`, which returns a copy, but `[...arr].sort()` works everywhere.\n\n## Objects as data\n\nTreat plain objects as records and dictionaries. `Object.keys`, `Object.values` and `Object.entries` convert them to arrays so the methods above work; `Object.fromEntries` converts back. Use `Map` or objects keyed by id for fast lookup.\n\n```js\nconst prices = { lamp: 24.5, pen: 1.2 };\nconst cents = Object.fromEntries(\n  Object.entries(prices).map(([key, value]) => [key, Math.round(value * 100)])\n);\nconsole.log(cents);\n```\n\n```text\n{ lamp: 2450, pen: 120 }\n```\n\n## Closures in one minute\n\nA function remembers the variables of the place where it was created. That gives you private state and configurable helpers, and it is how event handlers keep their data.\n\n```js\nfunction makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\nconst next = makeCounter();\nnext(); next();\nconsole.log(next());\n```\n\n```text\n3\n```\n\n## Classes, briefly\n\nA class bundles data and the functions that work on it. Most front-end code uses plain functions and objects, but you will read classes in libraries, so know the shape.\n\n```js\nclass Cart {\n  #items = [];                       // private field\n  add(product) { this.#items.push(product); return this; }\n  get total() { return this.#items.reduce((s, p) => s + p.price, 0); }\n}\nconsole.log(new Cart().add({ price: 2 }).add({ price: 3 }).total);\n```\n\n```text\n5\n```\n\n## ES modules\n\nModules let each file expose a small public surface. Use **named exports** for most things and one **default export** at most.\n\n```js\n// money.js\nexport const formatPrice = n => `$${n.toFixed(2)}`;\nexport default function discount(n, pct) { return n * (1 - pct / 100); }\n\n// app.js\nimport discount, { formatPrice } from './money.js';\nconsole.log(formatPrice(discount(50, 10)));   // $45.00\n```\n\nIn a page you load the entry file with `<script type=\"module\" src=\"app.js\"></script>`. Modules are deferred by default, run in strict mode, and have their own scope, so nothing leaks onto `window`. Note that modules need to be served over HTTP (a dev server), not opened from `file://`. The exercises in this lab run as single files, so you will practise the code without the import lines.\n\n## Recap\n\n- `map`, `filter`, `find`, `some`, `every` and `reduce` replace most loops.\n- `sort` mutates and needs a comparator; copy first.\n- `Object.entries` and `Object.fromEntries` bridge objects and arrays.\n- Closures keep state; classes are an option; modules give each file a public surface."
+   },
+   {
+    "id": "webi-project-data-toolkit",
+    "chapterId": "webi-modern-js",
+    "title": "Mini-project: A Data-Shaping Toolkit for a Product List",
+    "order": 3,
+    "summary": "Build four small pure functions, search, group, summarise and format, that turn a raw product list into exactly what a screen needs.",
+    "body": "## The problem\n\nA shop page needs to show a filtered, sorted list, a count per category and a total stock value. The data arrives as one flat array. Instead of writing all of this inside click handlers, you will build a **toolkit of pure functions**: each takes data in and returns new data, with no side effects. Pure functions are trivial to test, and later your render code just calls them.\n\nOur data:\n\n```js\nconst catalog = [\n  { id: 1, name: 'Desk lamp', category: 'home', price: 24.5, stock: 5 },\n  { id: 2, name: 'Notebook', category: 'office', price: 4, stock: 0 },\n  { id: 3, name: 'Headphones', category: 'audio', price: 59, stock: 12 },\n  { id: 4, name: 'Pen set', category: 'office', price: 7.25, stock: 40 },\n];\n```\n\n## Step 1: search\n\nMatch a query against the name, ignoring case and surrounding spaces. An empty query must return everything.\n\n```js\nconst search = (list, query) => {\n  const q = query.trim().toLowerCase();\n  return q === '' ? list : list.filter(p => p.name.toLowerCase().includes(q));\n};\nconsole.log(search(catalog, ' PEN ').map(p => p.name));\n```\n\n```text\n[ 'Pen set' ]\n```\n\n## Step 2: group by a key\n\nGrouping is the classic `reduce`. Accept a function that computes the key so it works for categories, price bands, anything.\n\n```js\nconst groupBy = (list, keyFn) =>\n  list.reduce((groups, item) => {\n    const key = keyFn(item);\n    (groups[key] ??= []).push(item);\n    return groups;\n  }, {});\n\nconst byCategory = groupBy(catalog, p => p.category);\nconsole.log(Object.keys(byCategory), byCategory.office.length);\n```\n\n```text\n[ 'home', 'office', 'audio' ] 2\n```\n\nThe `??=` operator assigns only when the left side is `null` or `undefined`: \"create the array the first time we see this key\".\n\n## Step 3: summarise\n\nTurn groups into rows a table can show: a count and a stock value per category, sorted by value, highest first.\n\n```js\nconst summarise = groups =>\n  Object.entries(groups)\n    .map(([category, items]) => ({\n      category,\n      count: items.length,\n      value: items.reduce((sum, p) => sum + p.price * p.stock, 0),\n    }))\n    .sort((a, b) => b.value - a.value);\n\nconsole.log(summarise(byCategory));\n```\n\n```text\n[\n  { category: 'audio', count: 1, value: 708 },\n  { category: 'office', count: 2, value: 290 },\n  { category: 'home', count: 1, value: 122.5 }\n]\n```\n\nOffice: 4 * 0 + 7.25 * 40 = 290.\n\n## Step 4: format\n\nFormatting belongs at the edge, just before display. Never store `\"$24.50\"` strings in your data, or you cannot sort or add them later. `Intl.NumberFormat` handles currency and locale for you.\n\n```js\nconst money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });\nconst row = ({ category, count, value }) => `${category}: ${count} item(s), ${money.format(value)}`;\nconsole.log(summarise(byCategory).map(row));\n```\n\n```text\n[\n  'audio: 1 item(s), $708.00',\n  'office: 2 item(s), $290.00',\n  'home: 1 item(s), $122.50'\n]\n```\n\n## Step 5: compose\n\nBecause each piece takes data and returns data, they chain naturally:\n\n```js\nconst report = query => summarise(groupBy(search(catalog, query), p => p.category)).map(row);\nconsole.log(report('e'));\n```\n\n```text\n[\n  'audio: 1 item(s), $708.00',\n  'office: 2 item(s), $290.00',\n  'home: 1 item(s), $122.50'\n]\n```\n\nEvery product name here contains an \"e\", so all four items pass the search and the report equals the full summary. Try `report('pen')` yourself: you should get a single office row.\n\n> Tip: When the output surprises you, shrink the input. Call `search(catalog, 'o')` alone, then `groupBy`, then `summarise`. Small pure functions make this easy.\n\n## On your own computer\n\nSave the code as `toolkit.js` and run `node toolkit.js`, or paste it in the DevTools console. Export the four functions and import them into other files; that is the first step toward the modules structure used in the final project.\n\n## Your turn\n\nThe optional challenge for this chapter asks you to write a richer toolkit with these same ideas: a multi-field filter, a sort helper, and an immutable update.\n\n> Mistake: mutating the input. `list.sort(...)` or `item.stock = 0` inside a toolkit function changes the caller's data and causes bugs that appear far away. Return new arrays and objects.\n\n## Recap\n\n- Pure functions in, new data out: search, group, summarise, format.\n- Group with `reduce`; compute keys with a function.\n- Keep raw numbers in data and format only for display."
+   },
+   {
+    "id": "webi-dom-and-events",
+    "chapterId": "webi-dom-events",
+    "title": "The DOM and Events: Querying, Creating and Delegating",
+    "order": 1,
+    "summary": "Find elements, change them safely with textContent, and handle many elements with one delegated event listener.",
+    "body": "## A page is a tree you can edit\n\nThe browser turns your HTML into a tree of objects called the **DOM** (Document Object Model). JavaScript can read that tree, change it, and react when the user clicks, types or presses a key. Every interactive feature you have ever used, from an accordion to a chat box, is just code doing those three things. This lesson gives you the core toolkit; the next one shows how to organise it so it stays manageable.\n\n## Finding elements\n\n`document.querySelector(css)` returns the first match (or `null`); `querySelectorAll(css)` returns a static list of all matches. Any CSS selector works, and you can search inside an element instead of the whole document.\n\n```html\n<ul id=\"menu\">\n  <li class=\"item\">Home</li>\n  <li class=\"item active\">Shop</li>\n</ul>\n<script>\n  const menu = document.querySelector('#menu');\n  const active = menu.querySelector('.item.active');\n  const items = [...menu.querySelectorAll('.item')];   // real array: map, filter...\n  console.log(active.textContent, items.length);\n</script>\n```\n\n```text\nShop 2\n```\n\nAlways check for `null` if the element might not exist, and store the result in a `const` at the top of your script instead of searching again and again.\n\n## Changing elements safely\n\nMost of what you change is text, attributes, classes and data attributes.\n\n```js\nconst title = document.querySelector('h1');\ntitle.textContent = 'Hello';                    // text only\ntitle.classList.add('highlight');               // also remove, toggle, contains\ntitle.setAttribute('aria-live', 'polite');\ntitle.dataset.userId = '42';                    // becomes data-user-id=\"42\"\ndocument.querySelector('#panel').hidden = true; // the hidden attribute\n```\n\nTo create new content, build elements and attach them:\n\n```js\nconst li = document.createElement('li');\nli.textContent = 'Write the report';\ndocument.querySelector('#tasks').append(li);    // append accepts nodes and strings\n```\n\n`replaceChildren()` with no arguments empties an element, which is the simplest way to clear a list before re-rendering it.\n\n## textContent versus innerHTML\n\n`textContent` treats everything as plain text. `innerHTML` parses the string as HTML, including scripts in attributes. If the string contains anything a user typed, a fetched comment or a URL parameter, `innerHTML` lets that person run code on your page (cross-site scripting, or XSS).\n\n```js\nconst comment = '<img src=x onerror=\"alert(1)\">';\nbox.textContent = comment;    // shows the characters literally. Safe.\nbox.innerHTML = comment;      // creates an <img> whose error handler runs. Dangerous.\n```\n\n> Important: Default to `textContent` and `createElement`. Use `innerHTML` only with strings you wrote yourself, never with data that came from outside your code.\n\n## Events\n\nYou register a function with `addEventListener(type, handler)`. The browser calls it with an **event object** describing what happened.\n\n```js\nconst button = document.querySelector('#save');\nbutton.addEventListener('click', (event) => {\n  console.log(event.type, event.target.id);    // click save\n});\n\ndocument.querySelector('form').addEventListener('submit', (event) => {\n  event.preventDefault();   // stop the browser from reloading the page\n});\n```\n\nUseful events: `click`, `input` (every keystroke in a field), `change` (value committed), `submit`, `keydown`, `focus` and `blur`.\n\n## Bubbling and event delegation\n\nMost events **bubble**: after firing on the clicked element, they travel up through each ancestor. That means a single listener on a parent can handle clicks for all its children, even children that do not exist yet. This is **event delegation**, and it is how you handle lists that are re-rendered.\n\n```js\nconst list = document.querySelector('#tasks');\nlist.addEventListener('click', (event) => {\n  const button = event.target.closest('button[data-action=\"delete\"]');\n  if (!button) return;                      // the click was somewhere else\n  const item = button.closest('li');\n  console.log('delete task', item.dataset.id);\n});\n```\n\nWhy `closest`? `event.target` is the innermost element clicked. If your button contains an icon `<svg>`, the target may be the icon. `closest(selector)` walks up from the target to the nearest matching ancestor (or returns `null`), which is exactly what you want.\n\nWhy delegation is better than a listener per item:\n\n- one listener instead of hundreds, so less memory and no cleanup;\n- new items work automatically, without re-attaching anything;\n- re-rendering the list cannot lose handlers.\n\n> Mistake: adding listeners to each button right after building them, then rebuilding the list on every change. The old buttons are thrown away together with their handlers, and bugs such as double handlers creep in when code re-attaches them. Attach one listener to the stable parent, once.\n\n## Keyboard comes for free with the right element\n\nA `<button>` is focusable and responds to Enter and Space with a `click` event. A `<div onclick>` does neither. Use real buttons and links and you get keyboard support without writing any key handlers.\n\n## Recap\n\n- `querySelector` and `querySelectorAll` find elements; cache them in constants.\n- Change text with `textContent`, classes with `classList`, custom data with `dataset`.\n- Never put outside data into `innerHTML`.\n- Events bubble, so delegate: one listener on a stable parent plus `closest`."
+   },
+   {
+    "id": "webi-state-render-forms-a11y",
+    "chapterId": "webi-dom-events",
+    "title": "State and Render, Forms in JavaScript, and Accessible Dynamic UI",
+    "order": 2,
+    "summary": "Keep data in one state object, redraw from it with a render function, read forms properly, and keep dynamic pages usable with a keyboard and a screen reader.",
+    "body": "## The problem with poking the DOM everywhere\n\nImagine a shopping cart with a count in the header, a list, a total and an empty message. If each button handler updates its own bits of the page, sooner or later one of them forgets something: the count says 2 while the list shows 3. The fix is a simple pattern used by every framework you will meet later: **state in, DOM out**.\n\n- Keep the truth in plain variables (the **state**).\n- Event handlers only change state, then call `render()`.\n- `render()` reads the state and makes the page match it.\n\n```js\nlet state = { items: [], filter: 'all' };\n\nfunction setState(changes) {\n  state = { ...state, ...changes };   // new object each time\n  render();\n}\n\nfunction render() {\n  list.replaceChildren();\n  for (const item of state.items) {\n    const li = document.createElement('li');\n    li.textContent = item;\n    list.append(li);\n  }\n  count.textContent = `${state.items.length} item(s)`;\n}\n\naddButton.addEventListener('click', () => {\n  setState({ items: [...state.items, input.value] });\n});\n```\n\nRebuilding a small list from scratch is fast enough for hundreds of items, and you never have to reason about what the page \"used to\" look like. Update state immutably (`[...items, x]`, `filter`, `map`) so you can compare old and new and avoid accidental sharing.\n\n> Tip: If you catch yourself reading the DOM to decide what to do (`if (li.classList.contains('done'))`), stop. Read the state instead, and let the DOM be a result.\n\n## Forms in JavaScript\n\nForms already do a lot: labels, validation, Enter to submit. Let them, and add JavaScript on top.\n\n```js\nform.addEventListener('submit', (event) => {\n  event.preventDefault();                     // we handle it ourselves\n  const data = new FormData(form);            // reads every named field\n  const name = data.get('name').trim();\n  if (!form.checkValidity()) return;          // uses required, minlength, type=\"email\"...\n  console.log(Object.fromEntries(data));      // { name: 'Ada', ... }\n});\n```\n\n- Listen to `submit` on the **form**, not `click` on the button, so pressing Enter works too.\n- `input.value` is always a string; convert with `Number(...)`.\n- A checkbox's state is `checked`, not `value`.\n- `input` fires on every edit (live search); `change` fires when the edit is committed.\n- Show validation messages next to the field and connect them with `aria-describedby`.\n\n## Accessible dynamic UI\n\nWhen JavaScript changes the page, assistive technology does not know unless you tell it. Four habits cover most cases.\n\n- **Use the right element.** Buttons for actions, links for navigation, `<label for>` for every field, lists for lists.\n- **Announce changes** with a live region. An element with `role=\"status\"` (polite) or `role=\"alert\"` (urgent) is read out when its text changes. Create it in the HTML first, then update its text.\n- **Expose state** with attributes: `aria-pressed=\"true\"` on toggle buttons, `aria-expanded` on disclosure buttons, `aria-current=\"page\"` on the active link, `hidden` to remove things for everyone.\n- **Name icon-only buttons** with `aria-label`, and make the name specific: \"Delete Buy milk\", not just \"Delete\".\n\n```html\n<p id=\"status\" role=\"status\"></p>\n<button type=\"button\" aria-pressed=\"false\" id=\"mute\">Mute</button>\n<script>\n  mute.addEventListener('click', () => {\n    const on = mute.getAttribute('aria-pressed') !== 'true';\n    mute.setAttribute('aria-pressed', String(on));\n    status.textContent = on ? 'Sound muted' : 'Sound on';\n  });\n</script>\n```\n\n## Focus management\n\nFocus is where the keyboard acts. When your code removes or hides the focused element, focus falls back to the page body and a keyboard user loses their place. Decide where it should go.\n\n- After adding an item, return focus to the input: `input.focus()`.\n- After deleting an item, move focus to a sensible neighbour, such as the next item's button or the list heading.\n- When opening a dialog, move focus inside it; when closing, return to the button that opened it.\n- To focus something not normally focusable, such as a heading, give it `tabindex=\"-1\"` first, then call `focus()`.\n\n```js\nconst heading = document.querySelector('#results-heading');\nheading.tabIndex = -1;\nheading.focus();       // screen readers announce it; keyboard users continue from here\n```\n\n> Mistake: removing `outline` from focused elements in CSS without a replacement. Keyboard users then cannot see where they are. Keep the default, or design a clear `:focus-visible` style.\n\n## Recap\n\n- State in, DOM out: handlers change state, `render()` redraws.\n- Handle forms through `submit`, `FormData` and `checkValidity`.\n- Announce updates with live regions, expose state with ARIA attributes, name controls clearly.\n- Move focus deliberately when content appears or disappears."
+   },
+   {
+    "id": "webi-project-todo-app",
+    "chapterId": "webi-dom-events",
+    "title": "Mini-project: A To-do List App",
+    "order": 3,
+    "summary": "Build an accessible to-do list step by step: state, render, add, toggle, delete, filter, status message and focus handling.",
+    "body": "## What we are building\n\nA to-do list with a form to add tasks, a checkbox and delete button on each task, three filters (All, Active, Done), a \"N items left\" message and a friendly empty state. The challenge exercise at the end of this chapter asks you to build exactly this in the lab, so read the steps with it open in mind.\n\n## Step 1: write the HTML first\n\nStart with meaningful structure and no JavaScript. Everything the script will need has an id or a data attribute.\n\n```html\n<form id=\"todo-form\">\n  <label for=\"todo-input\">New task</label>\n  <input id=\"todo-input\" autocomplete=\"off\">\n  <button type=\"submit\">Add</button>\n</form>\n<div id=\"filters\" role=\"group\" aria-label=\"Filter tasks\">\n  <button type=\"button\" data-filter=\"all\" aria-pressed=\"true\">All</button>\n  <button type=\"button\" data-filter=\"active\" aria-pressed=\"false\">Active</button>\n  <button type=\"button\" data-filter=\"done\" aria-pressed=\"false\">Done</button>\n</div>\n<p id=\"status\" role=\"status\"></p>\n<p id=\"empty\">Nothing here yet.</p>\n<ul id=\"todo-list\"></ul>\n```\n\nCheck: with only this HTML you can already tab through every control and the form submits on Enter (we will intercept that).\n\n## Step 2: the state\n\n```js\nlet todos = [];        // { id, text, done }\nlet filter = 'all';\nlet nextId = 1;\n```\n\nThree variables describe the whole app. Notice that \"which items are visible\" is not stored; it is calculated from `todos` and `filter`:\n\n```js\nfunction visibleTodos() {\n  if (filter === 'active') return todos.filter(t => !t.done);\n  if (filter === 'done') return todos.filter(t => t.done);\n  return todos;\n}\n```\n\n## Step 3: render\n\nOne function draws everything. It clears the list, builds each row with `createElement` and `textContent`, and then updates the message, the empty state and the pressed state of the filter buttons.\n\n```js\nfunction render() {\n  const shown = visibleTodos();\n  listEl.replaceChildren();\n  for (const t of shown) {\n    const li = document.createElement('li');\n    li.dataset.id = t.id;\n    li.classList.toggle('done', t.done);\n    const label = document.createElement('label');\n    const box = document.createElement('input');\n    box.type = 'checkbox';\n    box.checked = t.done;\n    const span = document.createElement('span');\n    span.textContent = t.text;\n    label.append(box, ' ', span);\n    const del = document.createElement('button');\n    del.type = 'button';\n    del.dataset.action = 'delete';\n    del.textContent = 'Delete';\n    del.setAttribute('aria-label', 'Delete ' + t.text);\n    li.append(label, ' ', del);\n    listEl.append(li);\n  }\n  const left = todos.filter(t => !t.done).length;\n  statusEl.textContent = left + (left === 1 ? ' item left' : ' items left');\n  emptyEl.hidden = shown.length > 0;\n  for (const b of filtersEl.querySelectorAll('button')) {\n    b.setAttribute('aria-pressed', String(b.dataset.filter === filter));\n  }\n}\n```\n\nExpected: with `todos = []` the page shows \"0 items left\" and the empty message. Call `render()` once at the end of the script so the first paint is correct.\n\n## Step 4: add a task\n\n```js\nform.addEventListener('submit', (e) => {\n  e.preventDefault();\n  const text = input.value.trim();\n  if (!text) { input.focus(); return; }\n  todos.push({ id: nextId++, text, done: false });\n  input.value = '';\n  input.focus();\n  render();\n});\n```\n\nTwo details matter. `trim()` stops blank tasks made of spaces. `input.focus()` keeps a keyboard user typing without having to tab back.\n\n## Step 5: toggle and delete with delegation\n\n```js\nlistEl.addEventListener('click', (e) => {\n  const li = e.target.closest('li');\n  if (!li) return;\n  const id = Number(li.dataset.id);\n  if (e.target.closest('button[data-action=\"delete\"]')) {\n    todos = todos.filter(t => t.id !== id);\n    render();\n  } else if (e.target.matches('input[type=\"checkbox\"]')) {\n    todos = todos.map(t => (t.id === id ? { ...t, done: e.target.checked } : t));\n    render();\n  }\n});\n```\n\n`dataset.id` is always a string, so convert it before comparing with a numeric id. Comparing `'3' !== 3` would be true for every item and nothing would ever be deleted.\n\n> Mistake: after toggling, reading the new state from the DOM class instead of the checkbox. Use `e.target.checked` (the new value the user chose), and write it into the state.\n\n## Step 6: filters\n\n```js\nfiltersEl.addEventListener('click', (e) => {\n  const b = e.target.closest('button[data-filter]');\n  if (!b) return;\n  filter = b.dataset.filter;\n  render();\n});\n```\n\nNothing else is needed: `render()` already computes the visible list and the pressed state.\n\n## Step 7: test like a user\n\n- Add \"Buy milk\": the list shows one row and the status says \"1 item left\".\n- Add a blank task: nothing happens.\n- Check the box: the row is struck through and the status says \"0 items left\".\n- Click Done, then Active: each shows the right rows.\n- Add `<b>hello</b>`: it appears as the literal characters.\n- Use only the keyboard: Tab, type, Enter, Space on the checkbox.\n\n## Where to go next\n\nPersistence (localStorage) is in chapter 4. Adding an \"edit\" button would need focus management: move focus into an edit field, and back to the row afterwards. Try it as an extension.\n\n## Recap\n\n- Write semantic HTML first; the script only adds behaviour.\n- State is three variables; the visible list is derived.\n- One render function, one listener per area, and focus after each action."
+   },
+   {
+    "id": "webi-async-basics",
+    "chapterId": "webi-async-apis",
+    "title": "Asynchronous JavaScript: the Event Loop, Promises and async/await",
+    "order": 1,
+    "summary": "Understand why JavaScript never waits, then write callbacks, promises and async/await with proper error handling.",
+    "body": "## Why code cannot just wait\n\nWhen you click \"Load forecast\", the request may take two seconds. If JavaScript froze for those two seconds, the whole page would freeze: no scrolling, no typing, no clicks. So the browser does slow things (network, timers, file access) in the background, and JavaScript continues. When the slow work finishes, your code gets a turn. That is **asynchronous** programming, and it is the backbone of every app that talks to a server.\n\n## The event loop in one picture\n\nJavaScript runs one piece of code at a time on a single thread. Finished background tasks place their callbacks in queues. The **event loop** takes the next callback only when the current code has completely finished. Promise callbacks wait in a faster queue (microtasks) that is emptied before timers and events (tasks) get their turn.\n\n```js\nconsole.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');\n```\n\n```text\nA\nD\nC\nB\n```\n\n`A` and `D` run first because they are part of the current code. `C` (a promise callback) runs next. `B` comes last even with a delay of 0, because a timer callback is a task that must wait for the current code and the microtasks. A good mental rule: **synchronous code finishes first, always.**\n\n> Mistake: assuming `setTimeout(fn, 0)` runs `fn` immediately. It only means \"as soon as nothing else is running\", which is after the current code.\n\n## Callbacks\n\nThe oldest pattern: pass a function to be called later.\n\n```js\nfunction loadUser(id, done) {\n  setTimeout(() => done(null, { id, name: 'Ada' }), 100);\n}\nloadUser(1, (error, user) => {\n  if (error) return console.error(error);\n  console.log(user.name);\n});\n```\n\nIt works, but when step two depends on step one and step three on step two, the code nests deeper and deeper (\"callback hell\"), and error handling must be repeated at every level.\n\n## Promises\n\nA **promise** is an object representing a value that is not ready yet. It is in one of three states: pending, fulfilled (with a value) or rejected (with an error). You attach handlers with `then`, `catch` and `finally`, and they can be chained because each returns a new promise.\n\n```js\nconst wait = (ms, value) => new Promise(resolve => setTimeout(() => resolve(value), ms));\n\nwait(100, 21)\n  .then(n => n * 2)\n  .then(n => console.log('result', n))\n  .catch(err => console.error('failed', err))\n  .finally(() => console.log('done'));\n```\n\n```text\nresult 42\ndone\n```\n\nAn error thrown in any `then`, or a rejected promise, skips ahead to the nearest `catch`. One `catch` at the end covers the whole chain.\n\n## async and await\n\n`async`/`await` is syntax that lets you write promise code as if it were sequential. An `async` function always returns a promise. Inside, `await` pauses that function (not the page) until the promise settles, and gives you the value, or throws the rejection so `try/catch` works.\n\n```js\nasync function showUser(id) {\n  try {\n    const user = await loadUserPromise(id);\n    console.log('Hello', user.name);\n  } catch (error) {\n    console.error('Could not load', error.message);\n  } finally {\n    console.log('finished');\n  }\n}\n```\n\nBecause each `await` waits, independent requests written one after another run one after another, which is slower than needed. Start them together with `Promise.all`:\n\n```js\nconst [user, posts] = await Promise.all([getUser(1), getPosts(1)]);   // both run at once\n```\n\n`Promise.all` rejects as soon as any input rejects. `Promise.allSettled` waits for all and reports each outcome, which is better when partial results are useful (for example, three city forecasts where one city fails).\n\n> Mistake: forgetting `await`. `const user = getUser(1)` gives you a promise, and `user.name` is `undefined`. If a value prints as `Promise { <pending> }`, you forgot to await it.\n\n> Important: Errors inside an `async` function become rejections. If you call it without `await` or `catch`, the error is silently \"unhandled\". Always handle the outcome: await it in a `try`, or add `.catch`.\n\n## Testing async code\n\nTests in this course's lab are synchronous, so we split work into two parts: the **pure parts** (building a URL, shaping data, deciding a retry delay, computing the next state) that you can test instantly, and a very thin **async shell** that calls `fetch` and feeds results to the pure parts. Keeping the shell tiny is good design in any environment.\n\n## Recap\n\n- JavaScript runs one thing at a time; slow work happens elsewhere and calls back later.\n- Synchronous code first, then promise callbacks, then timers and events.\n- Promises chain; one `catch` handles errors from the whole chain.\n- `async`/`await` reads sequentially; use `try/catch` and `Promise.all` for parallel work."
+   },
+   {
+    "id": "webi-fetch-and-states",
+    "chapterId": "webi-async-apis",
+    "title": "Fetching Data: JSON, Status Codes, UI States, CORS and Cancelling",
+    "order": 2,
+    "summary": "Use fetch correctly, check response.ok, design loading, error and empty states, understand CORS errors, and cancel or debounce requests.",
+    "body": "## The shape of a request\n\nAn API is a server that answers requests with data, usually JSON. `fetch(url, options)` returns a promise for a `Response`. A response has a `status` number, an `ok` flag (true for 200 to 299), headers, and a body you must read with `response.json()` or `response.text()`, which return promises too.\n\n```js\nasync function getForecast(city) {\n  const url = `https://api.example.com/v1/forecast?city=${encodeURIComponent(city)}`;\n  const response = await fetch(url);\n  if (!response.ok) {\n    throw new Error(`Request failed with status ${response.status}`);\n  }\n  return response.json();\n}\n```\n\nThis is the single most important line to remember: `if (!response.ok)`. **`fetch` only rejects on network failure.** A 404 or a 500 is a perfectly successful HTTP exchange, so the promise resolves and you must inspect the status yourself.\n\n> Mistake: writing `const data = await (await fetch(url)).json()` and calling it done. On a 500 error page, `.json()` throws a confusing \"Unexpected token <\" error instead of telling you the server failed.\n\n## HTTP status codes worth knowing\n\n- **200** OK, **201** Created, **204** No Content (success, no body).\n- **301/302** redirects, **304** not modified (cached copy is fine).\n- **400** bad request (your input is wrong), **401** not signed in, **403** signed in but not allowed, **404** not found, **429** too many requests (slow down).\n- **500** server bug, **502/503/504** server or gateway unavailable or timed out.\n\nThe first digit tells the story: 2 success, 3 redirect, 4 **you** made a mistake, 5 **they** did. Retrying a 4xx is usually pointless (except 429 after waiting); retrying a 5xx or a network failure often helps.\n\n## Sending data\n\n```js\nconst response = await fetch('https://api.example.com/v1/tasks', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ title: 'Buy milk' }),\n});\n```\n\n`JSON.stringify` turns an object into text; `JSON.parse` (or `response.json()`) turns text back. JSON has no `undefined`, functions or dates: dates arrive as strings and must be converted.\n\n## Loading, error and empty states\n\nA request is never just \"the data\". Every screen that loads something has **five** situations: nothing requested yet (idle), waiting (loading), got data (success), got an empty list (empty), failed (error). Design all of them on purpose.\n\n```js\nlet state = { status: 'idle', data: null, error: null };\n\nfunction render() {\n  if (state.status === 'loading') return show('Loading forecast...');\n  if (state.status === 'error')   return show(`Something went wrong: ${state.error}. Try again.`);\n  if (state.status === 'empty')   return show('No cities match your search.');\n  if (state.status === 'success') return showForecast(state.data);\n}\n```\n\nUse one `status` string instead of several booleans (`isLoading`, `hasError`, ...): with booleans, impossible combinations such as \"loading and error\" can exist. Announce changes with a `role=\"status\"` region, and give the error state a retry button. Also, ignore responses that arrive after a newer request started (stale responses), or an old slow answer can overwrite a fresh one.\n\n## CORS, explained\n\nBrowsers run pages from many sites, so they protect users with the **same-origin policy**: a page at `https://myapp.dev` may not read responses from `https://api.other.com` unless that server agrees. The server agrees by sending a header such as `Access-Control-Allow-Origin: https://myapp.dev`. This is **CORS** (cross-origin resource sharing).\n\n- The request usually still reaches the server; the **browser blocks your script from reading the reply**.\n- Fixing it is the server's job (adding the headers) or yours if you own the server. It cannot be fixed from front-end code.\n- Non-simple requests (for example POST with JSON) trigger a \"preflight\" `OPTIONS` request first, asking permission.\n- During development, a dev-server proxy can forward `/api` calls so the browser sees one origin (chapter 4).\n\nA \"CORS error\" in the console means \"the server did not grant my origin access\", not \"the internet is broken\".\n\n## Cancelling and debouncing\n\nSearch-as-you-type would send a request per keystroke. **Debounce** waits until typing pauses, then runs once. **AbortController** cancels a request that is no longer needed.\n\n```js\nlet controller;\nasync function search(term) {\n  controller?.abort();                       // cancel the previous request\n  controller = new AbortController();\n  try {\n    const res = await fetch(url(term), { signal: controller.signal });\n    return await res.json();\n  } catch (error) {\n    if (error.name === 'AbortError') return null;   // expected, not a failure\n    throw error;\n  }\n}\n```\n\nA debounce function remembers a timer in a closure and resets it on each call. You will write one, with the timer functions injected so it can be tested instantly, in the exercises.\n\n## Recap\n\n- Always check `response.ok`; fetch does not reject on 404 or 500.\n- Read the status family: 4xx is your request, 5xx is the server.\n- Model loading, error, empty and success explicitly with one status value.\n- CORS is a server permission the browser enforces; you cannot bypass it in client code.\n- Abort stale requests and debounce fast input."
+   },
+   {
+    "id": "webi-project-weather-data-layer",
+    "chapterId": "webi-async-apis",
+    "title": "Mini-project: The Data Layer of a Weather Dashboard",
+    "order": 3,
+    "summary": "Design the pure building blocks of a weather dashboard: URL builder, response-to-view-data mapping, a load state machine, and a thin async shell around them.",
+    "body": "## Plan: thin shell, pure core\n\nA weather dashboard asks an API for a city's forecast and draws it. Rather than writing one large function full of `fetch`, we split it:\n\n- **Pure core** (tested instantly): `buildUrl`, `toForecast`, `reducer`, `retryDelay`, `debounce`.\n- **Async shell** (a few lines): calls `fetch`, passes results to the core, dispatches actions.\n\nThere is no network in the lab, so the fake API response below stands in for a real server. Real weather APIs have different field names, but the method is identical: **read the response shape, then write one function that maps it to what your screen needs.**\n\n```js\nconst response = {\n  location: { name: 'Oslo', country: 'NO' },\n  current: { temp_c: 3.4, condition: 'Light rain', humidity: 81, wind_kph: 14 },\n  daily: [\n    { date: '2027-01-02', max_c: 4, min_c: -1, condition: 'Cloudy', rain_mm: 0 },\n    { date: '2027-01-03', max_c: 2.6, min_c: -3.2, condition: 'Snow', rain_mm: 4.5 },\n  ],\n};\n```\n\n## Step 1: build the URL\n\n```js\nconst url = buildUrl('https://api.example.com', '/v1/forecast', { city: 'Oslo', days: 2, units: 'metric' });\nconsole.log(url);\n```\n\n```text\nhttps://api.example.com/v1/forecast?city=Oslo&days=2&units=metric\n```\n\nA city such as \"Sao Paulo\" would become `Sao%20Paulo`. Always encode values, never glue raw user text into a URL.\n\n## Step 2: map the response to view data\n\nThe screen does not want `temp_c: 3.4`. It wants the string `3°C`, a title, a summary and rows. A mapping function also protects the UI from missing fields, using `?.` and `??`.\n\n```js\nfunction toForecast(r) {\n  const cur = r?.current;\n  return {\n    title: r?.location?.name ? `${r.location.name}, ${r.location.country}` : 'Unknown location',\n    temperature: cur?.temp_c != null ? `${Math.round(cur.temp_c)}°C` : '--',\n    summary: cur?.condition ?? 'No data',\n    days: (r?.daily ?? []).map(d => ({\n      date: d.date,\n      range: `${Math.round(d.min_c)}° / ${Math.round(d.max_c)}°`,\n      rainy: (d.rain_mm ?? 0) >= 1,\n    })),\n  };\n}\nconsole.log(toForecast(response).days[1]);\n```\n\n```text\n{ date: '2027-01-03', range: '-3° / 3°', rainy: true }\n```\n\nThe Snow day: min -3.2 rounds to -3, max 2.6 rounds to 3, and 4.5 mm of precipitation is at least 1, so `rainy` is true.\n\n## Step 3: the state machine\n\n```js\nconst initialState = { status: 'idle', data: null, error: null };\n\nfunction reducer(state, action) {\n  switch (action.type) {\n    case 'fetch':   return { ...state, status: 'loading', error: null };\n    case 'success':\n      if (state.status !== 'loading') return state;   // stale response: ignore\n      return { status: action.items.length ? 'success' : 'empty', data: action.items, error: null };\n    case 'failure':\n      if (state.status !== 'loading') return state;\n      return { ...state, status: 'error', error: action.error };\n    default: return state;\n  }\n}\n```\n\nEvery state change goes through one function, so you can list and test all transitions. Ignoring `success` when not loading prevents an old response from overwriting the screen after the user pressed \"Cancel\".\n\n## Step 4: the async shell with retry\n\nThe shell is where time and the network live. We inject `fetcher` and `wait` so the shell itself can be tested or replaced.\n\n```js\nasync function loadForecast(city, dispatch, { fetcher = fetch, wait = ms => new Promise(r => setTimeout(r, ms)), retries = 2 } = {}) {\n  dispatch({ type: 'fetch' });\n  for (let attempt = 1; attempt <= retries + 1; attempt++) {\n    try {\n      const res = await fetcher(buildUrl('https://api.example.com', '/v1/forecast', { city }));\n      if (res.ok) {\n        const forecast = toForecast(await res.json());\n        return dispatch({ type: 'success', items: forecast.days });\n      }\n      if (!shouldRetry(res.status) || attempt > retries) {\n        return dispatch({ type: 'failure', error: statusMessage(res.status) });\n      }\n    } catch (networkError) {\n      if (attempt > retries) return dispatch({ type: 'failure', error: 'Network problem' });\n    }\n    await wait(retryDelay(attempt));\n  }\n}\n```\n\nWith `retries = 2` there are at most three attempts, waiting 500 ms then 1000 ms in between. 404 fails immediately (no point retrying); 503 and network failures are retried.\n\n## Step 5: wiring to the UI\n\n```js\nlet state = initialState;\nconst dispatch = action => { state = reducer(state, action); render(); };\nconst onType = debounce(term => loadForecast(term, dispatch), 400);\nsearchInput.addEventListener('input', e => onType(e.target.value.trim()));\n```\n\nTyping \"Oslo\" quickly triggers one request after a 400 ms pause, not four.\n\n## On your own computer\n\nPaste the functions into the DevTools console and call `loadForecast('Oslo', console.log, { fetcher: async () => ({ ok: true, json: async () => response }) })`. The injected fake fetcher lets you try the whole flow without any server. The Network tab of DevTools shows real requests, with their status and timing.\n\n> Mistake: putting `fetch` calls inside render functions. Render must be fast and repeatable; starting a request on every redraw creates request storms.\n\n## Recap\n\n- Split pure core from a thin async shell; inject `fetch` and timers.\n- Map API shapes to view data in one place, tolerating missing fields.\n- One reducer owns loading, error, empty and success.\n- Retry only what can succeed later, with growing delays."
+   },
+   {
+    "id": "webi-storage-and-url-state",
+    "chapterId": "webi-state-tooling",
+    "title": "Persisting State: Web Storage, Storage Adapters and the URL",
+    "order": 1,
+    "summary": "Save app state in localStorage or sessionStorage safely, inject the storage so code is testable, and keep shareable state in the query string.",
+    "body": "## Why persistence matters\n\nYou build a task list, the user refreshes the page, and everything is gone. Persistence fixes that. The browser offers several places to keep data; choosing the right one is part of good design.\n\n- **localStorage**: key/value text that survives closing the browser, scoped to your site's origin.\n- **sessionStorage**: the same API, but cleared when the tab closes. Good for a half-finished form or a wizard step.\n- **The URL**: filters, the current page or a search term that people should be able to bookmark and share.\n- **Cookies and server databases**: for login sessions and data that must follow the user across devices (covered in the next course).\n\n## The Web Storage API\n\n```js\nlocalStorage.setItem('theme', 'dark');\nconsole.log(localStorage.getItem('theme'));     // 'dark'\nconsole.log(localStorage.getItem('nothing'));   // null\nlocalStorage.removeItem('theme');\n```\n\nFacts to remember:\n\n- Keys and values are **strings only**. Store objects with `JSON.stringify` and read them with `JSON.parse`. Storing an object directly saves the useless text `[object Object]`.\n- The API is synchronous and limited in size (around 5 MB per origin), so it suits small settings and lists, not big data.\n- Any script on your page can read it. **Never store passwords, tokens you cannot afford to leak, or personal data.**\n- Users can edit or clear it in DevTools, so treat what you read as untrusted and validate its shape.\n- Access can fail: private modes, blocked storage and a full quota throw errors. Wrap calls in `try/catch`.\n\n```js\nfunction load(key, fallback) {\n  try {\n    const raw = localStorage.getItem(key);\n    return raw === null ? fallback : JSON.parse(raw);\n  } catch {\n    return fallback;\n  }\n}\n```\n\n> Mistake: `JSON.parse(localStorage.getItem('tasks'))` on first visit works (`JSON.parse(null)` is `null`) but crashes with a `SyntaxError` the day the stored text is corrupted. Always have a fallback.\n\n## The storage adapter pattern\n\nCode that calls `localStorage` directly cannot be tested without a browser, and it cannot run where the global does not exist (the preview in this course's lab has none). The cure is **dependency injection**: the function receives the storage as a parameter.\n\n```js\nfunction createSettings(storage) {\n  return {\n    get: () => load(storage, 'settings', { theme: 'light' }),\n    set: value => storage.setItem('settings', JSON.stringify(value)),\n  };\n}\n\nconst settings = createSettings(localStorage);     // in the real page\n```\n\nAny object with `getItem`, `setItem` and `removeItem` is a valid storage. For tests, and for pages where storage is unavailable, use a memory version:\n\n```js\nfunction memoryStorage() {\n  const data = new Map();\n  return {\n    getItem: key => (data.has(key) ? data.get(key) : null),\n    setItem: (key, value) => { data.set(key, String(value)); },\n    removeItem: key => { data.delete(key); },\n  };\n}\n```\n\nThe real page picks the implementation once, at the edge. The rest of the app never knows the difference, which is exactly the \"thin shell, pure core\" idea from the last chapter.\n\n> Tip: Put a version in the key (`tasks-v1`). When you change the data shape later you can read `tasks-v2` and migrate, instead of crashing on old data.\n\n## State in the URL\n\nA URL like `/tasks?status=done&q=milk` reproduces a view: reload works, the back button works, and you can send it to a colleague. `URLSearchParams` parses and builds query strings so you never do it by hand.\n\n```js\nconst params = new URLSearchParams('?status=done&q=buy+milk');\nconsole.log(params.get('status'), params.get('q'), params.get('page'));\n\nconst next = new URLSearchParams();\nnext.set('q', 'a&b');\nconsole.log(next.toString());\n```\n\n```text\ndone buy milk null\nq=a%26b\n```\n\nNote that `get` returns `null` for an absent key, and that spaces become `+` and special characters are percent-encoded automatically.\n\nTo update the address bar without reloading, use the History API:\n\n```js\nhistory.replaceState(null, '', '?status=done');   // change the URL, no new history entry\nhistory.pushState(null, '', '?status=done');      // change the URL and add a history entry\nwindow.addEventListener('popstate', () => applyFiltersFrom(location.search));\n```\n\nUse `replaceState` for small changes like typing in a filter box, `pushState` for steps the user may want to go back to. Keep the conversion in two pure functions, `parseFilters(search)` and `toSearch(filters)`, and validate anything read from the URL, since anyone can type anything there.\n\n## Deciding where state belongs\n\n- A filter or page number everyone should share: the URL.\n- A preference or saved list for this browser: localStorage.\n- A temporary draft: sessionStorage or memory.\n- Anything secret or long-lived across devices: a server.\n\n## Recap\n\n- Web Storage holds strings; use JSON, a fallback and `try/catch`.\n- Inject the storage so code is testable and works without `localStorage`.\n- `URLSearchParams` and the History API make views shareable.\n- Validate everything you read back, from storage or from the URL."
+   },
+   {
+    "id": "webi-git-npm-vite-devtools",
+    "chapterId": "webi-state-tooling",
+    "title": "Tooling: Git, npm, Vite and Debugging with DevTools",
+    "order": 2,
+    "summary": "Track changes with Git branches and pull requests, manage dependencies with npm, run a Vite dev server and build, and debug with breakpoints.",
+    "body": "## Tools that make projects survivable\n\nA single HTML file is fine for learning, but real projects need history, dependencies, a fast feedback loop and a way to find bugs. None of the tools below run inside this course's lab; this lesson shows the commands as you would type them on your own computer.\n\n## Git: history you can trust\n\nGit records snapshots (commits) of your project so you can go back, compare, and work on features in isolation. Install it, then in your project folder:\n\n```bash\ngit init                        # start tracking this folder\ngit status                      # what changed?\ngit add index.html app.js       # stage files for the next commit\ngit commit -m \"Add task list\"   # save a snapshot with a message\ngit log --oneline               # the history, one line per commit\n```\n\nGood commits are small and have messages that say what changed and why. A `.gitignore` file lists things never to commit, such as `node_modules/`, `dist/` and anything with secrets.\n\n**Branches** let you develop a feature without disturbing the working version.\n\n```bash\ngit switch -c feature/filters   # create and move to a new branch\n# edit, then add and commit as above\ngit switch main                 # go back to the main branch\ngit merge feature/filters       # bring the feature in\n```\n\nOn a team, the flow goes through a hosting site such as GitHub: push your branch (`git push -u origin feature/filters`), open a **pull request** to propose the change, get review, and merge when approved. Reviews catch bugs and spread knowledge; a small pull request is easy to review.\n\n> Mistake: committing everything with the message \"stuff\" and working directly on main. Small commits on a branch are how you undo a bad idea in seconds.\n\n## npm and package.json\n\nNode.js runs JavaScript outside the browser, and **npm** (its package manager) installs libraries and tools. Your project describes itself in `package.json`.\n\n```bash\nnpm init -y                     # create package.json\nnpm install date-fns            # add a dependency\nnpm install -D vite             # add a development-only tool\nnpm run dev                     # run a script from package.json\n```\n\n```json\n{\n  \"name\": \"weather-tasks\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": { \"dev\": \"vite\", \"build\": \"vite build\", \"preview\": \"vite preview\", \"test\": \"node tests.js\" },\n  \"devDependencies\": { \"vite\": \"^7.0.0\" }\n}\n```\n\nThe version numbers here are examples; npm writes the current ones when you install.\n\n`dependencies` ship with your app, `devDependencies` are only for building and testing. `package-lock.json` pins exact versions, so commit it. `node_modules/` is generated from these files by `npm install`, so never commit it. The `^` means \"compatible updates within the same major version\".\n\n## Vite: a dev server and a build\n\nVite serves your files with instant reload while you work, understands ES modules, and bundles a small optimised copy for production.\n\n```bash\nnpm create vite@latest my-app -- --template vanilla\ncd my-app\nnpm install\nnpm run dev        # dev server, usually http://localhost:5173\nnpm run build      # optimised files in dist/\nnpm run preview    # serve dist/ locally to check the build\n```\n\nThe entry point is `index.html`, which loads your code with `<script type=\"module\" src=\"/src/main.js\"></script>`; inside it you use normal `import` and `export`. Only the build output in `dist/` is uploaded to a host.\n\n## Debugging with DevTools\n\nPress F12 (or right-click, Inspect). The panels you will use most:\n\n- **Console**: errors with file and line, and your `console.log`, `console.table(items)` and `console.error`.\n- **Elements**: the live DOM and computed CSS; you can edit them to try ideas.\n- **Network**: every request with status, timing, headers and response body. Look here when an API call misbehaves.\n- **Sources**: open your file, click a line number to set a **breakpoint**, and reload or trigger the code. Execution stops there; inspect variables, then step over, step into or resume. Writing `debugger;` in code has the same effect while DevTools is open.\n- **Application**: view and edit localStorage, sessionStorage and cookies.\n\nA reliable method: reproduce the bug, find the first place where a value is not what you expected (read the stack trace from the top, then set a breakpoint just before it), fix one thing, and check again. Guessing and changing five things at once hides the cause.\n\n## Testing in one paragraph\n\nA **unit test** calls a function with known input and checks the output. Even without a framework, a test is just a function that throws when something is wrong. In the next lesson you will write a tiny runner. Real projects use tools such as Vitest, which works well with Vite, and run them with `npm test`.\n\n## Recap\n\n- Git: small commits, a branch per feature, pull requests for review.\n- npm: `package.json` lists dependencies and scripts; do not commit `node_modules`.\n- Vite: `npm run dev` while coding, `npm run build` for the files you deploy.\n- DevTools: Console for errors, Network for requests, Sources for breakpoints, Application for storage."
+   },
+   {
+    "id": "webi-project-task-tracker",
+    "chapterId": "webi-state-tooling",
+    "title": "Mini-project: A Persisted, Filterable Task Tracker and a Tiny Test Runner",
+    "order": 3,
+    "summary": "Write the logic layer of a task tracker with an injected storage, then test it with an assert-based runner you write yourself.",
+    "body": "## Goal\n\nThe previous chapter's to-do app forgot everything on refresh. Here we write its **logic layer**: a `createTracker(storage)` object that adds, toggles, removes, filters and persists tasks. It knows nothing about the DOM, so a page only needs to call it and render the result, and it can be tested with a fake storage. The chapter's challenge exercise asks for exactly this, so follow along.\n\n## Step 1: load and save defensively\n\n```js\nfunction createTracker(storage, key = 'tasks-v1') {\n  let state = { tasks: [], nextId: 1 };\n  try {\n    const saved = JSON.parse(storage.getItem(key));\n    if (saved && Array.isArray(saved.tasks)) state = saved;\n  } catch {\n    // corrupted or unavailable: start empty\n  }\n\n  function save() {\n    try { storage.setItem(key, JSON.stringify(state)); }\n    catch { /* quota or blocked: keep working in memory */ }\n  }\n  // ...methods follow\n}\n```\n\n`JSON.parse(null)` returns `null`, which fails the `saved &&` check and leaves the empty state. The shape check protects against data someone edited by hand. We save `nextId` too, so ids are never reused after a removal, which would confuse anything keyed by id.\n\n## Step 2: change state immutably, then save\n\n```js\nadd(title) {\n  const clean = String(title).trim();\n  if (!clean) return null;\n  const task = { id: state.nextId, title: clean, done: false };\n  state = { tasks: [...state.tasks, task], nextId: state.nextId + 1 };\n  save();\n  return task;\n},\ntoggle(id) {\n  if (!state.tasks.some(t => t.id === id)) return false;\n  state = { ...state, tasks: state.tasks.map(t => (t.id === id ? { ...t, done: !t.done } : t)) };\n  save();\n  return true;\n},\n```\n\nReturning `true/false` or the created task gives the caller something to act on (for example, \"focus the new row\"). Every change ends with `save()`, so storage never lags behind memory.\n\n## Step 3: filtering is a pure read\n\n```js\nlist({ status = 'all', query = '' } = {}) {\n  const q = query.trim().toLowerCase();\n  return state.tasks.filter(t =>\n    (status === 'all' || (status === 'done') === t.done) &&\n    t.title.toLowerCase().includes(q));\n},\n```\n\n`(status === 'done') === t.done` reads oddly but works: for `'done'` it keeps `done === true` tasks; for `'active'` it compares `false === t.done` and keeps unfinished ones. Filtering does not save, because it changes nothing. Combine it with `parseFilters(location.search)` from the URL and the view is both persistent and shareable.\n\n## Step 4: a tiny test runner\n\nYou do not need a framework to start testing. A runner is a list of named functions and a loop.\n\n```js\nfunction assertEqual(actual, expected) {\n  const a = JSON.stringify(actual), e = JSON.stringify(expected);\n  if (a !== e) throw new Error(`Expected ${e} but got ${a}`);\n}\n\nfunction createTestRunner() {\n  const tests = [];\n  return {\n    test(name, fn) { tests.push({ name, fn }); },\n    run() {\n      const results = tests.map(({ name, fn }) => {\n        try { fn(); return { name, ok: true }; }\n        catch (e) { return { name, ok: false, error: e.message }; }\n      });\n      const passed = results.filter(r => r.ok).length;\n      return { passed, failed: results.length - passed, results };\n    },\n  };\n}\n```\n\nNow use it on the tracker:\n\n```js\nconst memory = () => { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } }; };\nconst runner = createTestRunner();\n\nrunner.test('add trims and ignores blanks', () => {\n  const t = createTracker(memory());\n  assertEqual(t.add('  milk ').title, 'milk');\n  assertEqual(t.add('   '), null);\n});\nrunner.test('state survives a reload', () => {\n  const store = memory();\n  createTracker(store).add('milk');\n  assertEqual(createTracker(store).list().length, 1);\n});\n\nconst { passed, failed } = runner.run();\nconsole.log(`${passed} passed, ${failed} failed`);\n```\n\n```text\n2 passed, 0 failed\n```\n\nA failing test prints what it expected and what it got, which points straight at the bug. Keep each test small and independent: each creates its own tracker and its own memory storage.\n\n> Mistake: tests that share one tracker. One test's leftovers change the next test's results, and failures depend on the order. Build fresh state in every test.\n\n## On your own computer\n\nSave the tracker and the tests in `tracker.js` and `tests.js`, export from the first and import in the second, then run `node tests.js`. Add `\"test\": \"node tests.js\"` to `package.json` and run `npm test`. Later you can swap the runner for Vitest, whose `test` and `expect` look just like ours.\n\n## Wiring it into a page\n\nIn the browser you would write `const tracker = createTracker(localStorage)` and a render function that reads `tracker.list(parseFilters(location.search))`. A guard makes the page work even where storage is missing: `const storage = (() => { try { return window.localStorage; } catch { return memoryStorage(); } })();`.\n\n## Recap\n\n- Logic layer: load defensively, change immutably, save after every change.\n- Filtering is a pure read; ids come from a persisted counter.\n- A test runner is an array of functions plus try/catch; build fresh state per test."
+   },
+   {
+    "id": "webi-plan-dashboard",
+    "chapterId": "webi-major-project",
+    "title": "Plan the Major Project: The Weather and Tasks Dashboard",
+    "order": 1,
+    "summary": "Turn a vague idea into requirements, a data model, a state shape and a file structure before writing code.",
+    "body": "## Why plan first\n\nSmall apps grow tangled when code is written in the order ideas arrive. A short plan, about one page, saves hours: you decide what the app does, what data it holds, which functions exist, and how the pieces talk. In this project you will build a **Weather and Tasks dashboard**: a page with a weather card for a chosen city and a task list that remembers its contents. It uses every skill from the course, and the graded exercise at the end of this chapter is a compact version of it.\n\n## Requirements\n\nWrite requirements as observable behaviours you can check.\n\n- The user picks a city; the card shows a loading message, then either the forecast (city, rounded temperature, condition) or a readable error.\n- The user adds tasks with a form. Blank text is ignored, and what they type is shown as text, never parsed as HTML.\n- Each task can be ticked done and deleted. A status line says how many are left.\n- Three filters show all, active or done tasks, and the current filter is marked.\n- Tasks survive a page refresh through a storage adapter.\n- The page works with a keyboard alone, and changes are announced with a live region.\n\nThings we deliberately leave out: accounts, a real weather service, editing tasks. Naming what is out of scope protects you from endless growth.\n\n## The data\n\nThere is no network in the lab, so the weather comes from fake JSON embedded in the page. The shape copies a typical API:\n\n```js\nconst API = {\n  oslo: { location: { name: 'Oslo', country: 'NO' }, current: { temp_c: 3.4, condition: 'Light rain' } },\n  lima: { location: { name: 'Lima', country: 'PE' }, current: { temp_c: 24, condition: 'Sunny' } },\n};\n```\n\n`fakeFetch(city)` returns `{ status: 200, body }` for a known city and `{ status: 404 }` otherwise, exactly the information a real `fetch` would give you. Because the rest of the app only depends on that shape, swapping in the real `fetch` later changes one function.\n\nA task is a small record:\n\n```js\n{ id: 3, title: 'Write report', done: false }\n```\n\n## State\n\nList everything that can change, and keep it in as few variables as possible.\n\n- `tasks`: the array of records (persisted).\n- `filter`: `'all' | 'active' | 'done'` (could also live in the URL).\n- weather state: `status` (`'loading'`, `'success'`, `'error'`), plus `data` or `error`.\n\nThings you can **calculate** are not state: the visible tasks, the \"N items left\" text, which filter button is pressed. Calculate them inside render.\n\n## Functions and responsibilities\n\nDecide the functions before coding, and give each one job.\n\n- `loadWeather(city)`: the only place that talks to the fake API and produces weather state.\n- `renderWeather(state)`: state in, DOM out. Never fetches.\n- `loadTasks(storage)` and `save()`: the only code that touches storage.\n- `renderTasks()`: draws list, status line and filter buttons from `tasks` and `filter`.\n- Event listeners: each changes state, calls `save()` if tasks changed, then calls a render function.\n\n> Tip: If you cannot describe a function in one sentence without the word \"and\", it is probably two functions.\n\n## Decisions and trade-offs\n\n- **One HTML file now, modules later.** A single document is easy to run and share. The same code moves into modules (`weather.js`, `tasks.js`, `storage.js`, `main.js`) in a Vite project; the next lesson shows how.\n- **Event delegation** on the list and on the filter group, so re-rendering cannot lose handlers.\n- **Full re-render** of the list on every change. It is simple and fast at this size.\n- **Injected storage.** The page owns `const storage = ...` and passes it to the code. In a real browser you would pass `localStorage` (inside try/catch); the lab preview has no storage, so we use an in-memory object with the same two methods.\n- **Text, not HTML.** Every user-visible string from data goes through `textContent`.\n\n## Checkpoints\n\nYou will build in five checkpoints, and can test each in the page before continuing: static HTML, weather card, task list rendering, add/toggle/delete, filters plus persistence.\n\n> Mistake: starting with the fancy part (filters, persistence) before the basic render works. Each checkpoint must be running before you add the next layer.\n\n## Recap\n\n- Requirements are checkable behaviours; out-of-scope items are written down too.\n- State is the minimum; everything else is calculated in render.\n- One job per function; only one place touches the network and only one touches storage.\n- Decide the structure now, so moving to modules later is cutting along lines you already drew."
+   },
+   {
+    "id": "webi-build-dashboard",
+    "chapterId": "webi-major-project",
+    "title": "Build the Dashboard Step by Step, Then Structure It for Vite",
+    "order": 2,
+    "summary": "Build in checkpoints: HTML, weather card, task rendering, events, filters and persistence, then split the same code into modules.",
+    "body": "## Checkpoint 1: the HTML skeleton\n\nStart with structure and no script. A city `<select>` with a label, a `<div id=\"weather\">` for the card, a labelled form (`<label for=\"task-input\">`, input, submit button), a group of filter buttons with `data-filter` and `aria-pressed`, a status paragraph with `role=\"status\"`, and an empty `<ul id=\"tasks\">`.\n\nCheck: you can tab through every control, and the form has a visible label.\n\n## Checkpoint 2: the weather card\n\nTwo small helpers keep the rest of the code short and safe:\n\n```js\nconst $id = (id) => document.getElementById(id);\nfunction el(tag, txt, parent) {\n  const e = document.createElement(tag);\n  e.textContent = txt;\n  parent?.append(e);\n  return e;\n}\n```\n\nNow the render function, driven entirely by a state object:\n\n```js\nconst weatherEl = $id('weather');\nfunction renderWeather(s) {\n  weatherEl.dataset.status = s.status;\n  weatherEl.replaceChildren();\n  if (s.status === 'loading') return void el('p', 'Loading...', weatherEl);\n  if (s.status === 'error') return void el('p', 'Error: ' + s.error, weatherEl);\n  const b = s.data;\n  el('h3', b.location.name + ', ' + b.location.country, weatherEl);\n  el('p', Math.round(b.current.temp_c) + '°C ' + b.current.condition, weatherEl);\n}\n\nfunction loadWeather(city) {\n  renderWeather({ status: 'loading' });\n  const r = fakeFetch(city);\n  renderWeather(r.status === 200\n    ? { status: 'success', data: r.body }\n    : { status: 'error', error: 'Not found' });\n}\n$id('city').addEventListener('change', (e) => loadWeather(e.target.value));\nloadWeather('oslo');\n```\n\nExpected for Oslo: a heading `Oslo, NO` and the line `3°C Light rain` (3.4 rounds to 3). With a real network, `loadWeather` would be `async`, `await fetch`, check `response.ok`, and only then render; the loading state would be visible during the wait. The fake is instant, so the render function handles `loading` anyway, and tests can call `renderWeather({ status: 'loading' })` directly.\n\n## Checkpoint 3: task storage and rendering\n\n```js\nconst KEY = 'dash-v1';\nfunction loadTasks(s) {\n  try {\n    const d = JSON.parse(s.getItem(KEY));\n    return Array.isArray(d?.tasks) ? d.tasks : [];\n  } catch { return []; }\n}\nlet tasks = loadTasks(storage), filter = 'all';\nconst save = () => storage.setItem(KEY, JSON.stringify({ tasks }));\n```\n\n`renderTasks()` filters `tasks` with the current `filter`, creates each `<li>` (checkbox, `<span>` set with `textContent`, delete button with `aria-label=\"Delete <title>\"`), writes the `N items left` status and sets `aria-pressed` on the three filter buttons. Call it once at the end of the script so the first paint is correct.\n\n## Checkpoint 4: add, toggle, delete\n\nThe form's `submit` handler calls `preventDefault()`, trims the input, ignores blanks, appends `{ id, title, done: false }`, clears the input, saves, renders and focuses the input. Compute a unique id with `Math.max(0, ...tasks.map(t => t.id)) + 1`.\n\nA single listener on the list does both other jobs:\n\n```js\n$id('tasks').addEventListener('click', (e) => {\n  const id = Number(e.target.closest('li')?.dataset.id);\n  if (e.target.closest('[data-action=\"delete\"]')) tasks = tasks.filter((t) => t.id !== id);\n  else if (e.target.matches('input')) tasks = tasks.map((t) => (t.id === id ? { ...t, done: e.target.checked } : t));\n  else return;\n  save();\n  renderTasks();\n});\n```\n\nNote the shape: change the data immutably, `save()`, then `renderTasks()`. Every mutation follows those three steps.\n\n## Checkpoint 5: filters\n\n```js\n$id('filters').addEventListener('click', (e) => {\n  const b = e.target.closest('[data-filter]');\n  if (b) { filter = b.dataset.filter; renderTasks(); }\n});\n```\n\nNo save is needed: the filter is view state. To make it shareable, put it in the URL (chapter 4).\n\n## The same project as a Vite project\n\nOn your own computer, the same code becomes several files:\n\n```text\nweather-tasks/\n  index.html          (markup + <script type=\"module\" src=\"/src/main.js\">)\n  package.json\n  src/\n    main.js           (wires events, calls render functions)\n    weather.js        (fakeFetch / fetchWeather, renderWeather, loadWeather)\n    tasks.js          (loadTasks, save, pure task helpers)\n    storage.js        (createStorage: localStorage with memory fallback)\n    dom.js            ($id, el)\n    style.css\n  tests.js\n```\n\n```js\n// src/storage.js\nexport function createStorage() {\n  try {\n    const probe = '__probe__';\n    localStorage.setItem(probe, '1');\n    localStorage.removeItem(probe);\n    return localStorage;\n  } catch {\n    const m = new Map();\n    return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };\n  }\n}\n\n// src/main.js\nimport { createStorage } from './storage.js';\nimport { loadTasks } from './tasks.js';\nconst storage = createStorage();\nlet tasks = loadTasks(storage);\n```\n\nRun it with `npm run dev`. The import graph replaces the order-dependent single script, and each module can be unit-tested on its own by passing a fake storage.\n\n> Mistake: using `window.localStorage` in a module at load time without a guard. In private or sandboxed contexts the property access itself can throw and crash the whole app before it starts.\n\n## Recap\n\n- Build in checkpoints and run each one.\n- Every task change: update immutably, save, render.\n- One delegated listener per region; view state (filter) needs no save.\n- Moving to Vite is splitting along the function boundaries you planned."
+   },
+   {
+    "id": "webi-review-ship-next",
+    "chapterId": "webi-major-project",
+    "title": "Review, Ship and What Comes Next",
+    "order": 3,
+    "summary": "Review the project against a checklist, deploy the built files, present the work in a portfolio, and see what you can now do and what the next course covers.",
+    "body": "## Review before you call it done\n\nRead your code the way a reviewer would. Go through this list and fix what fails.\n\n- **Behaviour**: every requirement from your plan works, including blank input, deleting the last task, and switching to a city that does not exist.\n- **Safety**: no user-controlled string reaches `innerHTML`; storage reads are wrapped in `try/catch` and validated.\n- **State**: each fact lives in exactly one place; render functions do not fetch or mutate.\n- **Accessibility**: labels on fields, `aria-pressed` on toggles, a live region for the status, focus returned to the input after adding, and a visible focus outline.\n- **Readability**: small functions with clear names, no copy-pasted blocks, no leftover `console.log`.\n- **Tests**: the pure parts (`loadTasks`, URL helpers, the tracker logic, the weather mapping) each have a few tests written with your tiny runner.\n\n> Tip: Use the browser's DevTools for a last pass. The Console should be free of errors, the Network tab (with real requests) should show no failed calls, and the Application tab should show your tasks stored under `dash-v1`.\n\n## Ship it\n\nThese are commands for your own computer; the lab does not run them.\n\n```bash\ngit init\ngit add .\ngit commit -m \"Weather and Tasks dashboard\"\nnpm install\nnpm run build        # creates dist/\nnpm run preview      # check the production build locally\n```\n\nThe contents of `dist/` are plain static files, so any static host can serve them: GitHub Pages, Netlify, Vercel or Cloudflare Pages. A common route is to push the repository to GitHub and connect it to one of these hosts, telling it to run `npm run build` and publish the `dist` folder. If you deploy to a repository page such as `https://name.github.io/weather-tasks/`, tell Vite the sub-path in `vite.config.js`:\n\n```js\nimport { defineConfig } from 'vite';\nexport default defineConfig({ base: '/weather-tasks/' });\n```\n\nWithout `base`, the built page would ask for `/assets/...` at the domain root and show a blank screen.\n\n> Important: Never put secrets such as API keys into front-end code. Everything you ship to the browser can be read by anyone. Keys that must stay secret belong on a server, which is where the next course begins.\n\n## Show your work in a portfolio\n\nEmployers and collaborators look for evidence, not lists of skills. For this project:\n\n- Publish the repository with a README: one screenshot, a one-paragraph description, how to run it (`npm install`, `npm run dev`), and the decisions you made (state plus render, injected storage, event delegation).\n- Link the live deployed page at the top of the README.\n- Keep your commit history readable: small commits with messages such as \"Add task filters\".\n- Mention what you would do next (real API, URL-based filters, edit tasks), which shows that you see the limits of your own work.\n\n## What you can now do\n\n- Write modern JavaScript: destructuring, spread, array methods, optional chaining, modules.\n- Build and update the DOM safely, handle events with delegation, and keep a UI consistent with state plus render.\n- Handle forms and keep dynamic pages accessible, with live regions and focus management.\n- Fetch and shape JSON, interpret HTTP status codes, and model loading, error and empty states; build URLs, retry delays and debounce logic.\n- Persist state through a storage adapter and the URL, and test pure logic with your own small runner.\n- Explain and use the everyday toolchain: Git branches and pull requests, npm and package.json, Vite dev and build, DevTools debugging.\n\n## What comes next\n\nThe next course, **Full-Stack Web Development**, moves to the other side of the network. You will build a server that answers the requests your front end makes, store data in a database instead of the browser, validate and secure input on the server, and connect the two halves so your dashboard talks to a real API. Everything you practised here, especially status codes, JSON shapes, error states and separating pure logic from I/O, carries straight over.\n\n## Recap\n\n- Review with a checklist: behaviour, safety, state, accessibility, readability, tests.\n- Ship static files from `dist/`; set `base` for sub-path hosting; never ship secrets.\n- Present the project with a README, a live link and your design decisions.\n- Next: Full-Stack Web Development."
+   }
+  ],
+  "exercises": [
+   {
+    "id": "webi-ex-reshape-products",
+    "chapterId": "webi-modern-js",
+    "title": "Reshape a product list",
+    "instructions": "## Task\n\nPractise modern syntax and array methods by writing five small functions for a shop. None of them may change the array or objects passed in.\n\n- `inStockNames(products)`: return the names of products whose `stock` is greater than 0, sorted alphabetically (use `localeCompare`). Do not reorder the original array.\n- `withTax(products, rate = 0.2)`: return a new array of new objects. Each copies the original fields (use spread) and adds `priceWithTax`, the price times `1 + rate` rounded to 2 decimals.\n- `totalStock(products)`: the sum of all `stock` values using `reduce` (0 for an empty list).\n- `describe({ name, price, discount })`: return a string like `Lamp: $18.00`. `discount` is a percentage and may be missing or `0`; use `??` for the default. Format with `toFixed(2)`.\n- `getCity(user)`: return `user.profile.address.city` using optional chaining, or `'Unknown'` when any part is missing.",
+    "language": "javascript",
+    "starter": "const products = [\n  { id: 1, name: 'Notebook', price: 4, stock: 0 },\n  { id: 2, name: 'Desk lamp', price: 24.5, stock: 5 },\n  { id: 3, name: 'Headphones', price: 59, stock: 12 },\n];\n\nfunction inStockNames(products) {\n  // TODO: filter, map, then sort a copy\n  return [];\n}\n\nfunction withTax(products, rate = 0.2) {\n  // TODO: map to new objects that add priceWithTax\n  return products;\n}\n\nfunction totalStock(products) {\n  // TODO: reduce\n  return 0;\n}\n\nfunction describe({ name, price, discount }) {\n  // TODO: default the discount with ??, then build the string\n  return '';\n}\n\nfunction getCity(user) {\n  // TODO: optional chaining and a fallback\n  return '';\n}\n",
+    "solution": "const products = [\n  { id: 1, name: 'Notebook', price: 4, stock: 0 },\n  { id: 2, name: 'Desk lamp', price: 24.5, stock: 5 },\n  { id: 3, name: 'Headphones', price: 59, stock: 12 },\n];\n\nfunction inStockNames(products) {\n  return products\n    .filter(p => p.stock > 0)\n    .map(p => p.name)\n    .sort((a, b) => a.localeCompare(b));\n}\n\nfunction withTax(products, rate = 0.2) {\n  return products.map(p => ({ ...p, priceWithTax: Math.round(p.price * (1 + rate) * 100) / 100 }));\n}\n\nfunction totalStock(products) {\n  return products.reduce((sum, p) => sum + p.stock, 0);\n}\n\nfunction describe({ name, price, discount }) {\n  const pct = discount ?? 0;\n  return `${name}: $${(price * (1 - pct / 100)).toFixed(2)}`;\n}\n\nfunction getCity(user) {\n  return user?.profile?.address?.city ?? 'Unknown';\n}\n",
+    "hints": [
+     "Chain filter, map and sort: `products.filter(...).map(...).sort(...)`. map already returns a new array, so sorting it is safe.",
+     "For withTax: `({ ...p, priceWithTax: ... })`. Wrap the object in parentheses.",
+     "Round to 2 decimals with `Math.round(x * 100) / 100`.",
+     "`discount ?? 0` keeps a real 0 and replaces only undefined or null."
+    ],
+    "tests": [
+     {
+      "name": "inStockNames filters and sorts",
+      "check": "const got = inStockNames([{name:'b',stock:1},{name:'a',stock:3},{name:'c',stock:0}]);\nassert(JSON.stringify(got) === '[\"a\",\"b\"]', 'expected [\"a\",\"b\"], got ' + JSON.stringify(got));"
+     },
+     {
+      "name": "inStockNames does not reorder the input",
+      "check": "const input = [{name:'z',stock:1},{name:'a',stock:1}];\ninStockNames(input);\nassert(input[0].name === 'z', 'The input array was reordered; sort a copy (map/filter already make one).');"
+     },
+     {
+      "name": "withTax adds priceWithTax with the default rate",
+      "check": "const got = withTax([{id:1,name:'x',price:10},{id:2,name:'y',price:24.5}]);\nassert(got.length === 2, 'withTax should return one item per product');\nassert(got[0].priceWithTax === 12 && got[1].priceWithTax === 29.4, 'expected 12 and 29.4, got ' + got.map(p => p.priceWithTax));\nassert(got[0].name === 'x' && got[1].id === 2, 'The original fields must be kept (use spread).');"
+     },
+     {
+      "name": "withTax uses a custom rate and leaves originals untouched",
+      "check": "const src = [{id:1,price:100}];\nconst got = withTax(src, 0.1);\nassert(got[0].priceWithTax === 110, 'rate 0.1 on 100 should give 110, got ' + got[0].priceWithTax);\nassert(!('priceWithTax' in src[0]), 'The original object was modified; create new objects.');\nassert(got[0] !== src[0], 'Return new objects, not the originals.');"
+     },
+     {
+      "name": "totalStock sums with reduce",
+      "check": "assert(totalStock(products) === 17, 'expected 17, got ' + totalStock(products));\nassert(totalStock([]) === 0, 'An empty list should give 0.');"
+     },
+     {
+      "name": "describe handles missing and zero discounts",
+      "check": "assert(describe({name:'Lamp',price:20,discount:10}) === 'Lamp: $18.00', 'got ' + describe({name:'Lamp',price:20,discount:10}));\nassert(describe({name:'Pen',price:3}) === 'Pen: $3.00', 'A missing discount should count as 0, got ' + describe({name:'Pen',price:3}));\nassert(describe({name:'Pen',price:3,discount:0}) === 'Pen: $3.00', 'A discount of 0 is valid.');"
+     },
+     {
+      "name": "getCity is safe on missing data",
+      "check": "assert(getCity({profile:{address:{city:'Oslo'}}}) === 'Oslo', 'Should return the city when present.');\nassert(getCity({profile:null}) === 'Unknown', 'Missing profile should give Unknown.');\nassert(getCity({}) === 'Unknown' && getCity(undefined) === 'Unknown', 'Should never throw on missing data.');"
+     }
+    ],
+    "required": true,
+    "order": 1
+   },
+   {
+    "id": "webi-ex-toolkit-challenge",
+    "chapterId": "webi-modern-js",
+    "title": "Challenge: the product data toolkit",
+    "instructions": "## Task\n\nBuild the toolkit from the mini-project lesson as a set of **pure functions** (none may mutate their inputs).\n\n- `filterProducts(list, { query = '', category = 'all', inStockOnly = false, maxPrice = Infinity } = {})`: keep products whose name contains `query` (case-insensitive, trimmed), whose category equals `category` (unless it is `'all'`), with `stock > 0` if `inStockOnly`, and `price <= maxPrice`.\n- `sortBy(list, key, direction = 'asc')`: return a sorted copy. Numbers compare numerically, strings with `localeCompare`. `'desc'` reverses the order. Ties keep their original order.\n- `groupBy(list, keyFn)`: return an object of arrays keyed by `keyFn(item)`.\n- `summarise(groups)`: return an array of `{ category, count, value }` where value is the sum of `price * stock`, sorted by value descending (ties alphabetical by category).\n- `restock(list, id, qty)`: return a new list where the product with that id has `stock` increased by `qty`; other products are the same objects. Unknown ids change nothing.",
+    "language": "javascript",
+    "starter": "const catalog = [\n  { id: 1, name: 'Desk lamp', category: 'home', price: 24.5, stock: 5 },\n  { id: 2, name: 'Notebook', category: 'office', price: 4, stock: 0 },\n  { id: 3, name: 'Headphones', category: 'audio', price: 59, stock: 12 },\n  { id: 4, name: 'Pen set', category: 'office', price: 7.25, stock: 40 },\n];\n\nfunction filterProducts(list, options = {}) {\n  // TODO\n  return list;\n}\n\nfunction sortBy(list, key, direction = 'asc') {\n  // TODO: sort a copy\n  return list;\n}\n\nfunction groupBy(list, keyFn) {\n  // TODO: reduce into an object of arrays\n  return {};\n}\n\nfunction summarise(groups) {\n  // TODO: entries -> map -> sort\n  return [];\n}\n\nfunction restock(list, id, qty) {\n  // TODO: map, changing only the matching product\n  return list;\n}\n",
+    "solution": "const catalog = [\n  { id: 1, name: 'Desk lamp', category: 'home', price: 24.5, stock: 5 },\n  { id: 2, name: 'Notebook', category: 'office', price: 4, stock: 0 },\n  { id: 3, name: 'Headphones', category: 'audio', price: 59, stock: 12 },\n  { id: 4, name: 'Pen set', category: 'office', price: 7.25, stock: 40 },\n];\n\nfunction filterProducts(list, { query = '', category = 'all', inStockOnly = false, maxPrice = Infinity } = {}) {\n  const q = query.trim().toLowerCase();\n  return list.filter(p =>\n    p.name.toLowerCase().includes(q) &&\n    (category === 'all' || p.category === category) &&\n    (!inStockOnly || p.stock > 0) &&\n    p.price <= maxPrice\n  );\n}\n\nfunction sortBy(list, key, direction = 'asc') {\n  const sign = direction === 'desc' ? -1 : 1;\n  return list\n    .map((item, index) => ({ item, index }))\n    .sort((a, b) => {\n      const x = a.item[key], y = b.item[key];\n      const c = typeof x === 'string' ? x.localeCompare(y) : x - y;\n      return c * sign || a.index - b.index;\n    })\n    .map(w => w.item);\n}\n\nfunction groupBy(list, keyFn) {\n  return list.reduce((groups, item) => {\n    const k = keyFn(item);\n    (groups[k] ??= []).push(item);\n    return groups;\n  }, {});\n}\n\nfunction summarise(groups) {\n  return Object.entries(groups)\n    .map(([category, items]) => ({\n      category,\n      count: items.length,\n      value: items.reduce((s, p) => s + p.price * p.stock, 0),\n    }))\n    .sort((a, b) => b.value - a.value || a.category.localeCompare(b.category));\n}\n\nfunction restock(list, id, qty) {\n  return list.map(p => (p.id === id ? { ...p, stock: p.stock + qty } : p));\n}\n",
+    "hints": [
+     "Destructure the options in the parameter list with defaults, then combine all conditions with && inside one filter.",
+     "For sortBy, copy with [...list] first. Multiply the comparison by -1 for desc. Modern engines sort stably, so ties keep their order unless you reverse the whole array.",
+     "Note: for desc with stable ties, negate the comparator rather than calling reverse().",
+     "In summarise the comparator can be `b.value - a.value || a.category.localeCompare(b.category)`."
+    ],
+    "tests": [
+     {
+      "name": "filterProducts combines conditions",
+      "check": "assert(filterProducts(catalog).length === 4, 'No options should return everything.');\nassert(filterProducts(catalog,{query:'  PEN '}).map(p=>p.id).join() === '4', 'Query should be trimmed and case-insensitive.');\nassert(filterProducts(catalog,{category:'office',inStockOnly:true}).map(p=>p.id).join() === '4', 'category + inStockOnly should leave only the pen set.');\nassert(filterProducts(catalog,{maxPrice:7.25}).map(p=>p.id).join() === '2,4', 'maxPrice is inclusive.');\nassert(filterProducts(catalog,{category:'all'}).length === 4, \"'all' means no category filter.\");"
+     },
+     {
+      "name": "filterProducts does not modify the list",
+      "check": "const copy = JSON.stringify(catalog);\nconst out = filterProducts(catalog,{query:'o'});\nassert(JSON.stringify(catalog) === copy, 'The input list was changed.');\nassert(out !== catalog, 'Return a new array.');"
+     },
+     {
+      "name": "sortBy sorts numbers and strings",
+      "check": "assert(sortBy(catalog,'price').map(p=>p.id).join() === '2,4,1,3', 'price ascending should be 2,4,1,3');\nassert(sortBy(catalog,'price','desc').map(p=>p.id).join() === '3,1,4,2', 'price descending should be 3,1,4,2');\nassert(sortBy(catalog,'name').map(p=>p.name).join() === 'Desk lamp,Headphones,Notebook,Pen set', 'names should be alphabetical');"
+     },
+     {
+      "name": "sortBy returns a copy and keeps ties stable",
+      "check": "const before = catalog.map(p=>p.id).join();\nconst byCat = sortBy(catalog,'category');\nassert(catalog.map(p=>p.id).join() === before, 'sortBy must not reorder the original list.');\nassert(byCat.map(p=>p.id).join() === '3,1,2,4', 'category ascending with stable ties should give 3,1,2,4, got ' + byCat.map(p=>p.id));\nassert(sortBy(catalog,'category','desc').map(p=>p.id).join() === '2,4,1,3', 'desc should give 2,4,1,3 (ties still in original order).');"
+     },
+     {
+      "name": "groupBy builds arrays per key",
+      "check": "const g = groupBy(catalog, p => p.category);\nassert(Object.keys(g).sort().join() === 'audio,home,office', 'keys should be the categories, got ' + Object.keys(g));\nassert(g.office.length === 2 && g.audio[0].id === 3, 'items are placed under their key');\nconst byBand = groupBy([1,2,3,4,5], n => n % 2 ? 'odd' : 'even');\nassert(byBand.odd.join() === '1,3,5', 'the key function can compute anything');"
+     },
+     {
+      "name": "summarise counts, totals and orders rows",
+      "check": "const rows = summarise(groupBy(catalog, p => p.category));\nassert(JSON.stringify(rows) === JSON.stringify([{category:'audio',count:1,value:708},{category:'office',count:2,value:290},{category:'home',count:1,value:122.5}]), 'unexpected rows: ' + JSON.stringify(rows));\nconst tie = summarise({b:[{price:1,stock:1}],a:[{price:1,stock:1}]});\nassert(tie[0].category === 'a', 'Ties are sorted alphabetically by category.');"
+     },
+     {
+      "name": "restock updates one product immutably",
+      "check": "const out = restock(catalog, 2, 10);\nassert(out.find(p=>p.id===2).stock === 10, 'Product 2 should now have stock 10.');\nassert(catalog.find(p=>p.id===2).stock === 0, 'The original product was mutated.');\nassert(out[0] === catalog[0], 'Unchanged products should be the same objects.');\nassert(restock(catalog, 99, 5).map(p=>p.stock).join() === '5,0,12,40', 'An unknown id changes nothing.');"
+     }
+    ],
+    "required": false,
+    "order": 2
+   },
+   {
+    "id": "webi-ex-team-list",
+    "chapterId": "webi-dom-events",
+    "title": "Render a list safely and remove items with event delegation",
+    "instructions": "## Task\n\nThe page holds an array called `people`. Finish the script so the list is rendered from the data and items can be removed.\n\n- `render()` must rebuild `#list`: one `<li>` per person containing a `<span>` with the person's name and a `<button type=\"button\">Remove</button>`.\n- Set the name with `textContent` (never `innerHTML`): one person is named `Grace <b>Hopper</b>` and that text must appear literally on the page.\n- Each button needs `data-id` (the person's id), `data-action=\"remove\"` and an `aria-label` such as `Remove Ada Lovelace`, so screen-reader users know which person it removes.\n- `render()` also sets `#count` to `3 people`, `1 person`, `0 people` and so on.\n- Attach **one** click listener on `#list` (event delegation). It finds the clicked remove button with `closest`, removes that person from `people`, and calls `render()` again.",
+    "language": "web",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Team list</title>\n</head>\n<body>\n  <h1>Team</h1>\n  <p id=\"count\"></p>\n  <ul id=\"list\"></ul>\n  <script>\n    let people = [\n      { id: 1, name: 'Ada Lovelace' },\n      { id: 2, name: 'Grace <b>Hopper</b>' },\n      { id: 3, name: 'Alan Turing' },\n    ];\n    const list = document.getElementById('list');\n    const count = document.getElementById('count');\n\n    function render() {\n      // TODO: clear the list, then for each person create li > span + button\n      // TODO: set the count text (\"3 people\", \"1 person\")\n    }\n\n    // TODO: one delegated click listener on list that removes a person\n\n    render();\n  </script>\n</body>\n</html>\n",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Team list</title>\n</head>\n<body>\n  <h1>Team</h1>\n  <p id=\"count\"></p>\n  <ul id=\"list\"></ul>\n  <script>\n    let people = [\n      { id: 1, name: 'Ada Lovelace' },\n      { id: 2, name: 'Grace <b>Hopper</b>' },\n      { id: 3, name: 'Alan Turing' },\n    ];\n    const list = document.getElementById('list');\n    const count = document.getElementById('count');\n\n    function render() {\n      list.replaceChildren();\n      for (const p of people) {\n        const li = document.createElement('li');\n        const span = document.createElement('span');\n        span.textContent = p.name;\n        const btn = document.createElement('button');\n        btn.type = 'button';\n        btn.textContent = 'Remove';\n        btn.dataset.id = p.id;\n        btn.dataset.action = 'remove';\n        btn.setAttribute('aria-label', 'Remove ' + p.name);\n        li.append(span, ' ', btn);\n        list.append(li);\n      }\n      count.textContent = people.length === 1 ? '1 person' : people.length + ' people';\n    }\n\n    list.addEventListener('click', (e) => {\n      const btn = e.target.closest('button[data-action=\"remove\"]');\n      if (!btn) return;\n      people = people.filter((p) => p.id !== Number(btn.dataset.id));\n      render();\n    });\n\n    render();\n  </script>\n</body>\n</html>\n",
+    "hints": [
+     "Start render with `list.replaceChildren()` so repeated calls do not duplicate items.",
+     "Create elements with `document.createElement`, set `span.textContent = p.name`, then `li.append(span, button)`.",
+     "Data attributes: `btn.dataset.id = p.id` creates `data-id`. Read it back with `btn.dataset.id` (a string).",
+     "In the listener: `const btn = e.target.closest(\"button[data-action=remove]\"); if (!btn) return;`",
+     "Use `people = people.filter(p => p.id !== Number(btn.dataset.id))` then render()."
+    ],
+    "tests": [
+     {
+      "name": "One list item per person",
+      "check": "const n = $$('#list li').length;\nassert(n === 3, 'Expected 3 <li> items inside #list, found ' + n);\nassert($$('#list li span').length === 3, 'Each <li> needs a <span> holding the name.');"
+     },
+     {
+      "name": "Names are inserted as text, not HTML",
+      "check": "assert($$('#list b').length === 0, 'A <b> element was created: the name was inserted as HTML. Use textContent.');\nassert(text('#list').includes('Grace <b>Hopper</b>'), 'The text \"Grace <b>Hopper</b>\" should appear literally on the page.');"
+     },
+     {
+      "name": "Remove buttons carry data and an accessible name",
+      "check": "const lis = $$('#list li');\nassert(lis.length > 0, 'No list items yet.');\nlis.forEach(li => {\n  const b = li.querySelector('button');\n  assert(b, 'Each <li> needs a <button>.');\n  assert(b.getAttribute('type') === 'button', 'Give the button type=\"button\".');\n  assert(b.dataset.action === 'remove' && /^\\d+$/.test(b.dataset.id || ''), 'Buttons need data-action=\"remove\" and a numeric data-id.');\n  assert((b.getAttribute('aria-label') || '').indexOf('Remove ') === 0, 'Add aria-label=\"Remove <name>\" to each button.');\n});"
+     },
+     {
+      "name": "The count text matches the list",
+      "check": "const n = $$('#list li').length;\nassert(text('#count') === (n === 1 ? '1 person' : n + ' people'), 'Expected the count \"' + n + (n === 1 ? ' person' : ' people') + '\", got \"' + text('#count') + '\"');"
+     },
+     {
+      "name": "Clicking Remove deletes that person",
+      "check": "const before = $$('#list li').length;\nconst firstName = text('#list li span');\nclick('#list li button');\nassert($$('#list li').length === before - 1, 'Clicking Remove should remove one item (had ' + before + ', now ' + $$('#list li').length + ').');\nassert(!text('#list').includes(firstName), firstName + ' should be gone from the list.');"
+     },
+     {
+      "name": "Delegation still works after a re-render",
+      "check": "const before = $$('#list li').length;\nassert(before >= 1, 'Expected at least one person left.');\nclick('#list li button');\nassert($$('#list li').length === before - 1, 'After render() rebuilt the buttons, clicking a new button should still work. Use one delegated listener on #list instead of listeners on each button.');"
+     },
+     {
+      "name": "The singular form is used for one person",
+      "check": "while ($$('#list li').length > 1) click('#list li button');\nassert($$('#list li').length === 1, 'Expected exactly one person left.');\nassert(text('#count') === '1 person', 'With one person the count should read \"1 person\", got \"' + text('#count') + '\"');\nclick('#list li button');\nassert(text('#count') === '0 people' && $$('#list li').length === 0, 'With nobody left the count should read \"0 people\".');"
+     }
+    ],
+    "required": true,
+    "order": 1
+   },
+   {
+    "id": "webi-ex-todo-app",
+    "chapterId": "webi-dom-events",
+    "title": "Challenge: a to-do list app",
+    "instructions": "## Task\n\nBuild a small accessible to-do app. The HTML structure and a little CSS are given; you write the state and the render logic in the script.\n\n- **State**: `todos` (objects with `id`, `text`, `done`), `filter` (`'all'`, `'active'`, `'done'`) and `nextId`.\n- **Add**: on the form's `submit` event call `preventDefault()`, trim the text, ignore blank text (keep focus in the input), otherwise add a todo, clear the input and **move focus back to the input**.\n- **render()** rebuilds `#todo-list` from the visible todos. Each `<li>` has `data-id`, a checkbox (checked when done), the task text in a `<span>` set with `textContent`, and a delete `<button>` with `data-action=\"delete\"` and an `aria-label` like `Delete Buy milk`. Done items get the class `done` on the `<li>`.\n- **Toggle and delete** use one delegated listener on `#todo-list`.\n- **Filters**: a delegated listener on `#filters` sets `filter`. The active filter button has `aria-pressed=\"true\"`, the others `\"false\"`.\n- **Status**: `#status` says `N items left` (`1 item left` for one) counting **all** unfinished todos, whatever the filter. Give it `role=\"status\"` in the HTML so screen readers announce changes.\n- **Empty state**: `#empty` is hidden (`hidden` property) when the visible list has items and shown when it is empty.",
+    "language": "web",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>To-do</title>\n  <style>\n    .done span { text-decoration: line-through; color: #666; }\n    [aria-pressed=\"true\"] { font-weight: bold; }\n  </style>\n</head>\n<body>\n  <h1>To-do</h1>\n  <form id=\"todo-form\">\n    <label for=\"todo-input\">New task</label>\n    <input id=\"todo-input\" autocomplete=\"off\">\n    <button type=\"submit\">Add</button>\n  </form>\n  <div id=\"filters\" role=\"group\" aria-label=\"Filter tasks\">\n    <button type=\"button\" data-filter=\"all\" aria-pressed=\"true\">All</button>\n    <button type=\"button\" data-filter=\"active\" aria-pressed=\"false\">Active</button>\n    <button type=\"button\" data-filter=\"done\" aria-pressed=\"false\">Done</button>\n  </div>\n  <p id=\"status\"></p>\n  <p id=\"empty\">Nothing here yet.</p>\n  <ul id=\"todo-list\"></ul>\n  <script>\n    let todos = [];\n    let filter = 'all';\n    let nextId = 1;\n    const form = document.getElementById('todo-form');\n    const input = document.getElementById('todo-input');\n    const listEl = document.getElementById('todo-list');\n\n    function visibleTodos() {\n      // TODO: apply the filter\n      return todos;\n    }\n\n    function render() {\n      // TODO: rebuild the list (li with checkbox + label text + delete button),\n      // toggle class \"done\", set #status (\"2 items left\"), show/hide #empty,\n      // and update aria-pressed on the filter buttons.\n    }\n\n    // TODO: finish this submit handler (trim, ignore blanks, add, clear, focus)\n    form.addEventListener('submit', (e) => {\n      e.preventDefault();\n    });\n    // TODO: delegated change/click listener on listEl for toggle and delete\n    // TODO: delegated click listener on #filters\n\n    render();\n  </script>\n</body>\n</html>\n",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>To-do</title>\n  <style>\n    .done span { text-decoration: line-through; color: #666; }\n    [aria-pressed=\"true\"] { font-weight: bold; }\n  </style>\n</head>\n<body>\n  <h1>To-do</h1>\n  <form id=\"todo-form\">\n    <label for=\"todo-input\">New task</label>\n    <input id=\"todo-input\" autocomplete=\"off\">\n    <button type=\"submit\">Add</button>\n  </form>\n  <div id=\"filters\" role=\"group\" aria-label=\"Filter tasks\">\n    <button type=\"button\" data-filter=\"all\" aria-pressed=\"true\">All</button>\n    <button type=\"button\" data-filter=\"active\" aria-pressed=\"false\">Active</button>\n    <button type=\"button\" data-filter=\"done\" aria-pressed=\"false\">Done</button>\n  </div>\n  <p id=\"status\" role=\"status\"></p>\n  <p id=\"empty\">Nothing here yet.</p>\n  <ul id=\"todo-list\"></ul>\n  <script>\n    let todos = [];\n    let filter = 'all';\n    let nextId = 1;\n    const form = document.getElementById('todo-form');\n    const input = document.getElementById('todo-input');\n    const listEl = document.getElementById('todo-list');\n    const statusEl = document.getElementById('status');\n    const emptyEl = document.getElementById('empty');\n    const filtersEl = document.getElementById('filters');\n\n    function visibleTodos() {\n      if (filter === 'active') return todos.filter((t) => !t.done);\n      if (filter === 'done') return todos.filter((t) => t.done);\n      return todos;\n    }\n\n    function render() {\n      const shown = visibleTodos();\n      listEl.replaceChildren();\n      for (const t of shown) {\n        const li = document.createElement('li');\n        li.dataset.id = t.id;\n        li.classList.toggle('done', t.done);\n        const label = document.createElement('label');\n        const box = document.createElement('input');\n        box.type = 'checkbox';\n        box.checked = t.done;\n        const span = document.createElement('span');\n        span.textContent = t.text;\n        label.append(box, ' ', span);\n        const del = document.createElement('button');\n        del.type = 'button';\n        del.dataset.action = 'delete';\n        del.textContent = 'Delete';\n        del.setAttribute('aria-label', 'Delete ' + t.text);\n        li.append(label, ' ', del);\n        listEl.append(li);\n      }\n      const left = todos.filter((t) => !t.done).length;\n      statusEl.textContent = left + (left === 1 ? ' item left' : ' items left');\n      emptyEl.hidden = shown.length > 0;\n      for (const b of filtersEl.querySelectorAll('button')) {\n        b.setAttribute('aria-pressed', String(b.dataset.filter === filter));\n      }\n    }\n\n    form.addEventListener('submit', (e) => {\n      e.preventDefault();\n      const text = input.value.trim();\n      if (!text) { input.focus(); return; }\n      todos.push({ id: nextId++, text, done: false });\n      input.value = '';\n      input.focus();\n      render();\n    });\n\n    listEl.addEventListener('click', (e) => {\n      const li = e.target.closest('li');\n      if (!li) return;\n      const id = Number(li.dataset.id);\n      if (e.target.closest('button[data-action=\"delete\"]')) {\n        todos = todos.filter((t) => t.id !== id);\n        render();\n      } else if (e.target.matches('input[type=\"checkbox\"]')) {\n        todos = todos.map((t) => (t.id === id ? { ...t, done: e.target.checked } : t));\n        render();\n      }\n    });\n\n    filtersEl.addEventListener('click', (e) => {\n      const b = e.target.closest('button[data-filter]');\n      if (!b) return;\n      filter = b.dataset.filter;\n      render();\n    });\n\n    render();\n  </script>\n</body>\n</html>\n",
+    "hints": [
+     "Keep the truth in `todos`; render() only reads state and writes the DOM.",
+     "Submit: `e.preventDefault(); const text = input.value.trim(); if (!text) return;` then push, clear, `input.focus()`, render().",
+     "A delegated click on the list: check `e.target.closest(\"button[data-action=delete]\")` first, then `e.target.matches(\"input[type=checkbox]\")`.",
+     "Toggle without mutating: `todos = todos.map(t => t.id === id ? { ...t, done: e.target.checked } : t)`.",
+     "`el.hidden = shown.length > 0` controls the empty message; `String(b.dataset.filter === filter)` gives \"true\"/\"false\" for aria-pressed."
+    ],
+    "tests": [
+     {
+      "name": "Starts empty with an empty-state message",
+      "check": "assert($$('#todo-list li').length === 0, 'The list should start empty.');\nassert(!$('#empty').hidden, 'The #empty message should be visible when there are no tasks.');\nassert(text('#status') === '0 items left', 'Status should start as \"0 items left\", got \"' + text('#status') + '\"');\nassert($('#status').getAttribute('role') === 'status', 'Give #status role=\"status\" so changes are announced.');"
+     },
+     {
+      "name": "Adding a task renders it and resets the form",
+      "check": "const add = t => { type('#todo-input', t); click('#todo-form button[type=\"submit\"]'); };\nadd('Buy milk');\nassert($$('#todo-list li').length === 1, 'Submitting should add one <li>, found ' + $$('#todo-list li').length);\nassert(text('#todo-list li span') === 'Buy milk', 'The task text should appear in a <span>.');\nassert($('#todo-input').value === '', 'Clear the input after adding.');\nassert($('#empty').hidden, 'Hide #empty once there is a task.');\nassert(text('#status') === '1 item left', 'Expected \"1 item left\", got \"' + text('#status') + '\"');"
+     },
+     {
+      "name": "Focus returns to the input after adding",
+      "check": "const add = t => { type('#todo-input', t); click('#todo-form button[type=\"submit\"]'); };\nadd('Walk dog');\nassert(document.activeElement === $('#todo-input'), 'After adding, call input.focus() so the user can keep typing.');"
+     },
+     {
+      "name": "Blank tasks are ignored",
+      "check": "const add = t => { type('#todo-input', t); click('#todo-form button[type=\"submit\"]'); };\nconst n = $$('#todo-list li').length;\nadd('    ');\nadd('');\nassert($$('#todo-list li').length === n, 'Blank or whitespace-only text must not add a task.');"
+     },
+     {
+      "name": "Task text is never parsed as HTML",
+      "check": "const add = t => { type('#todo-input', t); click('#todo-form button[type=\"submit\"]'); };\nadd('<img src=x onerror=alert(1)> ok');\nassert($$('#todo-list img').length === 0, 'An <img> element was created from user text. Use textContent.');\nassert(text('#todo-list').includes('<img src=x'), 'The typed characters should be visible as text.');"
+     },
+     {
+      "name": "Delete buttons are labelled",
+      "check": "const lis = $$('#todo-list li');\nassert(lis.length >= 1, 'Add tasks first.');\nconst li = lis[0];\nconst b = li.querySelector('button[data-action=\"delete\"]');\nassert(b, 'Each <li> needs a button with data-action=\"delete\".');\nassert(b.getAttribute('aria-label') === 'Delete ' + text(li.querySelector('span')), 'aria-label should be \"Delete \" followed by the task text.');\nassert(li.dataset.id, 'Each <li> needs a data-id.');"
+     },
+     {
+      "name": "Checking a task marks it done and updates the status",
+      "check": "const lis0 = $$('#todo-list li');\nconst left0 = $$('#todo-list li:not(.done)').length;\nconst box = lis0[0].querySelector('input[type=\"checkbox\"]');\nassert(box, 'Each <li> needs a checkbox.');\nclick(box);\nconst first = $$('#todo-list li')[0];\nassert(first.classList.contains('done'), 'The toggled <li> should get the class \"done\".');\nassert(first.querySelector('input[type=\"checkbox\"]').checked, 'The checkbox should stay checked after re-rendering.');\nconst left = $$('#todo-list li:not(.done)').length;\nassert(left === left0 - 1, 'One fewer unfinished task expected.');\nassert(text('#status') === left + (left === 1 ? ' item left' : ' items left'), 'Status should count unfinished tasks, got \"' + text('#status') + '\"');"
+     },
+     {
+      "name": "Filters show the right tasks and set aria-pressed",
+      "check": "click('#filters [data-filter=\"done\"]');\nconst done = $$('#todo-list li');\nassert(done.length >= 1 && done.every(li => li.classList.contains('done')), 'The Done filter should show only finished tasks.');\nassert($('[data-filter=\"done\"]').getAttribute('aria-pressed') === 'true' && $('[data-filter=\"all\"]').getAttribute('aria-pressed') === 'false', 'Update aria-pressed: \"true\" on the active filter, \"false\" on the others.');\nclick('#filters [data-filter=\"active\"]');\nconst act = $$('#todo-list li');\nassert(act.length >= 1 && act.every(li => !li.classList.contains('done')), 'The Active filter should show only unfinished tasks.');\nconst all = text('#status');\nclick('#filters [data-filter=\"all\"]');\nassert(text('#status') === all, 'The status counts every unfinished task, whatever filter is selected.');"
+     },
+     {
+      "name": "An empty filter result shows the empty message",
+      "check": "click('#filters [data-filter=\"all\"]');\nwhile ($$('#todo-list li').length) { click('#todo-list li button[data-action=\"delete\"]'); }\nassert(text('#status') === '0 items left', 'With no tasks the status should be \"0 items left\", got \"' + text('#status') + '\"');\nassert(!$('#empty').hidden, 'Show #empty when the visible list is empty.');\ntype('#todo-input', 'Only one');\nclick('#todo-form button[type=\"submit\"]');\nclick('#filters [data-filter=\"done\"]');\nassert($$('#todo-list li').length === 0 && !$('#empty').hidden, 'With the Done filter and no finished tasks, the list is empty and #empty is visible.');"
+     }
+    ],
+    "required": false,
+    "order": 2
+   },
+   {
+    "id": "webi-ex-api-helpers",
+    "chapterId": "webi-async-apis",
+    "title": "API helpers: URLs, status messages, safe JSON and retry rules",
+    "instructions": "## Task\n\nWrite five small pure functions that an API layer needs. They are synchronous, so they are easy to test (the lab has no network).\n\n- `buildUrl(base, path, params = {})`: join `base` and `path` with exactly one `/` (strip trailing slashes from the base and leading slashes from the path). Then append a query string built from `params` in the object's key order: `key=value` pairs joined with `&`, both sides passed through `encodeURIComponent`. Skip parameters whose value is `undefined`, `null` or `''` (but keep `0` and `false`). An array value is joined with `,` first. With no parameters left, return the URL without a `?`.\n- `statusMessage(status)`: return `'OK'` for 200 to 299, `'Bad request'` for 400, `'Sign in required'` for 401, `'Access denied'` for 403, `'Not found'` for 404, `'Too many requests, try again later'` for 429, `'Server error, try again later'` for 500 to 599, and `'Unexpected response (' + status + ')'` for anything else.\n- `parseJsonSafe(text)`: return `{ ok: true, data }` when `JSON.parse` works, otherwise `{ ok: false, error: 'Invalid JSON' }`. It must never throw.\n- `shouldRetry(status)`: `true` for 0 (network failure), 429 and any 500 to 599; `false` for everything else.\n- `retryDelay(attempt, { base = 500, factor = 2, max = 8000 } = {})`: the wait in milliseconds before retry number `attempt` (1 for the first retry): `base * factor ** (attempt - 1)`, never more than `max`. Return 0 if `attempt` is less than 1.",
+    "language": "javascript",
+    "starter": "function buildUrl(base, path, params = {}) {\n  // TODO: join with one slash, then add ?key=value&... with encodeURIComponent\n  return base + path;\n}\n\nfunction statusMessage(status) {\n  // TODO: map status codes to messages\n  return '';\n}\n\nfunction parseJsonSafe(text) {\n  // TODO: try JSON.parse, return { ok, data } or { ok: false, error }\n  return null;\n}\n\nfunction shouldRetry(status) {\n  // TODO\n  return false;\n}\n\nfunction retryDelay(attempt, { base = 500, factor = 2, max = 8000 } = {}) {\n  // TODO: exponential backoff with a cap\n  return 0;\n}\n",
+    "solution": "function buildUrl(base, path, params = {}) {\n  const root = base.replace(/\\/+$/, '');\n  const tail = path.replace(/^\\/+/, '');\n  const url = tail ? root + '/' + tail : root;\n  const parts = Object.entries(params)\n    .filter(([, v]) => v !== undefined && v !== null && v !== '')\n    .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(Array.isArray(v) ? v.join(',') : v));\n  return parts.length ? url + '?' + parts.join('&') : url;\n}\n\nfunction statusMessage(status) {\n  if (status >= 200 && status <= 299) return 'OK';\n  if (status >= 500 && status <= 599) return 'Server error, try again later';\n  const known = {\n    400: 'Bad request',\n    401: 'Sign in required',\n    403: 'Access denied',\n    404: 'Not found',\n    429: 'Too many requests, try again later',\n  };\n  return known[status] ?? 'Unexpected response (' + status + ')';\n}\n\nfunction parseJsonSafe(text) {\n  try {\n    return { ok: true, data: JSON.parse(text) };\n  } catch {\n    return { ok: false, error: 'Invalid JSON' };\n  }\n}\n\nfunction shouldRetry(status) {\n  return status === 0 || status === 429 || (status >= 500 && status <= 599);\n}\n\nfunction retryDelay(attempt, { base = 500, factor = 2, max = 8000 } = {}) {\n  if (attempt < 1) return 0;\n  return Math.min(base * factor ** (attempt - 1), max);\n}\n",
+    "hints": [
+     "Strip slashes with `base.replace(/\\/+$/, \"\")` and `path.replace(/^\\/+/, \"\")`.",
+     "Build the query with `Object.entries(params).filter(...).map(([k, v]) => ...)` then `join(\"&\")`.",
+     "Wrap the body of parseJsonSafe in try/catch; return inside both branches.",
+     "Backoff: `Math.min(base * factor ** (attempt - 1), max)`."
+    ],
+    "tests": [
+     {
+      "name": "buildUrl joins base and path with one slash",
+      "check": "assert(buildUrl('https://api.example.com/', '/v1/items') === 'https://api.example.com/v1/items', 'got ' + buildUrl('https://api.example.com/', '/v1/items'));\nassert(buildUrl('https://api.example.com', 'v1/items') === 'https://api.example.com/v1/items', 'A missing slash should be added.');\nassert(buildUrl('https://a.io//', '//x') === 'https://a.io/x', 'Extra slashes should collapse to one.');"
+     },
+     {
+      "name": "buildUrl encodes query parameters in order",
+      "check": "const u = buildUrl('https://api.example.com', '/search', { q: 'rain & snow', limit: 5 });\nassert(u === 'https://api.example.com/search?q=rain%20%26%20snow&limit=5', 'got ' + u);"
+     },
+     {
+      "name": "buildUrl skips empty values but keeps 0 and false",
+      "check": "const u = buildUrl('https://x.io', 'a', { q: '', page: undefined, city: null, n: 0, flag: false });\nassert(u === 'https://x.io/a?n=0&flag=false', 'got ' + u);\nassert(buildUrl('https://x.io', 'a', { q: '' }) === 'https://x.io/a', 'With no usable parameters there must be no \"?\".');"
+     },
+     {
+      "name": "buildUrl joins array values with commas",
+      "check": "const u = buildUrl('https://x.io', 'a', { fields: ['temp', 'wind'] });\nassert(u === 'https://x.io/a?fields=temp%2Cwind', 'got ' + u);"
+     },
+     {
+      "name": "statusMessage covers the listed codes",
+      "check": "const cases = { 200: 'OK', 204: 'OK', 299: 'OK', 400: 'Bad request', 401: 'Sign in required', 403: 'Access denied', 404: 'Not found', 429: 'Too many requests, try again later', 500: 'Server error, try again later', 503: 'Server error, try again later' };\nfor (const [code, msg] of Object.entries(cases)) assert(statusMessage(Number(code)) === msg, 'Status ' + code + ' should give \"' + msg + '\", got \"' + statusMessage(Number(code)) + '\"');\nassert(statusMessage(418) === 'Unexpected response (418)', 'got ' + statusMessage(418));\nassert(statusMessage(302) === 'Unexpected response (302)', 'got ' + statusMessage(302));"
+     },
+     {
+      "name": "parseJsonSafe returns a result object and never throws",
+      "check": "const good = parseJsonSafe('{\"a\":[1,2]}');\nassert(good && good.ok === true && good.data.a[1] === 2, 'Valid JSON should give { ok: true, data }.');\nlet bad;\ntry { bad = parseJsonSafe('{oops'); } catch (e) { assert(false, 'parseJsonSafe threw: ' + e.message); }\nassert(bad.ok === false && bad.error === 'Invalid JSON', 'Invalid JSON should give { ok: false, error: \"Invalid JSON\" }.');\nassert(parseJsonSafe('').ok === false, 'An empty string is not valid JSON.');"
+     },
+     {
+      "name": "shouldRetry only retries transient failures",
+      "check": "[0, 429, 500, 502, 599].forEach(s => assert(shouldRetry(s) === true, 'Status ' + s + ' should be retried.'));\n[200, 301, 400, 401, 404].forEach(s => assert(shouldRetry(s) === false, 'Status ' + s + ' should not be retried.'));"
+     },
+     {
+      "name": "retryDelay grows exponentially and is capped",
+      "check": "assert([1,2,3,4].map(a => retryDelay(a)).join() === '500,1000,2000,4000', 'defaults should give 500,1000,2000,4000, got ' + [1,2,3,4].map(a => retryDelay(a)));\nassert(retryDelay(10) === 8000, 'The delay must be capped at max (8000).');\nassert(retryDelay(3, { base: 100, factor: 3, max: 10000 }) === 900, 'base 100, factor 3, attempt 3 should be 900.');\nassert(retryDelay(0) === 0, 'attempt 0 gives 0.');"
+     }
+    ],
+    "required": true,
+    "order": 1
+   },
+   {
+    "id": "webi-ex-weather-data-layer",
+    "chapterId": "webi-async-apis",
+    "title": "Challenge: the weather dashboard data layer",
+    "instructions": "## Task\n\nBuild the pure core of a weather dashboard's data layer: a load state machine, a debounce with an injected scheduler, and a function that turns the API response into view data.\n\n**1. `initialState` and `reducer(state, action)`.** `initialState` is `{ status: 'idle', data: null, error: null }`. Actions:\n\n- `{ type: 'fetch' }`: `status: 'loading'`, `error: null`, keep the previous `data`.\n- `{ type: 'success', items }` (only when currently `'loading'`): `data: items` and `status: 'success'`, or `'empty'` when `items` is an empty array. `error: null`.\n- `{ type: 'failure', error }` (only when currently `'loading'`): `status: 'error'`, `error` set, keep previous `data`.\n- `{ type: 'reset' }`: back to `initialState`.\n- Any other action, or `success`/`failure` arriving when not loading (a stale response), returns the **same state object** unchanged.\n\nNever mutate the old state.\n\n**2. `debounce(fn, wait, scheduler)`.** `scheduler` is `{ set(callback, ms) -> id, clear(id) }`, defaulting to one built on `setTimeout` and `clearTimeout`. The returned function cancels any pending call (`scheduler.clear`) and schedules a new one with `scheduler.set(..., wait)` that calls `fn` with the **latest** arguments. It also has a `.cancel()` method that clears a pending call.\n\n**3. `toForecast(response)`** returns `{ title, temperature, summary, details, days }`:\n\n- `title`: `'Oslo, NO'` (or `'Unknown location'` when the name is missing).\n- `temperature`: the rounded `current.temp_c` followed by `°C`, or `'--'` when missing.\n- `summary`: `current.condition`, or `'No data'`.\n- `details`: `'Humidity 81% | Wind 14 km/h'`, or `''` if either value is missing.\n- `days`: one object per `daily` entry (or `[]` when missing): `{ date, range, condition, rainy }` where `range` is `'-1° / 4°'` (rounded min, then max) and `rainy` is true when `rain_mm` is at least 1 (missing counts as 0).",
+    "language": "javascript",
+    "starter": "const initialState = { status: 'idle', data: null, error: null };\n\nfunction reducer(state, action) {\n  // TODO: switch on action.type; return new objects, or the same state for ignored actions\n  return state;\n}\n\nfunction debounce(fn, wait, scheduler = {\n  set: (cb, ms) => setTimeout(cb, ms),\n  clear: (id) => clearTimeout(id),\n}) {\n  // TODO: keep the pending id in a closure variable\n  return function () {};\n}\n\nfunction toForecast(response) {\n  // TODO: use optional chaining and ?? for missing parts\n  return {};\n}\n",
+    "solution": "const initialState = { status: 'idle', data: null, error: null };\n\nfunction reducer(state, action) {\n  switch (action.type) {\n    case 'fetch':\n      return { ...state, status: 'loading', error: null };\n    case 'success':\n      if (state.status !== 'loading') return state;\n      return { status: action.items.length === 0 ? 'empty' : 'success', data: action.items, error: null };\n    case 'failure':\n      if (state.status !== 'loading') return state;\n      return { ...state, status: 'error', error: action.error };\n    case 'reset':\n      return initialState;\n    default:\n      return state;\n  }\n}\n\nfunction debounce(fn, wait, scheduler = {\n  set: (cb, ms) => setTimeout(cb, ms),\n  clear: (id) => clearTimeout(id),\n}) {\n  let pending = null;\n  const debounced = (...args) => {\n    if (pending !== null) scheduler.clear(pending);\n    pending = scheduler.set(() => {\n      pending = null;\n      fn(...args);\n    }, wait);\n  };\n  debounced.cancel = () => {\n    if (pending !== null) scheduler.clear(pending);\n    pending = null;\n  };\n  return debounced;\n}\n\nfunction toForecast(response) {\n  const loc = response?.location;\n  const cur = response?.current;\n  const hasDetails = cur?.humidity != null && cur?.wind_kph != null;\n  return {\n    title: loc?.name ? loc.name + ', ' + loc.country : 'Unknown location',\n    temperature: cur?.temp_c != null ? Math.round(cur.temp_c) + '°C' : '--',\n    summary: cur?.condition ?? 'No data',\n    details: hasDetails ? 'Humidity ' + cur.humidity + '% | Wind ' + cur.wind_kph + ' km/h' : '',\n    days: (response?.daily ?? []).map((d) => ({\n      date: d.date,\n      range: Math.round(d.min_c) + '° / ' + Math.round(d.max_c) + '°',\n      condition: d.condition,\n      rainy: (d.rain_mm ?? 0) >= 1,\n    })),\n  };\n}\n",
+    "hints": [
+     "A switch on action.type keeps the reducer readable. Spread the old state and override only what changes.",
+     "For stale responses: `if (state.status !== \"loading\") return state;` returns the identical object.",
+     "debounce needs one variable that lives between calls (a closure): `let pending = null`.",
+     "Inside the scheduled callback, set `pending = null` before calling `fn(...args)`.",
+     "`cur?.temp_c != null` is true for 0 as well, unlike a plain truthiness check."
+    ],
+    "tests": [
+     {
+      "name": "reducer: fetch moves to loading and keeps old data",
+      "check": "assert(initialState.status === 'idle' && initialState.data === null && initialState.error === null, 'initialState should be { status: \"idle\", data: null, error: null }');\nconst s1 = reducer({ status: 'error', data: [1], error: 'x' }, { type: 'fetch' });\nassert(s1.status === 'loading' && s1.error === null, 'fetch should give status \"loading\" and clear the error.');\nassert(JSON.stringify(s1.data) === '[1]', 'fetch should keep the previous data.');"
+     },
+     {
+      "name": "reducer: success and empty",
+      "check": "const loading = reducer(initialState, { type: 'fetch' });\nconst ok = reducer(loading, { type: 'success', items: ['a'] });\nassert(ok.status === 'success' && ok.data.join() === 'a' && ok.error === null, 'got ' + JSON.stringify(ok));\nconst none = reducer(loading, { type: 'success', items: [] });\nassert(none.status === 'empty' && none.data.length === 0, 'An empty array should give status \"empty\", got ' + JSON.stringify(none));"
+     },
+     {
+      "name": "reducer: failure keeps data and stores the error",
+      "check": "const loading = reducer({ status: 'success', data: ['a'], error: null }, { type: 'fetch' });\nconst bad = reducer(loading, { type: 'failure', error: 'Not found' });\nassert(bad.status === 'error' && bad.error === 'Not found', 'got ' + JSON.stringify(bad));\nassert(bad.data.join() === 'a', 'Previous data should be kept so the UI can still show it.');"
+     },
+     {
+      "name": "reducer: stale and unknown actions return the same object",
+      "check": "const idle = initialState;\nassert(reducer(idle, { type: 'success', items: [1] }) === idle, 'A success that arrives when not loading must be ignored (same object).');\nassert(reducer(idle, { type: 'failure', error: 'x' }) === idle, 'A failure that arrives when not loading must be ignored.');\nassert(reducer(idle, { type: 'bogus' }) === idle, 'Unknown actions return the same state.');"
+     },
+     {
+      "name": "reducer: reset and no mutation",
+      "check": "const loading = reducer(initialState, { type: 'fetch' });\nassert(loading !== initialState && initialState.status === 'idle', 'Do not mutate the old state.');\nconst done = reducer(loading, { type: 'success', items: [1, 2] });\nassert(loading.status === 'loading', 'The previous state object must stay unchanged.');\nassert(JSON.stringify(reducer(done, { type: 'reset' })) === JSON.stringify(initialState), 'reset returns to the initial state.');"
+     },
+     {
+      "name": "debounce schedules one call with the latest arguments",
+      "check": "const jobs = new Map(); let nextId = 1; const cleared = [];\nconst sched = { set(cb, ms) { const id = nextId++; jobs.set(id, { cb, ms }); return id; }, clear(id) { cleared.push(id); jobs.delete(id); } };\nconst calls = [];\nconst d = debounce((x) => calls.push(x), 300, sched);\nd('a'); d('ab'); d('abc');\nassert(calls.length === 0, 'fn must not run before the scheduled time.');\nassert(jobs.size === 1, 'Each new call must clear the previous pending one; pending jobs: ' + jobs.size);\nassert([...jobs.values()][0].ms === 300, 'The wait should be passed to scheduler.set.');\n[...jobs.values()][0].cb();\nassert(calls.join() === 'abc', 'Only the last call should run, got ' + calls.join());"
+     },
+     {
+      "name": "debounce can run again and be cancelled",
+      "check": "const jobs = new Map(); let nextId = 1;\nconst sched = { set(cb) { const id = nextId++; jobs.set(id, () => { jobs.delete(id); cb(); }); return id; }, clear(id) { jobs.delete(id); } };\nconst calls = [];\nconst d = debounce((...a) => calls.push(a.join('-')), 50, sched);\nd(1, 2); [...jobs.values()][0]();\nd(3, 4); [...jobs.values()][0]();\nassert(calls.join('|') === '1-2|3-4', 'Each quiet period should trigger one call with all arguments, got ' + calls.join('|'));\nd(5); assert(typeof d.cancel === 'function', 'Add a cancel method.');\nd.cancel();\nassert(jobs.size === 0, 'cancel() should clear the pending call.');\nassert(calls.length === 2, 'A cancelled call must not run.');"
+     },
+     {
+      "name": "toForecast maps a full response",
+      "check": "const r = {\n  location: { name: 'Oslo', country: 'NO' },\n  current: { temp_c: 3.4, condition: 'Light rain', humidity: 81, wind_kph: 14 },\n  daily: [\n    { date: '2027-01-02', max_c: 4, min_c: -1, condition: 'Cloudy', rain_mm: 0 },\n    { date: '2027-01-03', max_c: 2.6, min_c: -3.2, condition: 'Snow', rain_mm: 4.5 },\n  ],\n};\nconst f = toForecast(r);\nassert(f.title === 'Oslo, NO' && f.temperature === '3°C' && f.summary === 'Light rain', 'header fields wrong: ' + JSON.stringify(f));\nassert(f.details === 'Humidity 81% | Wind 14 km/h', 'details wrong: ' + f.details);\nassert(f.days.length === 2, 'Expected 2 days.');\nassert(f.days[0].range === '-1° / 4°' && f.days[0].rainy === false && f.days[0].condition === 'Cloudy' && f.days[0].date === '2027-01-02', 'day 1 wrong: ' + JSON.stringify(f.days[0]));\nassert(f.days[1].range === '-3° / 3°' && f.days[1].rainy === true, 'day 2 wrong: ' + JSON.stringify(f.days[1]));"
+     },
+     {
+      "name": "toForecast survives missing data",
+      "check": "const f = toForecast({});\nassert(f.title === 'Unknown location' && f.temperature === '--' && f.summary === 'No data' && f.details === '', 'got ' + JSON.stringify(f));\nassert(Array.isArray(f.days) && f.days.length === 0, 'days should be an empty array.');\nconst z = toForecast({ location: { name: 'X', country: 'Y' }, current: { temp_c: 0, condition: 'Clear', humidity: 0, wind_kph: 0 } });\nassert(z.temperature === '0°C' && z.details === 'Humidity 0% | Wind 0 km/h', 'Zero is a real value, not missing: ' + JSON.stringify(z));\nassert(toForecast(null).title === 'Unknown location', 'null should not crash.');"
+     }
+    ],
+    "required": false,
+    "order": 2
+   },
+   {
+    "id": "webi-ex-storage-url-runner",
+    "chapterId": "webi-state-tooling",
+    "title": "Safe storage, URL state and a tiny test runner",
+    "instructions": "## Task\n\nWrite the building blocks for persistence and testing. Storage is **injected**: every function receives a `storage` object with `getItem`, `setItem` and `removeItem`, so the same code works with `localStorage`, `sessionStorage` or a fake.\n\n- `loadJson(storage, key, fallback)`: return the parsed JSON stored under `key`. Return `fallback` when the key is missing, the text is not valid JSON, or `getItem` throws.\n- `saveJson(storage, key, value)`: store `JSON.stringify(value)`. Return `true` on success and `false` if `setItem` throws (quota exceeded, blocked storage).\n- `parseFilters(search)`: read a query string (with or without the leading `?`) using `URLSearchParams` and return `{ q, status, page }`. `q` is a string (default `''`). `status` must be `'all'`, `'active'` or `'done'` (default `'all'`, and any other value falls back to `'all'`). `page` is a positive whole number (default `1`; invalid values fall back to `1`).\n- `toSearch({ q = '', status = 'all', page = 1 })`: build a query string from the filters, in the order `q`, `status`, `page`, leaving out values that equal their default. Return `''` when nothing is left, otherwise a string starting with `?`. Use `URLSearchParams` for encoding.\n- `createTestRunner()`: return `{ test(name, fn), run() }`. `run()` calls every registered function in order, catching errors, and returns `{ passed, failed, results }` where `results` is an array of `{ name, ok }` (plus `error`, the message string, for failures). Also write `assertEqual(actual, expected)`, which throws an `Error` whose message contains both values (compare with `JSON.stringify`) when they differ.",
+    "language": "javascript",
+    "starter": "function loadJson(storage, key, fallback) {\n  // TODO: getItem, JSON.parse, and fall back safely\n  return fallback;\n}\n\nfunction saveJson(storage, key, value) {\n  // TODO: setItem(JSON.stringify(value)); return true/false\n  return false;\n}\n\nfunction parseFilters(search) {\n  // TODO: new URLSearchParams(search) and validate each value\n  return { q: '', status: 'all', page: 1 };\n}\n\nfunction toSearch({ q = '', status = 'all', page = 1 } = {}) {\n  // TODO: add only non-default values, in the order q, status, page\n  return '';\n}\n\nfunction assertEqual(actual, expected) {\n  // TODO: throw an Error mentioning both values when they differ\n}\n\nfunction createTestRunner() {\n  // TODO: keep an array of { name, fn }; run() executes each in a try/catch\n  return { test() {}, run() { return { passed: 0, failed: 0, results: [] }; } };\n}\n",
+    "solution": "function loadJson(storage, key, fallback) {\n  try {\n    const raw = storage.getItem(key);\n    if (raw === null || raw === undefined) return fallback;\n    return JSON.parse(raw);\n  } catch {\n    return fallback;\n  }\n}\n\nfunction saveJson(storage, key, value) {\n  try {\n    storage.setItem(key, JSON.stringify(value));\n    return true;\n  } catch {\n    return false;\n  }\n}\n\nfunction parseFilters(search) {\n  const params = new URLSearchParams(search);\n  const status = params.get('status');\n  const page = Number(params.get('page'));\n  return {\n    q: params.get('q') ?? '',\n    status: ['all', 'active', 'done'].includes(status) ? status : 'all',\n    page: Number.isInteger(page) && page > 0 ? page : 1,\n  };\n}\n\nfunction toSearch({ q = '', status = 'all', page = 1 } = {}) {\n  const params = new URLSearchParams();\n  if (q !== '') params.set('q', q);\n  if (status !== 'all') params.set('status', status);\n  if (page !== 1) params.set('page', String(page));\n  const s = params.toString();\n  return s ? '?' + s : '';\n}\n\nfunction assertEqual(actual, expected) {\n  const a = JSON.stringify(actual);\n  const e = JSON.stringify(expected);\n  if (a !== e) throw new Error('Expected ' + e + ' but got ' + a);\n}\n\nfunction createTestRunner() {\n  const tests = [];\n  return {\n    test(name, fn) {\n      tests.push({ name, fn });\n    },\n    run() {\n      const results = tests.map(({ name, fn }) => {\n        try {\n          fn();\n          return { name, ok: true };\n        } catch (e) {\n          return { name, ok: false, error: String((e && e.message) || e) };\n        }\n      });\n      const passed = results.filter((r) => r.ok).length;\n      return { passed, failed: results.length - passed, results };\n    },\n  };\n}\n",
+    "hints": [
+     "Wrap everything in loadJson in try/catch, including getItem, because some browsers throw when storage is blocked.",
+     "`Number(null)` is 0 and `Number(\"abc\")` is NaN: both fail `Number.isInteger(n) && n > 0`, which is what you want.",
+     "`params.set(\"q\", q)` only for non-default values; finish with `const s = params.toString(); return s ? \"?\" + s : \"\"`.",
+     "The runner needs no framework: an array, a loop and try/catch are enough."
+    ],
+    "tests": [
+     {
+      "name": "loadJson returns stored data or the fallback",
+      "check": "const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, data: m }; };\n\nconst s = mem();\ns.setItem('k', '{\"a\":[1,2]}');\nassert(loadJson(s, 'k', null).a[1] === 2, 'Stored JSON should be parsed.');\nassert(loadJson(s, 'missing', 'fb') === 'fb', 'A missing key should return the fallback.');\ns.setItem('bad', '{oops');\nassert(loadJson(s, 'bad', 7) === 7, 'Invalid JSON should return the fallback, not throw.');"
+     },
+     {
+      "name": "loadJson survives a storage that throws",
+      "check": "const broken = { getItem() { throw new Error('blocked'); } };\nlet r;\ntry { r = loadJson(broken, 'k', 'safe'); } catch (e) { assert(false, 'loadJson must not throw when getItem throws.'); }\nassert(r === 'safe', 'Expected the fallback, got ' + r);"
+     },
+     {
+      "name": "saveJson stores JSON and reports failure",
+      "check": "const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, data: m }; };\n\nconst s = mem();\nassert(saveJson(s, 'k', { a: 1 }) === true, 'Return true on success.');\nassert(s.data.k === '{\"a\":1}', 'The value should be stored as JSON text, got ' + s.data.k);\nconst full = { setItem() { throw new Error('QuotaExceededError'); } };\nlet r;\ntry { r = saveJson(full, 'k', 1); } catch (e) { assert(false, 'saveJson must not throw.'); }\nassert(r === false, 'Return false when setItem throws.');"
+     },
+     {
+      "name": "parseFilters reads and validates the query string",
+      "check": "const f = parseFilters('?q=buy+milk&status=done&page=3');\nassert(f.q === 'buy milk' && f.status === 'done' && f.page === 3, 'got ' + JSON.stringify(f));\nconst g = parseFilters('q=x');\nassert(g.q === 'x' && g.status === 'all' && g.page === 1, 'Without the leading ? it should still work, and use defaults: ' + JSON.stringify(g));"
+     },
+     {
+      "name": "parseFilters rejects bad values",
+      "check": "const f = parseFilters('?status=weird&page=-2');\nassert(f.status === 'all', 'Unknown status should become \"all\".');\nassert(f.page === 1, 'A negative page should become 1.');\nassert(parseFilters('?page=abc').page === 1 && parseFilters('?page=2.5').page === 1 && parseFilters('?page=0').page === 1, 'Non-integer and zero pages become 1.');\nconst d = parseFilters('');\nassert(d.q === '' && d.status === 'all' && d.page === 1, 'An empty string gives all defaults.');"
+     },
+     {
+      "name": "toSearch leaves out defaults and encodes",
+      "check": " \nassert(toSearch({}) === '', 'No filters should give an empty string, got \"' + toSearch({}) + '\"');\nassert(toSearch({ q: 'buy milk', status: 'done', page: 2 }) === '?q=buy+milk&status=done&page=2', 'got ' + toSearch({ q: 'buy milk', status: 'done', page: 2 }));\nassert(toSearch({ status: 'active' }) === '?status=active', 'Only non-default values belong in the URL.');\nconst f = { q: 'a&b', status: 'done', page: 4 };\nassert(JSON.stringify(parseFilters(toSearch(f))) === JSON.stringify(f), 'parseFilters(toSearch(f)) should give back f (special characters must be encoded).');"
+     },
+     {
+      "name": "assertEqual throws a helpful error",
+      "check": "assertEqual({ a: [1] }, { a: [1] });\nlet msg = null;\ntry { assertEqual(1, 2); } catch (e) { msg = e.message; }\nassert(msg !== null, 'assertEqual(1, 2) should throw.');\nassert(msg.includes('1') && msg.includes('2'), 'The message should include both values, got \"' + msg + '\"');"
+     },
+     {
+      "name": "the test runner runs all tests and reports results",
+      "check": "const r = createTestRunner();\nconst order = [];\nr.test('passes', () => { order.push('a'); });\nr.test('fails', () => { order.push('b'); assertEqual(1, 2); });\nr.test('throws', () => { order.push('c'); throw new Error('boom'); });\nr.test('passes too', () => { order.push('d'); });\nconst out = r.run();\nassert(order.join('') === 'abcd', 'A failing test must not stop the others; ran: ' + order.join(''));\nassert(out.passed === 2 && out.failed === 2, 'Expected 2 passed and 2 failed, got ' + out.passed + '/' + out.failed);\nassert(out.results.length === 4 && out.results[0].name === 'passes' && out.results[0].ok === true, 'results should list each test in order.');\nassert(out.results[2].ok === false && out.results[2].error === 'boom', 'Failures should include the error message.');"
+     }
+    ],
+    "required": true,
+    "order": 1
+   },
+   {
+    "id": "webi-ex-task-tracker",
+    "chapterId": "webi-state-tooling",
+    "title": "Challenge: persisted, filterable task tracker logic",
+    "instructions": "## Task\n\nWrite `createTracker(storage, key = 'tasks-v1')`, the logic layer of a task tracker. It is independent of the DOM, so a page only has to call it and render the result.\n\n- On creation it loads `{ tasks, nextId }` from `storage` (JSON under `key`). If nothing is stored, the JSON is invalid, or the stored value is not an object with a `tasks` array, start with `{ tasks: [], nextId: 1 }`.\n- `add(title)`: trim the title; blank titles return `null` and change nothing. Otherwise create `{ id, title, done: false }` with the next id, save, and return the task.\n- `toggle(id)` flips `done`; `remove(id)` deletes. Both save and return `true` if the task existed, `false` otherwise (without saving).\n- `list({ status = 'all', query = '' } = {})` returns a new array of the matching tasks in insertion order. `status` is `'all'`, `'active'` or `'done'`; `query` matches the title case-insensitively as a substring (trim it).\n- `counts()` returns `{ all, active, done }`.\n- `clearDone()` removes finished tasks, saves, and returns how many were removed.\n- Saving writes `JSON.stringify({ tasks, nextId })` with `storage.setItem`. If `setItem` throws, the tracker must keep working in memory.\n- A second tracker created on the same storage and key must see the same tasks, and ids must never be reused after a removal.",
+    "language": "javascript",
+    "starter": "function createTracker(storage, key = 'tasks-v1') {\n  let state = { tasks: [], nextId: 1 };\n  // TODO: load saved state safely (try/catch, validate the shape)\n\n  function save() {\n    // TODO: storage.setItem(key, JSON.stringify(state)) inside try/catch\n  }\n\n  return {\n    add(title) { return null; },\n    toggle(id) { return false; },\n    remove(id) { return false; },\n    list(options = {}) { return []; },\n    counts() { return { all: 0, active: 0, done: 0 }; },\n    clearDone() { return 0; },\n  };\n}\n",
+    "solution": "function createTracker(storage, key = 'tasks-v1') {\n  let state = { tasks: [], nextId: 1 };\n  try {\n    const raw = storage.getItem(key);\n    const saved = raw == null ? null : JSON.parse(raw);\n    if (saved && Array.isArray(saved.tasks)) {\n      const maxId = saved.tasks.reduce((m, t) => Math.max(m, t.id), 0);\n      state = { tasks: saved.tasks, nextId: Math.max(Number(saved.nextId) || 1, maxId + 1) };\n    }\n  } catch {\n    // keep the empty state\n  }\n\n  function save() {\n    try {\n      storage.setItem(key, JSON.stringify(state));\n    } catch {\n      // storage unavailable: keep working in memory\n    }\n  }\n\n  return {\n    add(title) {\n      const clean = String(title).trim();\n      if (!clean) return null;\n      const task = { id: state.nextId, title: clean, done: false };\n      state = { tasks: [...state.tasks, task], nextId: state.nextId + 1 };\n      save();\n      return task;\n    },\n    toggle(id) {\n      if (!state.tasks.some((t) => t.id === id)) return false;\n      state = { ...state, tasks: state.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)) };\n      save();\n      return true;\n    },\n    remove(id) {\n      if (!state.tasks.some((t) => t.id === id)) return false;\n      state = { ...state, tasks: state.tasks.filter((t) => t.id !== id) };\n      save();\n      return true;\n    },\n    list({ status = 'all', query = '' } = {}) {\n      const q = query.trim().toLowerCase();\n      return state.tasks.filter((t) =>\n        (status === 'all' || (status === 'done') === t.done) &&\n        t.title.toLowerCase().includes(q)\n      );\n    },\n    counts() {\n      const done = state.tasks.filter((t) => t.done).length;\n      return { all: state.tasks.length, active: state.tasks.length - done, done };\n    },\n    clearDone() {\n      const before = state.tasks.length;\n      state = { ...state, tasks: state.tasks.filter((t) => !t.done) };\n      const removed = before - state.tasks.length;\n      if (removed) save();\n      return removed;\n    },\n  };\n}\n",
+    "hints": [
+     "Keep `state = { tasks, nextId }` in a closure variable and replace it with a new object on each change.",
+     "Load inside try/catch: `JSON.parse(storage.getItem(key))` can throw, and `JSON.parse(null)` gives null.",
+     "`nextId` is stored so ids are never reused even after removals.",
+     "For status filtering: `status === \"all\" || (status === \"done\") === t.done`.",
+     "Wrap `storage.setItem` in its own try/catch inside save()."
+    ],
+    "tests": [
+     {
+      "name": "add creates tasks with increasing ids and ignores blanks",
+      "check": "const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, data: m }; };\n\nconst t = createTracker(mem());\nconst a = t.add('  Buy milk ');\nassert(a && a.id === 1 && a.title === 'Buy milk' && a.done === false, 'got ' + JSON.stringify(a));\nassert(t.add('Walk dog').id === 2, 'The next id should be 2.');\nassert(t.add('   ') === null && t.add('') === null, 'Blank titles return null.');\nassert(t.counts().all === 2, 'Blank titles must not be added.');"
+     },
+     {
+      "name": "toggle and remove report whether the task existed",
+      "check": "const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, data: m }; };\n\nconst t = createTracker(mem());\nt.add('a'); t.add('b');\nassert(t.toggle(1) === true && t.list({ status: 'done' }).length === 1, 'toggle(1) should mark task 1 done.');\nassert(t.toggle(1) === true && t.list({ status: 'done' }).length === 0, 'toggle again should undo it.');\nassert(t.toggle(99) === false && t.remove(99) === false, 'Unknown ids return false.');\nassert(t.remove(1) === true && t.list().length === 1, 'remove(1) should delete task 1.');"
+     },
+     {
+      "name": "list filters by status and query",
+      "check": "const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, data: m }; };\n\nconst t = createTracker(mem());\nt.add('Buy milk'); t.add('Walk dog'); t.add('Buy bread'); t.toggle(1);\nassert(t.list().map(x => x.id).join() === '1,2,3', 'all tasks in insertion order');\nassert(t.list({ status: 'active' }).map(x => x.id).join() === '2,3', 'active tasks');\nassert(t.list({ status: 'done' }).map(x => x.id).join() === '1', 'done tasks');\nassert(t.list({ query: ' BUY ' }).map(x => x.id).join() === '1,3', 'query is trimmed and case-insensitive');\nassert(t.list({ status: 'active', query: 'buy' }).map(x => x.id).join() === '3', 'status and query combine');"
+     },
+     {
+      "name": "counts and clearDone",
+      "check": "const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, data: m }; };\n\nconst t = createTracker(mem());\nt.add('a'); t.add('b'); t.add('c'); t.toggle(1); t.toggle(3);\nassert(JSON.stringify(t.counts()) === '{\"all\":3,\"active\":1,\"done\":2}', 'got ' + JSON.stringify(t.counts()));\nassert(t.clearDone() === 2, 'clearDone returns how many were removed.');\nassert(t.list().length === 1 && t.counts().done === 0, 'Only the unfinished task should remain.');\nassert(t.clearDone() === 0, 'Nothing left to clear.');"
+     },
+     {
+      "name": "changes are saved as JSON",
+      "check": "const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, data: m }; };\n\nconst s = mem();\nconst t = createTracker(s, 'my-key');\nt.add('Buy milk');\nassert(typeof s.data['my-key'] === 'string', 'Save under the given key with setItem.');\nconst saved = JSON.parse(s.data['my-key']);\nassert(Array.isArray(saved.tasks) && saved.tasks[0].title === 'Buy milk' && saved.nextId === 2, 'Saved shape should be { tasks, nextId }, got ' + s.data['my-key']);"
+     },
+     {
+      "name": "a new tracker restores saved tasks",
+      "check": "const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, data: m }; };\n\nconst s = mem();\nconst a = createTracker(s);\na.add('one'); a.add('two'); a.toggle(2);\nconst b = createTracker(s);\nassert(b.list().length === 2 && b.list({ status: 'done' })[0].title === 'two', 'The second tracker should see the saved tasks.');\nassert(b.add('three').id === 3, 'ids continue where they left off.');\nassert(Object.keys(s.data).join() === 'tasks-v1', 'The default key is \"tasks-v1\".');"
+     },
+     {
+      "name": "ids are never reused after removal",
+      "check": "const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, data: m }; };\n\nconst s = mem();\nconst t = createTracker(s);\nt.add('a'); t.add('b'); t.remove(2);\nassert(t.add('c').id === 3, 'After removing the last task the next id must still be 3.');\nconst u = createTracker(s);\nassert(u.add('d').id === 4, 'Reloaded trackers must also continue at 4.');"
+     },
+     {
+      "name": "bad or missing storage does not break the tracker",
+      "check": "const mem = () => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; }, data: m }; };\n\nconst s = mem(); s.setItem('tasks-v1', '{oops');\nlet t;\ntry { t = createTracker(s); } catch (e) { assert(false, 'Invalid stored JSON must not throw: ' + e.message); }\nassert(t.list().length === 0, 'Start empty after invalid JSON.');\nconst s2 = mem(); s2.setItem('tasks-v1', '{\"tasks\":\"nope\"}');\nassert(createTracker(s2).list().length === 0, 'A wrong shape should also start empty.');\nconst full = { getItem: () => null, setItem() { throw new Error('quota'); } };\nconst f = createTracker(full);\nassert(f.add('still works').id === 1 && f.list().length === 1, 'If setItem throws the tracker must keep working in memory.');"
+     }
+    ],
+    "required": false,
+    "order": 2
+   },
+   {
+    "id": "webi-ex-dashboard-major",
+    "chapterId": "webi-major-project",
+    "title": "Major project: the Weather and Tasks dashboard",
+    "instructions": "## The project\n\nFinish a small dashboard that combines everything from the course: modern JavaScript, safe DOM rendering, events and delegation, a loading/error state, filters and persistence through an injected storage adapter. The HTML, the fake API (`API`, `fakeFetch`) and a memory-backed `storage` object with `getItem` and `setItem` are already in the starter. Do not change them; write the missing logic. The helpers `$id(id)` and `el(tag, text, parent)` are provided (`el` sets `textContent`, so it is safe).\n\n**Weather**\n\n- `renderWeather(state)` takes `{ status, data, error }`. It sets `#weather`'s `data-status` to the status and rebuilds its content: for `'loading'` one `<p>` reading `Loading...`; for `'error'` a `<p>` reading `Error: ` followed by `state.error`; for `'success'` (where `state.data` is an API body) an `<h3>` like `Oslo, NO` and a `<p>` like `3°C Light rain` (temperature rounded).\n- `loadWeather(city)` renders the loading state, calls `fakeFetch(city)`, then renders success when the status is 200, or an error state with the message `Not found` otherwise.\n- Changing the `#city` select loads that city, and Oslo is loaded when the page starts.\n\n**Tasks**\n\n- `loadTasks(storage)` reads JSON under `KEY` and returns its `tasks` array. It returns `[]` when nothing is stored, the JSON is invalid, or there is no `tasks` array. It must never throw.\n- `save()` writes `JSON.stringify({ tasks })` to `storage` under `KEY`.\n- `renderTasks()` rebuilds `#tasks` from the tasks matching `filter` (`'all'`, `'active'`, `'done'`). Each `<li>` has `data-id`, class `done` when finished, a checkbox (checked when done), a `<span>` with the title (set with `textContent`) and a delete `<button data-action=\"delete\">` with `aria-label=\"Delete <title>\"`. It also sets `#task-status` to `N items left` (`1 item left` for one, counting all unfinished tasks) and `aria-pressed` (`\"true\"`/`\"false\"`) on the filter buttons.\n- Submitting the form adds a task (ids must be unique), ignores blank text, clears the input, saves, re-renders and returns focus to the input.\n- One delegated click listener on `#tasks` handles checkbox toggling and deleting, and one on `#filters` changes the filter. Every change to the tasks must be saved.",
+    "language": "web",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Dashboard</title></head>\n<body>\n<h1>Weather and Tasks</h1>\n<select id=\"city\" aria-label=\"City\"><option value=\"oslo\">Oslo</option><option value=\"lima\">Lima</option></select>\n<div id=\"weather\"></div>\n<h2>Tasks</h2>\n<form id=\"task-form\">\n<label for=\"task-input\">New task</label>\n<input id=\"task-input\"> <button type=\"submit\">Add</button>\n</form>\n<div id=\"filters\"><button data-filter=\"all\" aria-pressed=\"true\">All</button> <button data-filter=\"active\" aria-pressed=\"false\">Active</button> <button data-filter=\"done\" aria-pressed=\"false\">Done</button></div>\n<p id=\"task-status\" role=\"status\"></p><ul id=\"tasks\"></ul>\n<script>\nconst API = {\n  oslo: { location: { name: 'Oslo', country: 'NO' }, current: { temp_c: 3.4, condition: 'Light rain' } },\n  lima: { location: { name: 'Lima', country: 'PE' }, current: { temp_c: 24, condition: 'Sunny' } },\n};\nconst fakeFetch = (c) => (API[c] ? { status: 200, body: API[c] } : { status: 404 });\nconst mem = new Map(), KEY = 'dash-v1';\nconst storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };\nconst $id = (id) => document.getElementById(id);\nfunction el(tag, txt, parent) {\n  const e = document.createElement(tag);\n  e.textContent = txt;\n  parent?.append(e);\n  return e;\n}\n\n// 1. WEATHER\nconst weatherEl = $id('weather');\nfunction renderWeather(s) {\n  // TODO: weatherEl.dataset.status = s.status; then\n  //   loading -> p \"Loading...\", error -> p \"Error: \" + s.error,\n  //   success (s.data is an API body) -> h3 \"Oslo, NO\", p \"3°C Light rain\" (rounded). Use el().\n}\nfunction loadWeather(city) {\n  // TODO: render loading, call fakeFetch, render success or error (\"Not found\")\n}\n// TODO: loadWeather when #city changes, and loadWeather('oslo') at the end\n\n// 2. TASKS, persisted through the storage adapter\nfunction loadTasks(s) {\n  // TODO: parse JSON from s.getItem(KEY); return its tasks array, or [] if missing or invalid\n  return [];\n}\nlet tasks = loadTasks(storage), filter = 'all';\nfunction save() { /* TODO: storage.setItem(KEY, JSON.stringify({ tasks })) in try/catch */ }\nfunction renderTasks() {\n  // TODO: li[data-id] (class \"done\") holding checkbox + span (title) + button\n  //   (data-action=\"delete\", aria-label \"Delete <title>\"); \"N item(s) left\" in #task-status;\n  //   aria-pressed on the filter buttons\n}\n$id('task-form').addEventListener('submit', (e) => {\n  e.preventDefault();\n  // TODO: trim, skip blanks, add {id, title, done:false}, clear, save, render, focus input\n});\n// TODO: delegated click on #tasks (toggle, delete) and on #filters\nrenderTasks();\n</script>\n</body>\n</html>\n",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Dashboard</title></head>\n<body>\n<h1>Weather and Tasks</h1>\n<select id=\"city\" aria-label=\"City\"><option value=\"oslo\">Oslo</option><option value=\"lima\">Lima</option></select>\n<div id=\"weather\"></div>\n<h2>Tasks</h2>\n<form id=\"task-form\">\n<label for=\"task-input\">New task</label>\n<input id=\"task-input\"> <button type=\"submit\">Add</button>\n</form>\n<div id=\"filters\"><button data-filter=\"all\" aria-pressed=\"true\">All</button> <button data-filter=\"active\" aria-pressed=\"false\">Active</button> <button data-filter=\"done\" aria-pressed=\"false\">Done</button></div>\n<p id=\"task-status\" role=\"status\"></p><ul id=\"tasks\"></ul>\n<script>\nconst API = {\n  oslo: { location: { name: 'Oslo', country: 'NO' }, current: { temp_c: 3.4, condition: 'Light rain' } },\n  lima: { location: { name: 'Lima', country: 'PE' }, current: { temp_c: 24, condition: 'Sunny' } },\n};\nconst fakeFetch = (c) => (API[c] ? { status: 200, body: API[c] } : { status: 404 });\nconst mem = new Map(), KEY = 'dash-v1';\nconst storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };\nconst $id = (id) => document.getElementById(id);\nfunction el(tag, txt, parent) {\n  const e = document.createElement(tag);\n  e.textContent = txt;\n  parent?.append(e);\n  return e;\n}\n\nconst weatherEl = $id('weather');\nfunction renderWeather(s) {\n  weatherEl.dataset.status = s.status;\n  weatherEl.replaceChildren();\n  const msg = { loading: 'Loading...', error: 'Error: ' + s.error }[s.status];\n  if (msg) return void el('p', msg, weatherEl);\n  const b = s.data;\n  el('h3', b.location.name + ', ' + b.location.country, weatherEl);\n  el('p', Math.round(b.current.temp_c) + '°C ' + b.current.condition, weatherEl);\n}\nfunction loadWeather(city) {\n  renderWeather({ status: 'loading' });\n  const r = fakeFetch(city);\n  renderWeather(r.status === 200 ? { status: 'success', data: r.body } : { status: 'error', error: 'Not found' });\n}\n$id('city').addEventListener('change', (e) => loadWeather(e.target.value));\nfunction loadTasks(s) {\n  try { const d = JSON.parse(s.getItem(KEY)); return Array.isArray(d?.tasks) ? d.tasks : []; } catch { return []; }\n}\nlet tasks = loadTasks(storage), filter = 'all';\nconst save = () => storage.setItem(KEY, JSON.stringify({ tasks }));\nfunction renderTasks() {\n  const list = $id('tasks');\n  list.replaceChildren();\n  tasks.filter((t) => filter === 'all' || (filter === 'done') === t.done).forEach((t) => {\n    const li = el('li', '', list);\n    li.innerHTML = '<input type=\"checkbox\"><span></span> <button data-action=\"delete\">Delete</button>';\n    li.dataset.id = t.id;\n    li.classList.toggle('done', t.done);\n    li.firstChild.checked = t.done;\n    li.querySelector('span').textContent = t.title;\n    li.querySelector('button').setAttribute('aria-label', 'Delete ' + t.title);\n  });\n  const n = tasks.filter((t) => !t.done).length;\n  $id('task-status').textContent = n + (n === 1 ? ' item left' : ' items left');\n  for (const b of $id('filters').children) b.setAttribute('aria-pressed', String(b.dataset.filter === filter));\n}\n$id('task-form').addEventListener('submit', (e) => {\n  e.preventDefault();\n  const input = $id('task-input'), title = input.value.trim();\n  if (title) {\n    tasks = [...tasks, { id: Math.max(0, ...tasks.map((t) => t.id)) + 1, title, done: false }];\n    input.value = '';\n    save();\n    renderTasks();\n  }\n  input.focus();\n});\n$id('tasks').addEventListener('click', (e) => {\n  const id = Number(e.target.closest('li')?.dataset.id);\n  if (e.target.closest('[data-action=\"delete\"]')) tasks = tasks.filter((t) => t.id !== id);\n  else if (e.target.matches('input')) tasks = tasks.map((t) => (t.id === id ? { ...t, done: e.target.checked } : t));\n  else return;\n  save();\n  renderTasks();\n});\n$id('filters').addEventListener('click', (e) => {\n  const b = e.target.closest('[data-filter]');\n  if (b) { filter = b.dataset.filter; renderTasks(); }\n});\nloadWeather('oslo');\nrenderTasks();\n</script>\n</body></html>\n",
+    "hints": [
+     "Work top to bottom: weather first, then loadTasks and save, then renderTasks, then the listeners.",
+     "`el(\"p\", \"Loading...\", weatherEl)` creates and appends a paragraph with safe text.",
+     "In renderTasks, set the title with `span.textContent` rather than putting it inside an innerHTML string.",
+     "Delegation: `e.target.closest('[data-action=\"delete\"]')` for delete, `e.target.matches(\"input\")` for the checkbox; the id comes from `Number(e.target.closest(\"li\").dataset.id)`.",
+     "After every change to `tasks` call `save()` and then `renderTasks()`."
+    ],
+    "tests": [
+     {
+      "name": "Oslo weather is loaded on start",
+      "check": "assert(weatherEl.dataset.status === 'success', 'After loading, #weather should have data-status=\"success\", got \"' + weatherEl.dataset.status + '\"');\nassert(text('#weather h3') === 'Oslo, NO', 'The <h3> should read \"Oslo, NO\", got \"' + text('#weather h3') + '\"');\nassert(text('#weather p') === '3°C Light rain', 'The <p> should read \"3°C Light rain\", got \"' + text('#weather p') + '\"');"
+     },
+     {
+      "name": "Changing the city loads that city",
+      "check": "type('#city', 'lima');\nassert(text('#weather h3') === 'Lima, PE' && text('#weather p') === '24°C Sunny', 'Lima should show \"Lima, PE\" and \"24°C Sunny\", got \"' + text('#weather') + '\"');\ntype('#city', 'oslo');\nassert(text('#weather h3') === 'Oslo, NO', 'Switching back should show Oslo.');"
+     },
+     {
+      "name": "An unknown city shows the error state",
+      "check": "loadWeather('atlantis');\nassert(weatherEl.dataset.status === 'error', 'data-status should be \"error\", got \"' + weatherEl.dataset.status + '\"');\nassert(text('#weather') === 'Error: Not found', 'Expected \"Error: Not found\", got \"' + text('#weather') + '\"');\nassert($$('#weather h3').length === 0, 'The error state must not show a forecast.');\nloadWeather('oslo');"
+     },
+     {
+      "name": "renderWeather has a loading state",
+      "check": "renderWeather({ status: 'loading' });\nassert(weatherEl.dataset.status === 'loading', 'data-status should be \"loading\".');\nassert(text('#weather') === 'Loading...', 'Expected \"Loading...\", got \"' + text('#weather') + '\"');\nloadWeather('oslo');\nassert(weatherEl.dataset.status === 'success', 'loadWeather should finish in the success state.');"
+     },
+     {
+      "name": "loadTasks reads saved tasks and never throws",
+      "check": "const good = loadTasks({ getItem: () => JSON.stringify({ tasks: [{ id: 5, title: 'x', done: false }] }) });\nassert(Array.isArray(good) && good.length === 1 && good[0].id === 5, 'Valid saved data should give its tasks array.');\nassert(loadTasks({ getItem: () => null }).length === 0, 'Nothing stored gives [].');\nassert(loadTasks({ getItem: () => '{oops' }).length === 0, 'Invalid JSON gives [].');\nassert(loadTasks({ getItem: () => '{\"tasks\":\"x\"}' }).length === 0, 'A wrong shape gives [].');\nassert(loadTasks({ getItem() { throw new Error('blocked'); } }).length === 0, 'A throwing storage gives [].');"
+     },
+     {
+      "name": "Adding a task renders it, clears and refocuses the input",
+      "check": "const add = t => { type('#task-input', t); click('#task-form button[type=\"submit\"]'); };\n\nconst before = $$('#tasks li').length;\nadd('   ');\nassert($$('#tasks li').length === before, 'Blank text must not add a task.');\nadd('Write report');\nassert($$('#tasks li').length === before + 1, 'A new <li> should appear.');\nassert($$('#tasks li span').some(s => text(s) === 'Write report'), 'The title should appear in a <span>.');\nassert($('#task-input').value === '', 'Clear the input after adding.');\nassert(document.activeElement === $('#task-input'), 'Return focus to the input.');\nassert(text('#task-status') === '1 item left', 'Expected \"1 item left\", got \"' + text('#task-status') + '\"');"
+     },
+     {
+      "name": "Task titles are never parsed as HTML",
+      "check": "const add = t => { type('#task-input', t); click('#task-form button[type=\"submit\"]'); };\n\nadd('<img src=x onerror=alert(1)>');\nassert($$('#tasks img').length === 0, 'User text created an <img>. Use textContent.');\nassert(text('#tasks').includes('<img src=x'), 'The typed characters should be visible as text.');"
+     },
+     {
+      "name": "Each row has data, a labelled delete button and a checkbox",
+      "check": "const lis = $$('#tasks li');\nassert(lis.length >= 2, 'Add some tasks first.');\nconst ids = lis.map(li => li.dataset.id);\nassert(ids.every(Boolean) && new Set(ids).size === ids.length, 'Each <li> needs a unique data-id, got ' + ids);\nconst li = lis[0];\nassert(li.querySelector('input[type=\"checkbox\"]'), 'Each row needs a checkbox.');\nconst b = li.querySelector('button[data-action=\"delete\"]');\nassert(b && b.getAttribute('aria-label') === 'Delete ' + text(li.querySelector('span')), 'The delete button needs aria-label=\"Delete <title>\".');"
+     },
+     {
+      "name": "Toggling marks a task done and updates the count",
+      "check": "const before = $$('#tasks li:not(.done)').length;\nclick($('#tasks li input[type=\"checkbox\"]'));\nconst first = $('#tasks li');\nassert(first.classList.contains('done') && first.querySelector('input').checked, 'The toggled row should have class \"done\" and a checked box.');\nconst left = $$('#tasks li:not(.done)').length;\nassert(left === before - 1, 'One fewer unfinished task expected.');\nassert(text('#task-status') === left + (left === 1 ? ' item left' : ' items left'), 'Status should count unfinished tasks, got \"' + text('#task-status') + '\"');"
+     },
+     {
+      "name": "Filters change the list and aria-pressed",
+      "check": "click('#filters [data-filter=\"done\"]');\nlet rows = $$('#tasks li');\nassert(rows.length >= 1 && rows.every(li => li.classList.contains('done')), 'The Done filter should show only finished tasks.');\nassert($('[data-filter=\"done\"]').getAttribute('aria-pressed') === 'true' && $('[data-filter=\"all\"]').getAttribute('aria-pressed') === 'false', 'Set aria-pressed \"true\" on the active filter and \"false\" on the others.');\nclick('#filters [data-filter=\"active\"]');\nrows = $$('#tasks li');\nassert(rows.length >= 1 && rows.every(li => !li.classList.contains('done')), 'The Active filter should show only unfinished tasks.');\nclick('#filters [data-filter=\"all\"]');"
+     },
+     {
+      "name": "Changes are saved to the storage adapter",
+      "check": "click('#filters [data-filter=\"all\"]');\nconst saved = JSON.parse(storage.getItem('dash-v1'));\nconst shown = $$('#tasks li').map(li => text(li.querySelector('span')) + ':' + li.classList.contains('done'));\nconst stored = saved.tasks.map(t => t.title + ':' + t.done);\nassert(shown.join('|') === stored.join('|'), 'The saved tasks should match the list on screen.\\nscreen: ' + shown.join('|') + '\\nstored: ' + stored.join('|'));"
+     },
+     {
+      "name": "Delete works through delegation, even after re-rendering and saves",
+      "check": "click('#filters [data-filter=\"all\"]');\nconst n = $$('#tasks li').length;\nassert(n >= 2, 'Need at least two tasks.');\nclick('#tasks li button[data-action=\"delete\"]');\nclick('#tasks li button[data-action=\"delete\"]');\nassert($$('#tasks li').length === n - 2, 'Two clicks should remove two tasks (use one delegated listener on #tasks).');\nassert(JSON.parse(storage.getItem('dash-v1')).tasks.length === n - 2, 'Deleting must also be saved.');"
+     }
+    ],
+    "required": true,
+    "order": 1
+   },
+   {
+    "id": "webi-ex-dashboard-stretch",
+    "chapterId": "webi-major-project",
+    "title": "Stretch: forecast statistics and a safe CSV export",
+    "instructions": "## Task\n\nTwo extra helpers a dashboard could use. Both are pure functions.\n\n- `forecastStats(days)`: `days` is an array of `{ date, max_c, min_c, rain_mm }`. Return `{ warmest, coldest, rainiest, avgMax }` where `warmest` is the `date` of the day with the highest `max_c`, `coldest` the date with the lowest `min_c`, `rainiest` the date with the most `rain_mm` (or `null` if no day has any rain), and `avgMax` the average of `max_c` rounded to one decimal. For an empty array return `null`. On ties the earliest day wins.\n- `tasksToCsv(tasks)`: return CSV text with the header line `id,title,done` followed by one line per task, joined with `\\n` (no trailing newline). `done` is written as `yes` or `no`. A title containing a comma, a double quote or a newline must be wrapped in double quotes, with inner double quotes doubled.",
+    "language": "javascript",
+    "starter": "function forecastStats(days) {\n  // TODO: return null for an empty list; otherwise find the best day for each statistic\n  return null;\n}\n\nfunction tasksToCsv(tasks) {\n  // TODO: header line, then one escaped line per task\n  return '';\n}\n",
+    "solution": "function forecastStats(days) {\n  if (!days.length) return null;\n  const pick = (better) => days.reduce((best, d) => (better(d, best) ? d : best));\n  const rainiest = pick((d, b) => d.rain_mm > b.rain_mm);\n  const avg = days.reduce((s, d) => s + d.max_c, 0) / days.length;\n  return {\n    warmest: pick((d, b) => d.max_c > b.max_c).date,\n    coldest: pick((d, b) => d.min_c < b.min_c).date,\n    rainiest: rainiest.rain_mm > 0 ? rainiest.date : null,\n    avgMax: Math.round(avg * 10) / 10,\n  };\n}\n\nfunction tasksToCsv(tasks) {\n  const cell = (v) => {\n    const s = String(v);\n    return /[\",\\n]/.test(s) ? '\"' + s.replace(/\"/g, '\"\"') + '\"' : s;\n  };\n  const rows = tasks.map((t) => [t.id, t.title, t.done ? 'yes' : 'no'].map(cell).join(','));\n  return ['id,title,done', ...rows].join('\\n');\n}\n",
+    "hints": [
+     "Use reduce to keep the \"best so far\" day; use a strict comparison so ties keep the earlier day.",
+     "avgMax: sum / length, then `Math.round(x * 10) / 10`.",
+     "A helper `cell(value)` that quotes only when the text contains a comma, quote or newline keeps tasksToCsv short.",
+     "Double the quotes with `s.replace(/\"/g, '\"\"')` before wrapping."
+    ],
+    "tests": [
+     {
+      "name": "forecastStats finds warmest, coldest and rainiest days",
+      "check": "const days = [\n  { date: 'd1', max_c: 4, min_c: -1, rain_mm: 0 },\n  { date: 'd2', max_c: 7, min_c: 2, rain_mm: 3 },\n  { date: 'd3', max_c: 7, min_c: -4, rain_mm: 9.5 },\n];\nconst s = forecastStats(days);\nassert(s && s.warmest === 'd2', 'Warmest should be d2 (tie with d3, earliest wins), got ' + (s && s.warmest));\nassert(s.coldest === 'd3', 'Coldest should be d3, got ' + s.coldest);\nassert(s.rainiest === 'd3', 'Rainiest should be d3, got ' + s.rainiest);\nassert(s.avgMax === 6, 'avgMax should be 6, got ' + s.avgMax);"
+     },
+     {
+      "name": "forecastStats handles no rain, rounding and empty input",
+      "check": "assert(forecastStats([]) === null, 'An empty list gives null.');\nconst s = forecastStats([{ date: 'a', max_c: 1, min_c: 0, rain_mm: 0 }, { date: 'b', max_c: 2, min_c: 0, rain_mm: 0 }, { date: 'c', max_c: 2, min_c: 1, rain_mm: 0 }]);\nassert(s.rainiest === null, 'With no rain anywhere, rainiest is null.');\nassert(s.avgMax === 1.7, 'avgMax should be rounded to one decimal (1.7), got ' + s.avgMax);\nassert(s.coldest === 'a', 'Ties keep the earliest day.');"
+     },
+     {
+      "name": "tasksToCsv writes a header and yes/no values",
+      "check": "const out = tasksToCsv([{ id: 1, title: 'Milk', done: false }, { id: 2, title: 'Bread', done: true }]);\nassert(out === 'id,title,done\\n1,Milk,no\\n2,Bread,yes', 'got ' + JSON.stringify(out));\nassert(tasksToCsv([]) === 'id,title,done', 'No tasks gives just the header.');"
+     },
+     {
+      "name": "tasksToCsv escapes commas, quotes and newlines",
+      "check": "const out = tasksToCsv([{ id: 1, title: 'a, b', done: false }, { id: 2, title: 'say \"hi\"', done: true }, { id: 3, title: 'two\\nlines', done: false }]);\nconst lines = out.split('\\n');\nassert(lines[1] === '1,\"a, b\",no', 'A comma needs quotes, got ' + lines[1]);\nassert(lines[2] === '2,\"say \"\"hi\"\"\",yes', 'Quotes are doubled and wrapped, got ' + lines[2]);\nassert(out.includes('3,\"two\\nlines\",no'), 'A newline inside a title needs quotes.');"
+     }
+    ],
+    "required": false,
+    "order": 2
+   }
+  ],
+  "questions": [
+   {
+    "id": "webi-q-const-meaning",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "What does declaring an array with `const` guarantee?",
+    "options": [
+     "The array contents can never change",
+     "The array is automatically copied when passed to functions",
+     "The name cannot be reassigned to a different value",
+     "The array becomes available before its declaration line"
+    ],
+    "correct": "c",
+    "explanation": "`const` protects the binding, not the value. You can still push to a const array; you just cannot write `tags = []` afterwards.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-arrow-object",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "What does `const f = x => { name: x };` return when called as `f(1)`?",
+    "options": [
+     "An object with a name property equal to 1",
+     "undefined, because the braces are a function body",
+     "A SyntaxError at definition time",
+     "The number 1"
+    ],
+    "correct": "b",
+    "explanation": "Braces after `=>` start a function body, and `name: x` is parsed as a label. Wrap the object literal in parentheses to return it.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-default-nullish",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "What is the value of `const { qty = 5 } = { qty: 0 };` for `qty`?",
+    "options": [
+     "0, because defaults apply only to undefined",
+     "5, because 0 is falsy",
+     "undefined",
+     "It throws a TypeError"
+    ],
+    "correct": "a",
+    "explanation": "A destructuring default is used only when the value is `undefined`. 0 is a real value, so it is kept.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-nullish-vs-or",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "Given `const n = 0;`, which expression evaluates to 0?",
+    "options": [
+     "n || 10",
+     "n && 10 + 1",
+     "!n ? 10 : n + 10",
+     "n ?? 10"
+    ],
+    "correct": "d",
+    "explanation": "`??` falls back only for null and undefined, so 0 stays. `||` replaces any falsy value, including 0.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-spread-copy",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "After `const a = { user: { name: \"A\" } }; const b = { ...a }; b.user.name = \"B\";` what is `a.user.name`?",
+    "options": [
+     "\"A\", because spread deep-copies",
+     "undefined",
+     "\"B\", because spread is a shallow copy",
+     "It throws because a is frozen"
+    ],
+    "correct": "c",
+    "explanation": "Spread copies only the top level. `a.user` and `b.user` are the same object, so the change is visible through both.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-sort-default",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "What does `[10, 9, 1].sort()` return?",
+    "options": [
+     "[1, 9, 10]",
+     "[1, 10, 9]",
+     "[10, 9, 1]",
+     "[9, 10, 1]"
+    ],
+    "correct": "b",
+    "explanation": "Without a comparator, `sort` converts items to strings and compares them, so \"10\" comes before \"9\". Pass `(a, b) => a - b` for numbers.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-reduce-empty",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "What happens with `[].reduce((a, b) => a + b)` (no initial value)?",
+    "options": [
+     "It throws a TypeError",
+     "It returns undefined",
+     "It returns 0",
+     "It returns an empty array"
+    ],
+    "correct": "a",
+    "explanation": "With no items and no initial value there is nothing to start from, so reduce throws. Always pass an initial value.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-find-result",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "What does `[3, 8, 12].find(n => n > 20)` return?",
+    "options": [
+     "-1",
+     "null",
+     "An empty array",
+     "undefined"
+    ],
+    "correct": "d",
+    "explanation": "`find` returns undefined when nothing matches. `-1` is what `findIndex` and `indexOf` return.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-optional-call",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "What does `const city = user?.address?.city ?? \"n/a\";` give when `user.address` is `null`?",
+    "options": [
+     "It throws a TypeError",
+     "null",
+     "\"n/a\"",
+     "undefined"
+    ],
+    "correct": "c",
+    "explanation": "Optional chaining short-circuits to undefined when `address` is null, and `??` then supplies the fallback \"n/a\".",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-map-mutation",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "Which choice returns a sorted copy of `items` and leaves `items` unchanged?",
+    "options": [
+     "items.sort((a, b) => a - b)",
+     "[...items].sort((a, b) => a - b)",
+     "items.reverse()",
+     "items.forEach(x => x)"
+    ],
+    "correct": "b",
+    "explanation": "Spread makes a new array first, so the in-place `sort` only reorders the copy.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-module-export",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "Which import correctly loads the named export `formatPrice` from `./money.js`?",
+    "options": [
+     "import { formatPrice } from \"./money.js\";",
+     "import formatPrice from \"./money.js\";",
+     "import * formatPrice from \"./money.js\";",
+     "require { formatPrice } \"./money.js\";"
+    ],
+    "correct": "a",
+    "explanation": "Named exports are imported with braces. Without braces you would receive the default export instead.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-closure-counter",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "What does this print? `const mk = () => { let c = 0; return () => ++c; }; const a = mk(), b = mk(); a(); a(); console.log(b());`",
+    "options": [
+     "0",
+     "2",
+     "3",
+     "1"
+    ],
+    "correct": "d",
+    "explanation": "Each call of `mk` creates its own `c`. `b` has a separate count, so its first call returns 1.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webi-q-entries-back",
+    "chapterId": "webi-modern-js",
+    "kind": "multiple_choice",
+    "prompt": "Which expression turns `{ a: 1, b: 2 }` into `{ a: 2, b: 4 }`?",
+    "options": [
+     "Object.entries(o).map(([k, v]) => [k, v * 2])",
+     "Object.values(o).map(v => v * 2)",
+     "Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v * 2]))",
+     "Object.keys(o).map(k => k * 2)"
+    ],
+    "correct": "c",
+    "explanation": "`entries` gives pairs, `map` doubles the value, and `fromEntries` rebuilds an object. The other options return arrays.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webi-q-qs-null",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "What does `document.querySelector(\".missing\")` return when nothing matches?",
+    "options": [
+     "undefined",
+     "An empty array",
+     "It throws an error",
+     "null"
+    ],
+    "correct": "d",
+    "explanation": "querySelector returns `null` for no match, so code that uses the result should check for it first.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-textcontent-why",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "Why is `el.textContent = userComment` safer than `el.innerHTML = userComment`?",
+    "options": [
+     "textContent is faster for every case",
+     "textContent never changes the layout",
+     "textContent treats the string as plain text and does not create elements",
+     "textContent removes all spaces from the comment"
+    ],
+    "correct": "c",
+    "explanation": "innerHTML parses markup, so a comment such as an img tag with an onerror attribute would run code. textContent only inserts characters.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-delegation-benefit",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "What is the main benefit of attaching one click listener to a parent `<ul>` instead of one per `<li>`?",
+    "options": [
+     "It makes clicks happen faster",
+     "It works for items added later and survives re-rendering the list",
+     "It prevents the event from bubbling",
+     "It lets you use innerHTML safely"
+    ],
+    "correct": "b",
+    "explanation": "Events bubble up to the parent, so the single listener also handles new items and is not lost when children are rebuilt.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-closest-use",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "Inside a delegated handler, why use `event.target.closest(\"button\")` rather than just `event.target`?",
+    "options": [
+     "target may be a child of the button such as an icon, and closest finds the button itself",
+     "closest is needed to stop bubbling",
+     "target is always the li element",
+     "closest converts the event to a click"
+    ],
+    "correct": "a",
+    "explanation": "If the button contains an icon or span, the innermost clicked element is that child. `closest` walks up to the matching ancestor, or returns null if the click was elsewhere.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-prevent-default",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "Why does a JavaScript-handled form call `event.preventDefault()` in its submit handler?",
+    "options": [
+     "To make the submit event fire only once",
+     "To disable the validation attributes",
+     "To stop the form fields from receiving focus",
+     "To stop the browser from navigating or reloading the page"
+    ],
+    "correct": "d",
+    "explanation": "The default action of submitting is to send the form and load a new page. preventDefault cancels that so your script can handle the data.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-dataset-type",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "A row is `<li data-id=\"7\">`. What does `li.dataset.id === 7` evaluate to?",
+    "options": [
+     "true",
+     "It throws a TypeError",
+     "false, because dataset values are strings",
+     "undefined"
+    ],
+    "correct": "c",
+    "explanation": "Every dataset value is a string, so \"7\" is not strictly equal to 7. Convert with Number() before comparing.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-state-render",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "In the state-to-render pattern, what should a click handler normally do?",
+    "options": [
+     "Directly edit every affected DOM node",
+     "Update the state, then call render()",
+     "Read values from the DOM and store them in CSS classes",
+     "Call location.reload()"
+    ],
+    "correct": "b",
+    "explanation": "Handlers change state and render() makes the page match it. This keeps the count, the list and the messages from disagreeing.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-live-region",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "Which change makes \"3 items left\" announced by screen readers when its text changes?",
+    "options": [
+     "Give the element role=\"status\" (a live region) and update its text",
+     "Set its tabindex to -1",
+     "Give the paragraph the class \"live\"",
+     "Hide the element with display: none"
+    ],
+    "correct": "a",
+    "explanation": "A live region such as role=\"status\" tells assistive technology to read out text changes. It must exist in the page before the text changes.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-focus-after-add",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "After a task is added through a form, what is the best focus behaviour?",
+    "options": [
+     "Leave focus wherever it falls when the button is removed",
+     "Move focus to the page body",
+     "Focus the first task in the list",
+     "Return focus to the input so the user can add another task"
+    ],
+    "correct": "d",
+    "explanation": "Returning focus to the input supports keyboard users who want to keep typing, and avoids focus being lost.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-tabindex-minus",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "Why would you set `tabindex=\"-1\"` on a heading before calling `heading.focus()`?",
+    "options": [
+     "It puts the heading in the normal tab order",
+     "It hides the heading from screen readers",
+     "It makes the heading focusable by script without adding it to the tab order",
+     "It is required for any element to receive a click"
+    ],
+    "correct": "c",
+    "explanation": "tabindex -1 allows programmatic focus while keeping the element out of the Tab sequence, which is right for a heading you move focus to.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webi-q-submit-vs-click",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "Why listen for `submit` on the form rather than `click` on the Add button?",
+    "options": [
+     "click cannot be used on buttons",
+     "submit also fires when the user presses Enter in a field",
+     "submit is the only event that bubbles",
+     "click does not give access to the input value"
+    ],
+    "correct": "b",
+    "explanation": "Forms submit by Enter as well as by clicking the button. A click listener misses the keyboard path.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-replace-children",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "What does `list.replaceChildren()` with no arguments do?",
+    "options": [
+     "Removes all of the list's child nodes, emptying it",
+     "Removes the list element from the page",
+     "Clones the list",
+     "Replaces the list with a text node named undefined"
+    ],
+    "correct": "a",
+    "explanation": "Called with no arguments it replaces the children with nothing. It is a concise way to clear a list before re-rendering.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-aria-pressed",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "What is `aria-pressed=\"true\"` used for?",
+    "options": [
+     "Marking a link as the current page",
+     "Hiding an element from assistive technology",
+     "Telling the browser to submit the form",
+     "Exposing that a toggle button is currently on"
+    ],
+    "correct": "d",
+    "explanation": "aria-pressed conveys the on/off state of a toggle button, such as an active filter. aria-current is the attribute for the current page link.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-checked-read",
+    "chapterId": "webi-dom-events",
+    "kind": "multiple_choice",
+    "prompt": "After a user ticks a checkbox in a delegated click handler, what is the most direct way to read its new value?",
+    "options": [
+     "event.target.textContent",
+     "event.target.value",
+     "event.target.checked",
+     "event.target.dataset.checked"
+    ],
+    "correct": "c",
+    "explanation": "The `checked` property reflects the current state. `value` is the text submitted with the form and does not change when ticked.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-order-output",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "What does this log, in order? `console.log(1); setTimeout(() => console.log(2), 0); Promise.resolve().then(() => console.log(3)); console.log(4);`",
+    "options": [
+     "1, 4, 3, 2",
+     "1, 2, 3, 4",
+     "1, 3, 4, 2",
+     "1, 4, 2, 3"
+    ],
+    "correct": "a",
+    "explanation": "Synchronous code (1 and 4) finishes first. Then the promise callback (3) runs as a microtask, and the timer callback (2) runs last as a task.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-fetch-404",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "A `fetch` call receives a 404 response. What happens to the promise?",
+    "options": [
+     "It rejects with a TypeError",
+     "It resolves with an empty object automatically",
+     "It stays pending until a timeout",
+     "It resolves, and `response.ok` is false"
+    ],
+    "correct": "d",
+    "explanation": "fetch rejects only when the request cannot complete (network failure, CORS block, abort). HTTP error statuses resolve normally, so you must check `response.ok`.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-forgot-await",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "What does `const user = getUser(1); console.log(user.name);` print if `getUser` is async and the await was forgotten?",
+    "options": [
+     "The name of the user",
+     "null",
+     "undefined, because user is a pending promise",
+     "A SyntaxError"
+    ],
+    "correct": "c",
+    "explanation": "Without await, `user` holds a promise object, which has no `name` property. Use `await getUser(1)` inside an async function.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-status-family",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "Which statement about HTTP status codes is correct?",
+    "options": [
+     "4xx means the server has a bug and the request may succeed if retried immediately",
+     "4xx codes generally signal a problem with the request, while 5xx signal a problem on the server",
+     "5xx means the request was malformed by the client",
+     "2xx means the request was redirected"
+    ],
+    "correct": "b",
+    "explanation": "4xx codes blame the request (bad input, not allowed, not found), 5xx blame the server, and 2xx means success. 3xx are redirects.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-retry-which",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "Which response is the most sensible candidate for an automatic retry with backoff?",
+    "options": [
+     "503 Service Unavailable",
+     "401 Unauthorized",
+     "400 Bad Request",
+     "404 Not Found"
+    ],
+    "correct": "a",
+    "explanation": "503 is usually temporary. Retrying a 404, 401 or 400 sends the same wrong request again and gets the same answer.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-cors-meaning",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "What is a CORS error in the browser console telling you?",
+    "options": [
+     "The response was not valid JSON",
+     "Your code forgot to call response.json()",
+     "The request URL is too long",
+     "The server did not allow your page's origin to read its response"
+    ],
+    "correct": "d",
+    "explanation": "CORS is enforced by the browser: unless the server sends matching Access-Control headers, your script cannot read a cross-origin response.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-cors-fix",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "Where must a genuine CORS problem be fixed?",
+    "options": [
+     "By adding mode: \"no-cors\" to every fetch to read the data",
+     "By wrapping fetch in try/catch",
+     "On the server (or through a same-origin proxy), by sending the correct headers",
+     "By lowercasing the URL"
+    ],
+    "correct": "c",
+    "explanation": "The permission has to come from the server. Client code cannot grant itself access; no-cors only gives an opaque response you cannot read.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webi-q-all-vs-settled",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "You request forecasts for five cities and want to show the ones that succeeded even if some fail. Which is the best choice?",
+    "options": [
+     "Promise.all, because it runs in parallel",
+     "Promise.allSettled, because it reports every outcome",
+     "Promise.race, because it is fastest",
+     "await each call in sequence without try/catch"
+    ],
+    "correct": "b",
+    "explanation": "Promise.all rejects as soon as one promise rejects and you lose the others. allSettled waits for all and tells you which succeeded.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webi-q-single-status",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "Why prefer one `status` field (`\"idle\" | \"loading\" | \"success\" | \"empty\" | \"error\"`) over several booleans?",
+    "options": [
+     "Impossible combinations such as loading and error at the same time cannot exist",
+     "It uses less memory",
+     "Booleans cannot be stored in objects",
+     "It makes fetch faster"
+    ],
+    "correct": "a",
+    "explanation": "With separate booleans, bugs can leave `isLoading` and `hasError` both true. One status value can only be one thing at a time.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-debounce-purpose",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "What problem does debouncing a search input solve?",
+    "options": [
+     "It blocks cross-origin requests",
+     "It sends a request for every keystroke faster",
+     "It caches every response forever",
+     "It waits until the user pauses typing, so fewer requests are sent"
+    ],
+    "correct": "d",
+    "explanation": "A debounced function delays running until calls stop for a set time, so typing \"oslo\" sends one request rather than four.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-abort-error",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "Your code catches an error with `error.name === \"AbortError\"` after `controller.abort()`. How should you treat it?",
+    "options": [
+     "As a server failure, and show an error message",
+     "As a CORS problem",
+     "As an expected cancellation, and usually ignore it",
+     "As proof that JSON parsing failed"
+    ],
+    "correct": "c",
+    "explanation": "An abort is deliberate, for example because a newer request replaced the old one. Showing an error for it would confuse the user.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-encode-uri",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "Which is the safest way to put a user-typed city into a query string?",
+    "options": [
+     "`?city=${city}`",
+     "`?city=${encodeURIComponent(city)}`",
+     "`?city=${city.trim()}`",
+     "`?city=${JSON.stringify(city)}`"
+    ],
+    "correct": "b",
+    "explanation": "encodeURIComponent escapes characters like spaces, ampersands and question marks so they cannot change the meaning of the URL.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-stale-response",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "A user searches \"Os\", then \"Oslo\". The \"Os\" response arrives last and overwrites the screen. What protects against this?",
+    "options": [
+     "Ignoring stale responses (for example aborting the old request or checking it is the latest)",
+     "Calling render() twice",
+     "Using var instead of let",
+     "Setting response.ok to true"
+    ],
+    "correct": "a",
+    "explanation": "Network replies can arrive out of order. Abort the older request or ignore any reply that is not for the latest request.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webi-q-json-stringify",
+    "chapterId": "webi-async-apis",
+    "kind": "multiple_choice",
+    "prompt": "What is `JSON.stringify({ a: 1, b: undefined, c: [2] })`?",
+    "options": [
+     "'{\"a\":1,\"b\":null,\"c\":[2]}'",
+     "It throws because of undefined",
+     "'{a:1,c:[2]}'",
+     "'{\"a\":1,\"c\":[2]}'"
+    ],
+    "correct": "d",
+    "explanation": "JSON has no undefined, so properties with undefined values are omitted from objects. In arrays they would become null.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webi-q-storage-strings",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "What does `localStorage.setItem(\"user\", { name: \"Ada\" })` actually store?",
+    "options": [
+     "The object, ready to read back as an object",
+     "The text \"[object Object]\"",
+     "A JSON string automatically",
+     "Nothing, it throws a TypeError"
+    ],
+    "correct": "b",
+    "explanation": "Web Storage converts values to strings. Objects become \"[object Object]\", so use JSON.stringify when saving and JSON.parse when reading.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-session-vs-local",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "Which statement correctly contrasts sessionStorage and localStorage?",
+    "options": [
+     "sessionStorage is cleared when the tab is closed, localStorage persists",
+     "sessionStorage is sent to the server on every request",
+     "sessionStorage is larger than localStorage",
+     "localStorage is only readable by the same tab"
+    ],
+    "correct": "a",
+    "explanation": "Both share the same API and string-only values, but session data lasts for the tab session while local data remains after the browser closes.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-no-secrets",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "Why should you not keep a password in localStorage?",
+    "options": [
+     "It is too small to hold a password",
+     "localStorage deletes values after one hour",
+     "Passwords must be numbers",
+     "Any script running on the page can read it, and users can see it in DevTools"
+    ],
+    "correct": "d",
+    "explanation": "Storage is readable by every script on your origin, so an XSS bug would expose it. Secrets belong on the server, not in client storage.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-why-inject",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "Why pass `storage` into `createTracker(storage)` instead of calling `localStorage` inside it?",
+    "options": [
+     "localStorage is not allowed in functions",
+     "It makes saving asynchronous",
+     "The function can be tested with a fake storage and works where localStorage is missing",
+     "It stops other tabs from reading the data"
+    ],
+    "correct": "c",
+    "explanation": "Dependency injection decouples the logic from the browser global, so tests pass a memory object and the page passes localStorage.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-parse-fallback",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "What is the most robust way to read saved JSON from storage?",
+    "options": [
+     "JSON.parse(storage.getItem(key))",
+     "Wrap getItem and JSON.parse in try/catch and return a fallback on failure",
+     "Check only that getItem is not undefined",
+     "Use eval on the stored string"
+    ],
+    "correct": "b",
+    "explanation": "Storage can be missing, blocked, empty or hold corrupted text. A try/catch with a fallback keeps the app running in every case.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-urlsearch-get",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "What does `new URLSearchParams(\"?status=done\").get(\"page\")` return?",
+    "options": [
+     "null",
+     "0",
+     "An empty string",
+     "undefined"
+    ],
+    "correct": "a",
+    "explanation": "`get` returns null when the parameter is absent, so apply your own default and validate values that do exist.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-replace-vs-push",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "When would `history.replaceState` be the better choice than `pushState`?",
+    "options": [
+     "When the user moves to a new page they may want to go back to",
+     "When the URL must be sent to the server",
+     "When you want the browser to reload the page",
+     "When updating the URL for small changes, such as each keystroke in a filter box, without adding history entries"
+    ],
+    "correct": "d",
+    "explanation": "replaceState changes the address bar without adding an entry, so the Back button is not flooded with tiny steps.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webi-q-git-branch",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "What is the purpose of `git switch -c feature/filters`?",
+    "options": [
+     "It deletes the filters feature",
+     "It merges the branch into main",
+     "It creates a new branch and moves onto it",
+     "It uploads your code to GitHub"
+    ],
+    "correct": "c",
+    "explanation": "The -c flag creates the branch, and switch moves to it, so new commits go there and main stays untouched.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-gitignore-node",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "Which entries belong in a typical .gitignore for a Vite project?",
+    "options": [
+     "package.json and index.html",
+     "node_modules/ and dist/",
+     "src/ and README.md",
+     "package-lock.json and .git/"
+    ],
+    "correct": "b",
+    "explanation": "node_modules is regenerated by npm install and dist is regenerated by the build. package.json and the lock file should be committed.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-dev-dependency",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "What does `npm install -D vite` do?",
+    "options": [
+     "Adds Vite to devDependencies, for tools used while developing and building",
+     "Installs Vite globally for every project",
+     "Deletes Vite from package.json",
+     "Installs Vite without writing anything to disk"
+    ],
+    "correct": "a",
+    "explanation": "-D (or --save-dev) records the package under devDependencies, meaning it is a build-time tool rather than code that ships in your app.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-vite-commands",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "Which command creates the optimised production files in the dist folder?",
+    "options": [
+     "npm run dev",
+     "npm run preview",
+     "npm install",
+     "npm run build"
+    ],
+    "correct": "d",
+    "explanation": "`npm run build` (vite build) outputs the optimised files. `dev` starts the dev server and `preview` serves the finished build locally.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-breakpoint",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "What happens when execution reaches a breakpoint you set in the DevTools Sources panel?",
+    "options": [
+     "The page reloads",
+     "The file is saved",
+     "The code pauses so you can inspect variables and step line by line",
+     "The Network panel clears"
+    ],
+    "correct": "c",
+    "explanation": "A breakpoint pauses execution at that line, letting you check values and step through the code to find where reality differs from your expectation.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-test-fresh",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "Why should each unit test create its own tracker and memory storage?",
+    "options": [
+     "Because memory storage is slow",
+     "So one test cannot change the state another test depends on",
+     "Because test functions cannot share variables",
+     "To avoid using assertEqual"
+    ],
+    "correct": "b",
+    "explanation": "Shared state makes tests depend on run order, causing confusing failures. Fresh state per test keeps them independent.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-next-id",
+    "chapterId": "webi-state-tooling",
+    "kind": "multiple_choice",
+    "prompt": "Why does the tracker persist `nextId` rather than computing `tasks.length + 1`?",
+    "options": [
+     "After removing a task, length + 1 could reuse an id that is already in use",
+     "JSON cannot store arrays",
+     "length is slow to compute",
+     "nextId makes localStorage faster"
+    ],
+    "correct": "a",
+    "explanation": "With tasks 1, 2, 3, removing task 2 leaves length 2, so length + 1 would give 3 again, duplicating an existing id. A stored counter only grows.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webi-q-f-spread-update",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which line updates one field of a task immutably?",
+    "options": [
+     "task.done = true",
+     "Object.assign(task, { done: true })",
+     "const next = { ...task, done: true }",
+     "task[\"done\"]++"
+    ],
+    "correct": "c",
+    "explanation": "Spread creates a new object with the changed field, leaving the original untouched. The other options mutate the existing object.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-f-nullish-zero",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "A saved quantity can legitimately be 0. Which expression keeps 0 but supplies 1 when the value is missing?",
+    "options": [
+     "qty || 1",
+     "qty ?? 1",
+     "qty && 1",
+     "!qty ? 1 : qty"
+    ],
+    "correct": "b",
+    "explanation": "`??` falls back only for null and undefined. `||` and the truthiness tests would replace 0 with 1.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-f-group-reduce",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "What does `items.reduce((g, i) => { (g[i.type] ??= []).push(i); return g; }, {})` build?",
+    "options": [
+     "An object that maps each type to an array of its items",
+     "A sorted copy of items",
+     "A count of items",
+     "An array of unique types"
+    ],
+    "correct": "a",
+    "explanation": "It groups: the first time a type appears it creates an array, and each item is pushed onto the array for its type.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-f-innerhtml-risk",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "A comment field value is placed in the page with `el.innerHTML = comment`. What is the main risk?",
+    "options": [
+     "The page becomes slower",
+     "The element loses its class names",
+     "The comment is converted to uppercase",
+     "Markup in the comment, such as an image with an onerror handler, can run script on your page"
+    ],
+    "correct": "d",
+    "explanation": "innerHTML parses its input as HTML, so untrusted input can inject scripts (XSS). textContent avoids this.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-f-delegation-target",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "In a delegated click handler on `#tasks`, which code finds the delete button even when the click lands on an icon inside it?",
+    "options": [
+     "e.target.id === \"delete\"",
+     "e.currentTarget.dataset.action",
+     "e.target.closest(\"[data-action=delete]\")",
+     "e.target.parent"
+    ],
+    "correct": "c",
+    "explanation": "closest walks up from the clicked node to the nearest matching ancestor, or returns null. It handles clicks on child elements of the button.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-f-render-rule",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which is the best description of a render function in the state-to-render pattern?",
+    "options": [
+     "It fetches data and then edits the DOM wherever needed",
+     "It reads the state and makes the DOM match it, without changing the state",
+     "It stores the DOM nodes in localStorage",
+     "It replaces event listeners each time"
+    ],
+    "correct": "b",
+    "explanation": "render is a function of state: the same state always produces the same page. Fetching and state changes happen elsewhere.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-f-focus-delete",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "A keyboard user deletes the focused item and the element disappears. What should the code do?",
+    "options": [
+     "Move focus deliberately, for example to the next item or the list heading",
+     "Nothing, browsers always move focus to the next item",
+     "Remove all focus outlines",
+     "Reload the page"
+    ],
+    "correct": "a",
+    "explanation": "When the focused element is removed, focus falls back to the body and the user loses their place. Moving focus on purpose keeps them oriented.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-f-event-order",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "What is logged by `console.log(\"a\"); setTimeout(() => console.log(\"b\")); (async () => { await null; console.log(\"c\"); })(); console.log(\"d\");`?",
+    "options": [
+     "a, d, b, c",
+     "a, b, c, d",
+     "a, c, d, b",
+     "a, d, c, b"
+    ],
+    "correct": "d",
+    "explanation": "a and d are synchronous. The code after `await` continues as a microtask (c) before the timer task (b).",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webi-q-f-fetch-ok",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Why must you check `response.ok` after `await fetch(url)`?",
+    "options": [
+     "fetch never returns a response object",
+     "ok is needed to read headers",
+     "A 404 or 500 response still resolves the promise, so errors would otherwise be treated as data",
+     "It makes the request cacheable"
+    ],
+    "correct": "c",
+    "explanation": "fetch rejects only for network-level failures. HTTP error statuses resolve, so you must inspect `ok` or `status` yourself.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-f-5xx-retry",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "A request returns 503 and then 404. Which reaction is correct?",
+    "options": [
+     "Retry both with exponential backoff",
+     "Retry the 503 with backoff; do not retry the 404",
+     "Retry neither",
+     "Retry only the 404"
+    ],
+    "correct": "b",
+    "explanation": "503 is a temporary server condition that may succeed later. A 404 means the resource does not exist, so retrying sends the same doomed request.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-f-backoff",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "With base 500 ms and factor 2, what are the waits before retries 1, 2 and 3?",
+    "options": [
+     "500, 1000, 2000",
+     "500, 500, 500",
+     "500, 1500, 3000",
+     "1000, 2000, 4000"
+    ],
+    "correct": "a",
+    "explanation": "Each wait is base times factor to the power of (attempt - 1): 500, 1000, 2000. A maximum cap is usually added.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-f-injected-scheduler",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Why does the debounce in this course take an injected scheduler object?",
+    "options": [
+     "To avoid closures",
+     "To make the function asynchronous",
+     "Because setTimeout cannot be called from a function",
+     "So tests can trigger the scheduled callback immediately instead of waiting for real timers"
+    ],
+    "correct": "d",
+    "explanation": "A fake scheduler records the callback so a test can run it on demand. This keeps the test fast and deterministic.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-f-loading-status",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which design best represents the lifecycle of a request in UI state?",
+    "options": [
+     "isLoading, hasError and isEmpty as separate booleans",
+     "A global variable named state2",
+     "A single status value such as idle, loading, success, empty or error",
+     "Only the final data"
+    ],
+    "correct": "c",
+    "explanation": "One status value cannot contradict itself, whereas three booleans can be true together and create impossible screens.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-f-cors",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Your page on one origin calls an API on another origin and the browser blocks the response. What is the correct fix?",
+    "options": [
+     "Catch the error and ignore it",
+     "The API server must send the appropriate CORS headers, or a same-origin proxy must be used",
+     "Change fetch to XMLHttpRequest",
+     "Add a longer timeout"
+    ],
+    "correct": "b",
+    "explanation": "CORS is a server-granted permission enforced by the browser. Client code cannot bypass it.",
+    "difficulty": "advanced"
+   },
+   {
+    "id": "webi-q-f-storage-try",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Why is `JSON.parse(localStorage.getItem(key))` alone risky?",
+    "options": [
+     "The stored text may be missing, corrupted or storage may be blocked, so it can throw",
+     "getItem returns a promise",
+     "parse only works on numbers",
+     "It clears the storage"
+    ],
+    "correct": "a",
+    "explanation": "Corrupted text makes JSON.parse throw, and blocked storage makes access throw. Use try/catch with a fallback and validate the shape.",
+    "difficulty": "intermediate"
+   },
+   {
+    "id": "webi-q-f-url-state",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Which piece of state is best kept in the URL query string?",
+    "options": [
+     "A password",
+     "An authentication token",
+     "A large cached API response",
+     "The selected filter and search term, so a view can be bookmarked and shared"
+    ],
+    "correct": "d",
+    "explanation": "The URL is visible and shareable, which is great for filters and pages but wrong for secrets or bulky data.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-f-git-flow",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "What is the usual purpose of opening a pull request?",
+    "options": [
+     "To delete a branch",
+     "To install npm packages",
+     "To propose merging a branch and get it reviewed before it lands on main",
+     "To run the Vite build"
+    ],
+    "correct": "c",
+    "explanation": "A pull request presents your branch's changes for review and discussion, then merges them into the main branch once approved.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-f-vite-build",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "After `npm run build` in a Vite project, what do you upload to a static host?",
+    "options": [
+     "The node_modules folder",
+     "The contents of the dist folder",
+     "Only package.json",
+     "The src folder"
+    ],
+    "correct": "b",
+    "explanation": "The build writes the optimised static files to dist. node_modules and src are development material.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-f-test-pure",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "Why are pure functions such as `loadTasks(storage)` easy to unit test?",
+    "options": [
+     "Their result depends only on their inputs, so a test can pass a fake input and check the output",
+     "They run faster than other functions",
+     "They never throw errors",
+     "They do not need names"
+    ],
+    "correct": "a",
+    "explanation": "With no hidden dependencies on the DOM, network or globals, a test only needs to supply arguments and compare the result.",
+    "difficulty": "beginner"
+   },
+   {
+    "id": "webi-q-f-next-id",
+    "chapterId": "webi-major-project",
+    "kind": "multiple_choice",
+    "prompt": "The dashboard computes a new task id as `Math.max(0, ...tasks.map(t => t.id)) + 1`. Why is `0` included?",
+    "options": [
+     "To make ids start at zero",
+     "To sort the ids",
+     "To convert ids to strings",
+     "So the expression works for an empty list, where Math.max() alone would be -Infinity"
+    ],
+    "correct": "d",
+    "explanation": "`Math.max()` with no arguments is -Infinity. Including 0 makes the first id 1.",
+    "difficulty": "advanced"
+   }
+  ]
  }
 ];
